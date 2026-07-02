@@ -1,5 +1,83 @@
 local _, LUA_PATH = ...
 
+---@type MenuComponentUtils
+local utils = assert(loadfile(LUA_PATH .. "/menu/view/components/utils.lua"))(nil, LUA_PATH)
+
+local DISCUSSION_URL = "https://steamcommunity.com/workshop/filedetails/discussion/3748775860/572668324079492274/"
+
+---@class TexturepackSection
+---@field bind fun(ui: ui_runtime.Tree, registry: Registry, draft_settings: settings, on_texturepack_changed: fun(), diagnostics: MenuDiagnostics|nil)
+
+---@type TexturepackSection
+local texturepack_section = {}
+
+---@param texturepack TexturepackAssets|nil
+---@return integer
+local function get_item_count(texturepack)
+    if texturepack == nil or texturepack.item_atlas == nil then
+        return 0
+    end
+    return #texturepack.item_atlas
+end
+
+---@param registry Registry
+---@param texturepack_name string
+---@return string
+local function get_item_count_text(registry, texturepack_name)
+    return tostring(get_item_count(registry.texturepacks[texturepack_name])) .. " base icons"
+end
+
+---@param ui ui_runtime.Tree
+---@param registry Registry
+---@param draft_settings settings
+---@param on_texturepack_changed fun()
+---@param diagnostics MenuDiagnostics|nil
+function texturepack_section.bind(ui, registry, draft_settings, on_texturepack_changed, diagnostics)
+    local hint = ui:get(
+        "window_content.body.settings_column.texture_section.texture_section_content.texture_row.texture_hint"
+    ):as_text()
+    local dropdown = ui
+        :get("window_content.body.settings_column.texture_section.texture_section_content.texture_row.texture_dropdown")
+        :as_dropdown()
+    local discussion_link = ui
+        :get(
+            "window_content.body.settings_column.texture_section.texture_section_content.texturepack_info_card.texturepack_info_content.texturepack_info_link_row.texturepack_info_link"
+        )
+        :as_button()
+
+    local function refresh_hint()
+        hint:set_text(get_item_count_text(registry, draft_settings.texturepack))
+    end
+
+    dropdown:set_items(registry.texturepack_names)
+    dropdown:set_selected(draft_settings.texturepack)
+    refresh_hint()
+
+    dropdown:on_selected(function(selected_texturepack_name)
+        local next_texturepack = tostring(selected_texturepack_name)
+        if draft_settings.texturepack ~= next_texturepack then
+            draft_settings.texturepack = next_texturepack
+            refresh_hint()
+            if diagnostics ~= nil then
+                diagnostics.mark("texturepack changed: " .. next_texturepack)
+            end
+            on_texturepack_changed()
+        end
+    end)
+
+    discussion_link:on_click(function()
+        return utils.open_url(DISCUSSION_URL)
+    end)
+end
+
+return texturepack_section
+
+--[[
+LEGACY hand-built GUI implementation. Kept commented while the menu migrates to
+ui_runtime JSON rendering.
+
+local _, LUA_PATH = ...
+
 ---@type MenuUi
 local ui = assert(loadfile(LUA_PATH .. "/menu/view/ui.lua"))(nil, LUA_PATH)
 
@@ -87,3 +165,4 @@ function texturepack_section.create(registry, parent, draft_settings, on_texture
 end
 
 return texturepack_section
+]]

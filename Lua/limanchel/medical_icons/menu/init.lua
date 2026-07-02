@@ -33,7 +33,7 @@ function menu.init()
         registry.init()
         settings.init()
         view.init(registry)
-        controller.init(settings, view)
+        controller.init(settings, view, registry)
         pause_menu.init(controller)
     end)
     if not init_ok then
