@@ -130,6 +130,21 @@ node:as_container():clear()
 Adapters check the JSON type. Calling `as_dropdown()` on a `TextBlock` is an
 error.
 
+## Diagnostics
+
+`ui_runtime.render(...)` returns a tree with `tree.diagnostics.warnings`.
+
+Current warnings:
+
+- `image_missing_path` - an `Image` node has no static `path`. This is allowed
+  for dynamic images that will receive a sprite from Lua through
+  `node:as_image():set_sprite(...)`, but it is reported so tests and tools can
+  distinguish intentional dynamic images from forgotten paths.
+- `image_load_failed` - best-effort warning when creating a static image sprite
+  throws synchronously. Barotrauma/MonoGame may not report every missing file at
+  `Sprite(...)` construction time, so deterministic missing-file checks need a
+  separate file/C# bridge check.
+
 ## Templates
 
 Templates describe repeatable UI pieces. They are not rendered automatically.

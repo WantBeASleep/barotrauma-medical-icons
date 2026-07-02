@@ -1,0 +1,783 @@
+﻿{
+    "schema":  "barotrauma-ui-layout/v1",
+    "root":  {
+                 "type":  "Frame",
+                 "id":  "medical_icons_window",
+                 "size":  [
+                              0.78,
+                              0.78
+                          ],
+                 "anchor":  "Center",
+                 "style":  "InnerFrameDark",
+                 "children":  [
+                                  {
+                                      "type":  "LayoutGroup",
+                                      "id":  "window_content",
+                                      "size":  [
+                                                   0.94,
+                                                   0.92
+                                               ],
+                                      "anchor":  "Center",
+                                      "direction":  "vertical",
+                                      "childAnchor":  "TopCenter",
+                                      "stretch":  true,
+                                      "relativeSpacing":  0.018,
+                                      "children":  [
+                                                       {
+                                                           "type":  "LayoutGroup",
+                                                           "id":  "header",
+                                                           "size":  [
+                                                                        1,
+                                                                        0.17
+                                                                    ],
+                                                           "direction":  "horizontal",
+                                                           "childAnchor":  "TopLeft",
+                                                           "stretch":  true,
+                                                           "relativeSpacing":  0.025,
+                                                           "children":  [
+                                                                            {
+                                                                                "type":  "TextBlock",
+                                                                                "id":  "header_title",
+                                                                                "size":  [
+                                                                                             0.42,
+                                                                                             0.32
+                                                                                         ],
+                                                                                "text":  "Medical Icons",
+                                                                                "alignment":  "TopLeft",
+                                                                                "textScale":  1.35
+                                                                            },
+                                                                            {
+                                                                                "type":  "Image",
+                                                                                "id":  "steam_like_card",
+                                                                                "size":  [
+                                                                                             0.56,
+                                                                                             0.92
+                                                                                         ],
+                                                                                "path":  "assets/ui/info_callout_blue.png",
+                                                                                "children":  [
+                                                                                                 {
+                                                                                                     "type":  "LayoutGroup",
+                                                                                                     "id":  "steam_like_content",
+                                                                                                     "size":  [
+                                                                                                                  0.92,
+                                                                                                                  0.9
+                                                                                                              ],
+                                                                                                     "anchor":  "Center",
+                                                                                                     "direction":  "vertical",
+                                                                                                     "childAnchor":  "TopLeft",
+                                                                                                     "stretch":  true,
+                                                                                                     "relativeSpacing":  0.02,
+                                                                                                     "children":  [
+                                                                                                                      {
+                                                                                                                          "type":  "TextBlock",
+                                                                                                                          "id":  "steam_like_title",
+                                                                                                                          "size":  [
+                                                                                                                                       1,
+                                                                                                                                       0.46
+                                                                                                                                   ],
+                                                                                                                          "text":  "Help these icons get found on Steam, pleeeeeese :)",
+                                                                                                                          "alignment":  "CenterLeft",
+                                                                                                                          "textScale":  0.98,
+                                                                                                                          "textColor":  [
+                                                                                                                                            210,
+                                                                                                                                            232,
+                                                                                                                                            240,
+                                                                                                                                            255
+                                                                                                                                        ]
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "type":  "LayoutGroup",
+                                                                                                                          "id":  "steam_like_link_row",
+                                                                                                                          "size":  [
+                                                                                                                                       1,
+                                                                                                                                       0.5
+                                                                                                                                   ],
+                                                                                                                          "direction":  "horizontal",
+                                                                                                                          "childAnchor":  "CenterLeft",
+                                                                                                                          "stretch":  true,
+                                                                                                                          "children":  [
+                                                                                                                                           {
+                                                                                                                                               "type":  "Button",
+                                                                                                                                               "id":  "steam_like_link",
+                                                                                                                                               "size":  [
+                                                                                                                                                            0.58,
+                                                                                                                                                            1
+                                                                                                                                                        ],
+                                                                                                                                               "text":  "click --> LIKE THIS SHIII <-- click",
+                                                                                                                                               "style":  "GUIButtonSmall",
+                                                                                                                                               "color":  [
+                                                                                                                                                             132,
+                                                                                                                                                             168,
+                                                                                                                                                             176,
+                                                                                                                                                             240
+                                                                                                                                                         ],
+                                                                                                                                               "hoverColor":  [
+                                                                                                                                                                  158,
+                                                                                                                                                                  196,
+                                                                                                                                                                  206,
+                                                                                                                                                                  255
+                                                                                                                                                              ],
+                                                                                                                                               "selectedColor":  [
+                                                                                                                                                                     158,
+                                                                                                                                                                     196,
+                                                                                                                                                                     206,
+                                                                                                                                                                     255
+                                                                                                                                                                 ]
+                                                                                                                                           }
+                                                                                                                                       ]
+                                                                                                                      }
+                                                                                                                  ]
+                                                                                                 }
+                                                                                             ]
+                                                                            }
+                                                                        ]
+                                                       },
+                                                       {
+                                                           "type":  "LayoutGroup",
+                                                           "id":  "body",
+                                                           "size":  [
+                                                                        1,
+                                                                        0.72
+                                                                    ],
+                                                           "direction":  "horizontal",
+                                                           "childAnchor":  "TopLeft",
+                                                           "stretch":  true,
+                                                           "relativeSpacing":  0.025,
+                                                           "children":  [
+                                                                            {
+                                                                                "type":  "LayoutGroup",
+                                                                                "id":  "settings_column",
+                                                                                "size":  [
+                                                                                             0.55,
+                                                                                             1
+                                                                                         ],
+                                                                                "direction":  "vertical",
+                                                                                "childAnchor":  "TopCenter",
+                                                                                "stretch":  true,
+                                                                                "relativeSpacing":  0.025,
+                                                                                "children":  [
+                                                                                                 {
+                                                                                                     "type":  "Frame",
+                                                                                                     "id":  "texture_section",
+                                                                                                     "size":  [
+                                                                                                                  1,
+                                                                                                                  0.41
+                                                                                                              ],
+                                                                                                     "style":  "InnerFrameDark",
+                                                                                                     "children":  [
+                                                                                                                      {
+                                                                                                                          "type":  "LayoutGroup",
+                                                                                                                          "id":  "texture_section_content",
+                                                                                                                          "size":  [
+                                                                                                                                       0.94,
+                                                                                                                                       0.84
+                                                                                                                                   ],
+                                                                                                                          "anchor":  "Center",
+                                                                                                                          "direction":  "vertical",
+                                                                                                                          "childAnchor":  "TopCenter",
+                                                                                                                          "stretch":  true,
+                                                                                                                          "relativeSpacing":  0.06,
+                                                                                                                          "children":  [
+                                                                                                                                           {
+                                                                                                                                               "type":  "TextBlock",
+                                                                                                                                               "id":  "texture_title",
+                                                                                                                                               "size":  [
+                                                                                                                                                            1,
+                                                                                                                                                            0.18
+                                                                                                                                                        ],
+                                                                                                                                               "text":  "Texture pack",
+                                                                                                                                               "alignment":  "CenterLeft",
+                                                                                                                                               "textScale":  1.05
+                                                                                                                                           },
+                                                                                                                                           {
+                                                                                                                                               "type":  "LayoutGroup",
+                                                                                                                                               "id":  "texture_row",
+                                                                                                                                               "size":  [
+                                                                                                                                                            1,
+                                                                                                                                                            0.28
+                                                                                                                                                        ],
+                                                                                                                                               "direction":  "horizontal",
+                                                                                                                                               "childAnchor":  "CenterLeft",
+                                                                                                                                               "stretch":  true,
+                                                                                                                                               "relativeSpacing":  0.025,
+                                                                                                                                               "children":  [
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "DropDown",
+                                                                                                                                                                    "id":  "texture_dropdown",
+                                                                                                                                                                    "size":  [
+                                                                                                                                                                                 0.55,
+                                                                                                                                                                                 1
+                                                                                                                                                                             ],
+                                                                                                                                                                    "maxVisibleItems":  8
+                                                                                                                                                                },
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "TextBlock",
+                                                                                                                                                                    "id":  "texture_hint",
+                                                                                                                                                                    "size":  [
+                                                                                                                                                                                 0.42,
+                                                                                                                                                                                 1
+                                                                                                                                                                             ],
+                                                                                                                                                                    "text":  "",
+                                                                                                                                                                    "alignment":  "CenterLeft",
+                                                                                                                                                                    "textScale":  0.86
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                           },
+                                                                                                                                           {
+                                                                                                                                               "type":  "Frame",
+                                                                                                                                               "id":  "texturepack_info_card",
+                                                                                                                                               "size":  [
+                                                                                                                                                            1,
+                                                                                                                                                            0.52
+                                                                                                                                                        ],
+                                                                                                                                               "style":  "InnerFrameDark",
+                                                                                                                                               "children":  [
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "LayoutGroup",
+                                                                                                                                                                    "id":  "texturepack_info_content",
+                                                                                                                                                                    "size":  [
+                                                                                                                                                                                 0.92,
+                                                                                                                                                                                 0.9
+                                                                                                                                                                             ],
+                                                                                                                                                                    "anchor":  "Center",
+                                                                                                                                                                    "direction":  "vertical",
+                                                                                                                                                                    "childAnchor":  "TopLeft",
+                                                                                                                                                                    "stretch":  true,
+                                                                                                                                                                    "relativeSpacing":  0.02,
+                                                                                                                                                                    "children":  [
+                                                                                                                                                                                     {
+                                                                                                                                                                                         "type":  "TextBlock",
+                                                                                                                                                                                         "id":  "texturepack_info_text",
+                                                                                                                                                                                         "size":  [
+                                                                                                                                                                                                      1,
+                                                                                                                                                                                                      0.46
+                                                                                                                                                                                                  ],
+                                                                                                                                                                                         "text":  "Want your texture pack supported?",
+                                                                                                                                                                                         "alignment":  "CenterLeft",
+                                                                                                                                                                                         "textScale":  0.82,
+                                                                                                                                                                                         "textColor":  [
+                                                                                                                                                                                                           210,
+                                                                                                                                                                                                           232,
+                                                                                                                                                                                                           240,
+                                                                                                                                                                                                           255
+                                                                                                                                                                                                       ]
+                                                                                                                                                                                     },
+                                                                                                                                                                                     {
+                                                                                                                                                                                         "type":  "LayoutGroup",
+                                                                                                                                                                                         "id":  "texturepack_info_link_row",
+                                                                                                                                                                                         "size":  [
+                                                                                                                                                                                                      1,
+                                                                                                                                                                                                      0.5
+                                                                                                                                                                                                  ],
+                                                                                                                                                                                         "direction":  "horizontal",
+                                                                                                                                                                                         "childAnchor":  "CenterLeft",
+                                                                                                                                                                                         "stretch":  true,
+                                                                                                                                                                                         "children":  [
+                                                                                                                                                                                                          {
+                                                                                                                                                                                                              "type":  "Button",
+                                                                                                                                                                                                              "id":  "texturepack_info_link",
+                                                                                                                                                                                                              "size":  [
+                                                                                                                                                                                                                           0.62,
+                                                                                                                                                                                                                           1
+                                                                                                                                                                                                                       ],
+                                                                                                                                                                                                              "text":  "Open discussion",
+                                                                                                                                                                                                              "style":  "GUIButtonSmall",
+                                                                                                                                                                                                              "color":  [
+                                                                                                                                                                                                                            132,
+                                                                                                                                                                                                                            168,
+                                                                                                                                                                                                                            176,
+                                                                                                                                                                                                                            240
+                                                                                                                                                                                                                        ],
+                                                                                                                                                                                                              "hoverColor":  [
+                                                                                                                                                                                                                                 158,
+                                                                                                                                                                                                                                 196,
+                                                                                                                                                                                                                                 206,
+                                                                                                                                                                                                                                 255
+                                                                                                                                                                                                                             ],
+                                                                                                                                                                                                              "selectedColor":  [
+                                                                                                                                                                                                                                    158,
+                                                                                                                                                                                                                                    196,
+                                                                                                                                                                                                                                    206,
+                                                                                                                                                                                                                                    255
+                                                                                                                                                                                                                                ]
+                                                                                                                                                                                                          }
+                                                                                                                                                                                                      ]
+                                                                                                                                                                                     }
+                                                                                                                                                                                 ]
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                           }
+                                                                                                                                       ]
+                                                                                                                      }
+                                                                                                                  ]
+                                                                                                 },
+                                                                                                 {
+                                                                                                     "type":  "Frame",
+                                                                                                     "id":  "overlays_section",
+                                                                                                     "size":  [
+                                                                                                                  1,
+                                                                                                                  0.55
+                                                                                                              ],
+                                                                                                     "style":  "InnerFrameDark",
+                                                                                                     "children":  [
+                                                                                                                      {
+                                                                                                                          "type":  "LayoutGroup",
+                                                                                                                          "id":  "overlays_content",
+                                                                                                                          "size":  [
+                                                                                                                                       0.94,
+                                                                                                                                       0.91
+                                                                                                                                   ],
+                                                                                                                          "anchor":  "Center",
+                                                                                                                          "direction":  "vertical",
+                                                                                                                          "childAnchor":  "TopCenter",
+                                                                                                                          "stretch":  true,
+                                                                                                                          "relativeSpacing":  0.025,
+                                                                                                                          "children":  [
+                                                                                                                                           {
+                                                                                                                                               "type":  "LayoutGroup",
+                                                                                                                                               "id":  "overlays_header",
+                                                                                                                                               "size":  [
+                                                                                                                                                            1,
+                                                                                                                                                            0.2
+                                                                                                                                                        ],
+                                                                                                                                               "direction":  "horizontal",
+                                                                                                                                               "childAnchor":  "CenterLeft",
+                                                                                                                                               "stretch":  true,
+                                                                                                                                               "relativeSpacing":  0.02,
+                                                                                                                                               "children":  [
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "TextBlock",
+                                                                                                                                                                    "id":  "overlays_title",
+                                                                                                                                                                    "size":  [
+                                                                                                                                                                                 0.5,
+                                                                                                                                                                                 1
+                                                                                                                                                                             ],
+                                                                                                                                                                    "text":  "Overlay layers",
+                                                                                                                                                                    "alignment":  "CenterLeft",
+                                                                                                                                                                    "textScale":  1.05
+                                                                                                                                                                },
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "TextBlock",
+                                                                                                                                                                    "id":  "overlays_count",
+                                                                                                                                                                    "size":  [
+                                                                                                                                                                                 0.2,
+                                                                                                                                                                                 1
+                                                                                                                                                                             ],
+                                                                                                                                                                    "text":  "",
+                                                                                                                                                                    "alignment":  "Center",
+                                                                                                                                                                    "textScale":  0.85
+                                                                                                                                                                },
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "Button",
+                                                                                                                                                                    "id":  "add_layer_button",
+                                                                                                                                                                    "size":  [
+                                                                                                                                                                                 0.26,
+                                                                                                                                                                                 1
+                                                                                                                                                                             ],
+                                                                                                                                                                    "text":  "+ Add"
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                           },
+                                                                                                                                           {
+                                                                                                                                               "type":  "ListBox",
+                                                                                                                                               "id":  "overlay_list",
+                                                                                                                                               "size":  [
+                                                                                                                                                            1,
+                                                                                                                                                            0.78
+                                                                                                                                                        ],
+                                                                                                                                               "autoHideScrollBar":  true,
+                                                                                                                                               "keepSpaceForScrollBar":  false,
+                                                                                                                                               "spacing":  8,
+                                                                                                                                               "children":  [
+
+                                                                                                                                                            ]
+                                                                                                                                           }
+                                                                                                                                       ]
+                                                                                                                      }
+                                                                                                                  ]
+                                                                                                 }
+                                                                                             ]
+                                                                            },
+                                                                            {
+                                                                                "type":  "Frame",
+                                                                                "id":  "preview_section",
+                                                                                "size":  [
+                                                                                             0.42,
+                                                                                             1
+                                                                                         ],
+                                                                                "style":  "InnerFrameDark",
+                                                                                "children":  [
+                                                                                                 {
+                                                                                                     "type":  "LayoutGroup",
+                                                                                                     "id":  "preview_content",
+                                                                                                     "size":  [
+                                                                                                                  0.9,
+                                                                                                                  0.91
+                                                                                                              ],
+                                                                                                     "anchor":  "Center",
+                                                                                                     "direction":  "vertical",
+                                                                                                     "childAnchor":  "TopCenter",
+                                                                                                     "stretch":  true,
+                                                                                                     "relativeSpacing":  0.03,
+                                                                                                     "children":  [
+                                                                                                                      {
+                                                                                                                          "type":  "TextBlock",
+                                                                                                                          "id":  "preview_title",
+                                                                                                                          "size":  [
+                                                                                                                                       1,
+                                                                                                                                       0.08
+                                                                                                                                   ],
+                                                                                                                          "text":  "Live preview",
+                                                                                                                          "alignment":  "CenterLeft",
+                                                                                                                          "textScale":  1.1
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "type":  "LayoutGroup",
+                                                                                                                          "id":  "preview_item_row",
+                                                                                                                          "size":  [
+                                                                                                                                       1,
+                                                                                                                                       0.1
+                                                                                                                                   ],
+                                                                                                                          "direction":  "horizontal",
+                                                                                                                          "childAnchor":  "CenterLeft",
+                                                                                                                          "stretch":  true,
+                                                                                                                          "relativeSpacing":  0.025,
+                                                                                                                          "children":  [
+                                                                                                                                           {
+                                                                                                                                               "type":  "DropDown",
+                                                                                                                                               "id":  "item_dropdown",
+                                                                                                                                               "size":  [
+                                                                                                                                                            1,
+                                                                                                                                                            1
+                                                                                                                                                        ]
+                                                                                                                                           }
+                                                                                                                                       ]
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "type":  "Frame",
+                                                                                                                          "id":  "preview_canvas",
+                                                                                                                          "size":  [
+                                                                                                                                       1,
+                                                                                                                                       0.56
+                                                                                                                                   ],
+                                                                                                                          "style":  "InnerFrameDark",
+                                                                                                                          "children":  [
+                                                                                                                                           {
+                                                                                                                                               "type":  "LayoutGroup",
+                                                                                                                                               "id":  "preview_canvas_content",
+                                                                                                                                               "size":  [
+                                                                                                                                                            0.82,
+                                                                                                                                                            0.84
+                                                                                                                                                        ],
+                                                                                                                                               "anchor":  "Center",
+                                                                                                                                               "direction":  "vertical",
+                                                                                                                                               "childAnchor":  "Center",
+                                                                                                                                               "stretch":  false,
+                                                                                                                                               "relativeSpacing":  0.08,
+                                                                                                                                               "children":  [
+                                                                                                                                                                {
+                                                                                                                                                                    "type":  "Frame",
+                                                                                                                                                                    "id":  "preview_icon_large",
+                                                                                                                                                                    "fixedSize":  [
+                                                                                                                                                                                      144,
+                                                                                                                                                                                      144
+                                                                                                                                                                                  ],
+                                                                                                                                                                    "style":  "OutlineFrame",
+                                                                                                                                                                    "children":  [
+
+                                                                                                                                                                                 ]
+                                                                                                                                                                }
+                                                                                                                                                            ]
+                                                                                                                                           }
+                                                                                                                                       ]
+                                                                                                                      },
+                                                                                                                      {
+                                                                                                                          "type":  "ScissorComponent",
+                                                                                                                          "id":  "sample_strip",
+                                                                                                                          "size":  [
+                                                                                                                                       1,
+                                                                                                                                       0.18
+                                                                                                                                   ],
+                                                                                                                          "children":  [
+
+                                                                                                                                       ]
+                                                                                                                      }
+                                                                                                                  ]
+                                                                                                 }
+                                                                                             ]
+                                                                            }
+                                                                        ]
+                                                       },
+                                                       {
+                                                           "type":  "LayoutGroup",
+                                                           "id":  "actions",
+                                                           "size":  [
+                                                                        1,
+                                                                        0.09
+                                                                    ],
+                                                           "direction":  "horizontal",
+                                                           "childAnchor":  "CenterRight",
+                                                           "stretch":  true,
+                                                           "relativeSpacing":  0.025,
+                                                           "children":  [
+                                                                            {
+                                                                                "type":  "Button",
+                                                                                "id":  "apply_button",
+                                                                                "size":  [
+                                                                                             0.26,
+                                                                                             0.9
+                                                                                         ],
+                                                                                "text":  "Apply"
+                                                                            },
+                                                                            {
+                                                                                "type":  "Button",
+                                                                                "id":  "reset_button",
+                                                                                "size":  [
+                                                                                             0.22,
+                                                                                             0.9
+                                                                                         ],
+                                                                                "text":  "Reset"
+                                                                            },
+                                                                            {
+                                                                                "type":  "Button",
+                                                                                "id":  "cancel_button",
+                                                                                "size":  [
+                                                                                             0.22,
+                                                                                             0.9
+                                                                                         ],
+                                                                                "text":  "Cancel"
+                                                                            }
+                                                                        ]
+                                                       }
+                                                   ]
+                                  }
+                              ]
+             },
+    "templates":  {
+                      "overlay_row":  {
+                                          "type":  "Frame",
+                                          "id":  "row",
+                                          "size":  [
+                                                       1,
+                                                       0.45
+                                                   ],
+                                          "style":  "InnerFrameDark",
+                                          "children":  [
+                                                           {
+                                                               "type":  "LayoutGroup",
+                                                               "id":  "layout",
+                                                               "size":  [
+                                                                            0.94,
+                                                                            0.82
+                                                                        ],
+                                                               "anchor":  "Center",
+                                                               "direction":  "vertical",
+                                                               "childAnchor":  "TopCenter",
+                                                               "stretch":  true,
+                                                               "relativeSpacing":  0.055,
+                                                               "children":  [
+                                                                                {
+                                                                                    "type":  "LayoutGroup",
+                                                                                    "id":  "top",
+                                                                                    "size":  [
+                                                                                                 1,
+                                                                                                 0.48
+                                                                                             ],
+                                                                                    "direction":  "horizontal",
+                                                                                    "childAnchor":  "CenterLeft",
+                                                                                    "stretch":  true,
+                                                                                    "relativeSpacing":  0.02,
+                                                                                    "children":  [
+                                                                                                     {
+                                                                                                         "type":  "DropDown",
+                                                                                                         "id":  "overlay_dropdown",
+                                                                                                         "size":  [
+                                                                                                                      0.44,
+                                                                                                                      1
+                                                                                                                  ],
+                                                                                                         "maxVisibleItems":  8
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "type":  "DropDown",
+                                                                                                         "id":  "position_dropdown",
+                                                                                                         "size":  [
+                                                                                                                      0.42,
+                                                                                                                      1
+                                                                                                                  ],
+                                                                                                         "maxVisibleItems":  5
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "type":  "Button",
+                                                                                                         "id":  "remove_button",
+                                                                                                         "size":  [
+                                                                                                                      0.1,
+                                                                                                                      0.92
+                                                                                                                  ],
+                                                                                                         "text":  "X"
+                                                                                                     }
+                                                                                                 ]
+                                                                                },
+                                                                                {
+                                                                                    "type":  "LayoutGroup",
+                                                                                    "id":  "sliders",
+                                                                                    "size":  [
+                                                                                                 1,
+                                                                                                 0.38
+                                                                                             ],
+                                                                                    "direction":  "horizontal",
+                                                                                    "childAnchor":  "CenterLeft",
+                                                                                    "stretch":  true,
+                                                                                    "relativeSpacing":  0.03,
+                                                                                    "children":  [
+                                                                                                     {
+                                                                                                         "type":  "LayoutGroup",
+                                                                                                         "id":  "scale",
+                                                                                                         "size":  [
+                                                                                                                      0.31,
+                                                                                                                      1
+                                                                                                                  ],
+                                                                                                         "direction":  "vertical",
+                                                                                                         "childAnchor":  "TopCenter",
+                                                                                                         "stretch":  true,
+                                                                                                         "relativeSpacing":  0.02,
+                                                                                                         "children":  [
+                                                                                                                          {
+                                                                                                                              "type":  "TextBlock",
+                                                                                                                              "id":  "label",
+                                                                                                                              "size":  [
+                                                                                                                                           1,
+                                                                                                                                           0.36
+                                                                                                                                       ],
+                                                                                                                              "text":  "scale",
+                                                                                                                              "alignment":  "Center",
+                                                                                                                              "textScale":  0.9
+                                                                                                                          },
+                                                                                                                          {
+                                                                                                                              "type":  "ScrollBar",
+                                                                                                                              "id":  "slider",
+                                                                                                                              "size":  [
+                                                                                                                                           1,
+                                                                                                                                           0.48
+                                                                                                                                       ],
+                                                                                                                              "style":  "GUISlider",
+                                                                                                                              "range":  [
+                                                                                                                                            0,
+                                                                                                                                            3
+                                                                                                                                        ],
+                                                                                                                              "step":  0.1
+                                                                                                                          }
+                                                                                                                      ]
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "type":  "LayoutGroup",
+                                                                                                         "id":  "x",
+                                                                                                         "size":  [
+                                                                                                                      0.31,
+                                                                                                                      1
+                                                                                                                  ],
+                                                                                                         "direction":  "vertical",
+                                                                                                         "childAnchor":  "TopCenter",
+                                                                                                         "stretch":  true,
+                                                                                                         "relativeSpacing":  0.02,
+                                                                                                         "children":  [
+                                                                                                                          {
+                                                                                                                              "type":  "TextBlock",
+                                                                                                                              "id":  "label",
+                                                                                                                              "size":  [
+                                                                                                                                           1,
+                                                                                                                                           0.36
+                                                                                                                                       ],
+                                                                                                                              "text":  "x",
+                                                                                                                              "alignment":  "Center",
+                                                                                                                              "textScale":  0.9
+                                                                                                                          },
+                                                                                                                          {
+                                                                                                                              "type":  "ScrollBar",
+                                                                                                                              "id":  "slider",
+                                                                                                                              "size":  [
+                                                                                                                                           1,
+                                                                                                                                           0.48
+                                                                                                                                       ],
+                                                                                                                              "style":  "GUISlider",
+                                                                                                                              "range":  [
+                                                                                                                                            0,
+                                                                                                                                            64
+                                                                                                                                        ],
+                                                                                                                              "step":  1
+                                                                                                                          }
+                                                                                                                      ]
+                                                                                                     },
+                                                                                                     {
+                                                                                                         "type":  "LayoutGroup",
+                                                                                                         "id":  "y",
+                                                                                                         "size":  [
+                                                                                                                      0.31,
+                                                                                                                      1
+                                                                                                                  ],
+                                                                                                         "direction":  "vertical",
+                                                                                                         "childAnchor":  "TopCenter",
+                                                                                                         "stretch":  true,
+                                                                                                         "relativeSpacing":  0.02,
+                                                                                                         "children":  [
+                                                                                                                          {
+                                                                                                                              "type":  "TextBlock",
+                                                                                                                              "id":  "label",
+                                                                                                                              "size":  [
+                                                                                                                                           1,
+                                                                                                                                           0.36
+                                                                                                                                       ],
+                                                                                                                              "text":  "y",
+                                                                                                                              "alignment":  "Center",
+                                                                                                                              "textScale":  0.9
+                                                                                                                          },
+                                                                                                                          {
+                                                                                                                              "type":  "ScrollBar",
+                                                                                                                              "id":  "slider",
+                                                                                                                              "size":  [
+                                                                                                                                           1,
+                                                                                                                                           0.48
+                                                                                                                                       ],
+                                                                                                                              "style":  "GUISlider",
+                                                                                                                              "range":  [
+                                                                                                                                            0,
+                                                                                                                                            64
+                                                                                                                                        ],
+                                                                                                                              "step":  1
+                                                                                                                          }
+                                                                                                                      ]
+                                                                                                     }
+                                                                                                 ]
+                                                                                }
+                                                                            ]
+                                                           }
+                                                       ]
+                                      },
+                      "preview_sample_cell":  {
+                                                  "type":  "Button",
+                                                  "id":  "cell",
+                                                  "fixedSize":  [
+                                                                    52,
+                                                                    52
+                                                                ],
+                                                  "style":  "OutlineFrame",
+                                                  "text":  "",
+                                                  "children":  [
+                                                                    {
+                                                                        "type":  "Frame",
+                                                                        "id":  "preview_root",
+                                                                        "size":  [
+                                                                                     1,
+                                                                                     1
+                                                                                 ],
+                                                                        "color":  [
+                                                                                      0,
+                                                                                      0,
+                                                                                      0,
+                                                                                      0
+                                                                                  ]
+                                                                    }
+                                                               ]
+                                              }
+                  }
+}
+

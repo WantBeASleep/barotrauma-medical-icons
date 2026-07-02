@@ -135,6 +135,11 @@ end
 ---@return Barotrauma.GUIComponent
 local function create_image(spec, rect, diagnostics, mod_path)
     if type(spec.path) ~= "string" or spec.path == "" then
+        table.insert(diagnostics.warnings, {
+            id = spec.id,
+            kind = "image_missing_path",
+            message = "Image node has no static path; set sprite from Lua if this is intentional.",
+        })
         return GUI.Image(rect, nil, spec.scaleToFit ~= false)
     end
 
@@ -283,14 +288,14 @@ function renderer.render(layout, parent, options)
         if template == nil then
             error("ui template not found: " .. tostring(template_name), 0)
         end
-        if parent_node == nil or parent_node.component == nil then
+        if parent_node == nil or parent_node:component() == nil then
             error("ui template parent must be a ui_runtime.Node", 0)
         end
 
-        local parent_transform = parent_node.component.RectTransform
+        local parent_transform = parent_node:component().RectTransform
         if parent_node.type == "ListBox" or parent_node.type == "ScissorComponent" then
             local ok, content = pcall(function()
-                return parent_node.component.Content
+                return parent_node:component().Content
             end)
             if ok and content ~= nil then
                 parent_transform = content.RectTransform

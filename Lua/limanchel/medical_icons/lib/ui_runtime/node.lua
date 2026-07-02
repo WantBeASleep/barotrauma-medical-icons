@@ -2,7 +2,7 @@
 ---@field id string
 ---@field type string
 ---@field path string
----@field component Barotrauma.GUIComponent
+---@field _component Barotrauma.GUIComponent
 ---@field children ui_runtime.Node[]
 ---@field index table<string, ui_runtime.Node>
 ---@field parent ui_runtime.Node|nil
@@ -20,7 +20,7 @@ function Node.new(component, node_type, id, path, parent)
         id = id,
         type = node_type,
         path = path,
-        component = component,
+        _component = component,
         children = {},
         index = {},
         parent = parent,
@@ -65,20 +65,20 @@ end
 
 ---@return Barotrauma.GUIComponent
 function Node:component()
-    return self.component
+    return self._component
 end
 
 function Node:remove()
     pcall(function()
-        self.component.Remove()
+        self._component.Remove()
     end)
 end
 
 function Node:clear()
-    local target = self.component
+    local target = self._component
     if self.type == "ListBox" or self.type == "ScissorComponent" then
         local ok, content = pcall(function()
-            return self.component.Content
+            return self._component.Content
         end)
         if ok and content ~= nil then
             target = content
@@ -95,20 +95,20 @@ end
 ---@param value boolean
 function Node:set_enabled(value)
     pcall(function()
-        self.component.Enabled = value == true
+        self._component.Enabled = value == true
     end)
 end
 
 ---@param value boolean
 function Node:set_visible(value)
     pcall(function()
-        self.component.Visible = value == true
+        self._component.Visible = value == true
     end)
 end
 
 ---@param color Microsoft.Xna.Framework.Color
 function Node:set_color(color)
-    self.component.Color = color
+    self._component.Color = color
 end
 
 ---@param expected string
@@ -120,7 +120,7 @@ end
 
 function Node:as_text()
     assert_type(self, "TextBlock")
-    local component = self.component
+    local component = self._component
     return {
         set_text = function(_, value)
             component.Text = tostring(value or "")
@@ -130,7 +130,7 @@ end
 
 function Node:as_button()
     assert_type(self, "Button")
-    local component = self.component
+    local component = self._component
     return {
         on_click = function(_, callback)
             component.OnClicked = function()
@@ -142,7 +142,7 @@ end
 
 function Node:as_dropdown()
     assert_type(self, "DropDown")
-    local component = self.component
+    local component = self._component
     return {
         set_items = function(_, items)
             pcall(function()
@@ -168,7 +168,7 @@ end
 
 function Node:as_slider()
     assert_type(self, "ScrollBar")
-    local component = self.component
+    local component = self._component
     return {
         set_value = function(_, value)
             component.BarScrollValue = tonumber(value) or 0
@@ -184,7 +184,7 @@ end
 
 function Node:as_image()
     assert_type(self, "Image")
-    local component = self.component
+    local component = self._component
     return {
         set_sprite = function(_, path, source_rect)
             local sprite

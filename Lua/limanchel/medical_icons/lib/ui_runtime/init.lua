@@ -23,6 +23,7 @@ if runtime_path == nil then
 end
 
 ---@type ui_runtime.Context
+---@diagnostic disable-next-line: missing-fields
 local context = {
     mod_path = args.mod_path,
     lua_path = args.lua_path,
