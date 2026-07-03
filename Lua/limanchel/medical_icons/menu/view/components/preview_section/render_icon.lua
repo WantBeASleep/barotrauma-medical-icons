@@ -7,8 +7,8 @@
 
 ---@class RenderIconOverlay
 ---@field source RenderIconSource
----@field x number
----@field y number
+---@field x integer
+---@field y integer
 ---@field scale number
 
 ---@class RenderIconOptions
@@ -32,7 +32,8 @@ local _, LUA_PATH, log = ...
 local render_log = log
 
 ---@type OverlayCalculator
-local overlay_calculator = assert(loadfile(LUA_PATH .. "/overlay_calculator/init.lua"))(nil, LUA_PATH, render_log)
+local overlay_calculator =
+    assert(loadfile(LUA_PATH .. "/csharp/overlay_calculator/init.lua"))(nil, LUA_PATH, render_log)
 overlay_calculator.init()
 
 ---@type RenderIconModule

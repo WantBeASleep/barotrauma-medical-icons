@@ -2,6 +2,7 @@
 <ModConfig>
   <Assembly File="%ModDir%/CSharp/Client/Plugin.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
   <Assembly File="%ModDir%/CSharp/Lib/Storage/Storage.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
+  <Assembly File="%ModDir%/CSharp/Client/OverlayCalculator/OverlayCalculator.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
   <Assembly File="%ModDir%/CSharp/Client/AtlasComposer/AtlasComposer.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
   <Lua File="%ModDir%/Lua/Autorun/main.lua" IsAutorun="true" />
 </ModConfig>

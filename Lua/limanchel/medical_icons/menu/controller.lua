@@ -27,11 +27,14 @@ local preview_section
 ---@type MenuActions
 local actions
 
+---@type AtlasBuilder
+local atlas_builder
+
 -- The controller is the menu coordinator: it does not build GUI components or
 -- persist settings itself, it only connects the settings model, registry data,
 -- and view callbacks.
 ---@class MenuController
----@field init fun(settings: SafeSettings, menu_view: MenuView, menu_registry: Registry)
+---@field init fun(settings: SafeSettings, menu_view: MenuView, menu_registry: Registry, menu_atlas_builder: AtlasBuilder)
 ---@field open fun()
 ---@field close fun()
 
@@ -41,12 +44,14 @@ local controller = {}
 ---@param settings SafeSettings
 ---@param menu_view MenuView
 ---@param menu_registry Registry
-function controller.init(settings, menu_view, menu_registry)
+---@param menu_atlas_builder AtlasBuilder
+function controller.init(settings, menu_view, menu_registry, menu_atlas_builder)
     -- Runtime collaborators are injected during init; shared technical context
     -- such as the logger arrives through the loader call.
     settings_manager = settings
     view = menu_view
     registry = menu_registry
+    atlas_builder = menu_atlas_builder
     texturepack_section = assert(loadfile(LUA_PATH .. "/menu/view/components/texturepack_section.lua"))(nil, LUA_PATH)
     steam_callout = assert(loadfile(LUA_PATH .. "/menu/view/components/steam_callout.lua"))(nil, LUA_PATH)
     overlays_section = assert(loadfile(LUA_PATH .. "/menu/view/components/overlays_section.lua"))(nil, LUA_PATH)
@@ -58,12 +63,40 @@ function controller.close()
     view.close()
 end
 
+---@param err AtlasComposerError|StorageError|any
+---@return string
+---Turns build failures into a compact log and thrown-error message.
+local function get_atlas_build_error(err)
+    if err == nil then
+        return "unknown"
+    end
+
+    local ok, message = pcall(function()
+        return err.message or err.code
+    end)
+    if ok and message ~= nil then
+        return tostring(message)
+    end
+
+    return tostring(err)
+end
+
 ---@param draft_settings settings
 local function open_with_draft(draft_settings)
     -- The draft belongs to the open menu session until the user applies,
     -- resets, or discards it.
     local callbacks = {
         save = function(new_settings)
+            -- Apply first materializes the generated atlas for the chosen
+            -- settings, then persists the same settings.
+            local build_result, build_err = atlas_builder.build(new_settings)
+            if build_result == nil then
+                local message = get_atlas_build_error(build_err)
+                log:error(string.format("atlas build failed: %s", message))
+                error(message)
+            end
+            log:debug(string.format("atlas built: path=%s", build_result.storage_path))
+
             -- Keep validation and storage failures visible to callers such as
             -- pause_menu, while still logging the specific save failure here.
             local save_ok, save_err = pcall(function()

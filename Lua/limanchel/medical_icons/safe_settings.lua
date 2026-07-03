@@ -30,7 +30,7 @@ local SETTINGS_PATH = "medical-icons/settings.json"
 ---@field safe_save fun(new_settings: settings): boolean
 
 ---@type SafeSettings
-local safe_setting = {}
+local safe_settings = {}
 
 ---@param err StorageError|any
 ---@return string
@@ -55,7 +55,7 @@ local function disable_storage(err)
     storage = nil
 
     if log ~= nil and log.debug ~= nil then
-        log.debug(string.format("settings storage disabled: %s", get_storage_error(err)))
+        log:debug(string.format("settings storage disabled: %s", get_storage_error(err)))
     end
 end
 
@@ -98,13 +98,13 @@ local function load_from_storage()
     -- Bad stored data is the only case where we intentionally reset to defaults.
     settings = schema.settings.get_defaults()
     if log ~= nil and log.warn ~= nil then
-        log.warn(string.format("invalid settings in storage; using defaults: %s", tostring(loaded_settings)))
+        log:warn(string.format("invalid settings in storage; using defaults: %s", tostring(loaded_settings)))
     end
     save_to_storage()
 end
 
 ---@return nil
-function safe_setting.init()
+function safe_settings.init()
     settings = schema.settings.get_defaults()
     storage = nil
 
@@ -119,23 +119,23 @@ function safe_setting.init()
         storage = result
         load_from_storage()
     elseif log ~= nil and log.debug ~= nil then
-        log.debug(string.format("settings storage unavailable: %s", tostring(result)))
+        log:debug(string.format("settings storage unavailable: %s", tostring(result)))
     end
 end
 
 ---@return settings
-function safe_setting.safe_get_settings()
+function safe_settings.safe_get_settings()
     return schema.settings.copy(settings)
 end
 
 ---@param new_settings settings
 ---@throws schemas_error
 ---@return boolean
-function safe_setting.safe_save(new_settings)
+function safe_settings.safe_save(new_settings)
     schema.settings.validate(new_settings)
     settings = schema.settings.copy(new_settings)
     save_to_storage()
     return true
 end
 
-return safe_setting
+return safe_settings

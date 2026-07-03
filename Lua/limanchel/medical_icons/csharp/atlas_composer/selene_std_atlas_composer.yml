@@ -12,12 +12,6 @@ globals:
             type: table
         property: read-only
       property: read-only
-    AtlasOverlayPackOperation:
-      any: true
-      property: read-only
-    AtlasOverlayApply:
-      any: true
-      property: read-only
     AtlasComposerException:
       Code:
         any: true
@@ -25,7 +19,18 @@ globals:
       Message:
         any: true
         property: read-only
-      InnerException:
+      property: read-only
+    AtlasOverlayApply:
+      any: true
+      property: read-only
+    AtlasOverlayPackOperation:
+      any: true
+      property: read-only
+    StorageException:
+      Code:
+        any: true
+        property: read-only
+      Message:
         any: true
         property: read-only
       property: read-only

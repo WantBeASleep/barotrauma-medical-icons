@@ -57,6 +57,8 @@ medical-icons
 The script reads these runtime files from the development folder:
 
 - `filelist.xml`
+- `ModConfig.xml`
+- `CSharp/`
 - `Lua/`
 - `assets/icons.png`
 - `assets/sprites.png`

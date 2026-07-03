@@ -19,7 +19,7 @@ def find_project_root() -> Path:
 
 
 PROJECT_ROOT = find_project_root()
-DEFAULT_LAYOUT = PROJECT_ROOT / "Lua/limanchel/medical_icons/ui/layouts/medical_icons_static.json"
+DEFAULT_LAYOUT = PROJECT_ROOT / "Lua/limanchel/medical_icons/menu/view/layouts/main.json"
 
 SCHEMA = "barotrauma-ui-layout/v1"
 

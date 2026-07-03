@@ -28,12 +28,21 @@ function menu.init()
     local controller = assert(loadfile(LUA_PATH .. "/menu/controller.lua"))(MOD_PATH, LUA_PATH, log)
     ---@type PauseMenu
     local pause_menu = assert(loadfile(LUA_PATH .. "/menu/pause_menu.lua"))(MOD_PATH, LUA_PATH, log)
+    ---@type AtlasComposer
+    local atlas_composer = assert(loadfile(LUA_PATH .. "/csharp/atlas_composer/init.lua"))(MOD_PATH, LUA_PATH, log)
+    ---@type AtlasBuilder
+    local atlas_builder = assert(loadfile(LUA_PATH .. "/atlas_builder/init.lua"))(MOD_PATH, LUA_PATH, log)
 
     local init_ok, init_err = pcall(function()
         registry.init()
         settings.init()
+        atlas_composer.init()
+        atlas_builder.init({
+            registry = registry,
+            atlas_composer = atlas_composer,
+        })
         view.init(registry)
-        controller.init(settings, view, registry)
+        controller.init(settings, view, registry, atlas_builder)
         pause_menu.init(controller)
     end)
     if not init_ok then

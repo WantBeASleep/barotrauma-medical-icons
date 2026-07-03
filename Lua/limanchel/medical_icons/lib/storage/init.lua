@@ -117,7 +117,7 @@ local tracing = {}
 ---@return nil
 function tracing.write(message)
     if log ~= nil and log.trace ~= nil then
-        log.trace(message)
+        log:trace(message)
     end
 end
 

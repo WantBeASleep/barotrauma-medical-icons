@@ -1,0 +1,46 @@
+Краткая заметка по LuaCs массивам:
+
+1. Регистрируем C# тип и сохраняем descriptor:
+
+```lua
+local descriptor = LuaUserData.RegisterType("MedicalIcons.AtlasOverlayApply")
+```
+
+2. Создаем обычные C# DTO через свои `init(...)` factory:
+
+```lua
+local items = {}
+
+items[1] = AtlasOverlayApply.init(...)
+items[2] = AtlasOverlayApply.init(...)
+```
+
+3. Берем CLR type из descriptor:
+
+```lua
+local item_type = descriptor.Type
+```
+
+4. Делаем C# array type:
+
+```lua
+local array_type = item_type:MakeArrayType()
+```
+
+5. Конвертим Lua table в C# array:
+
+```lua
+local csharp_array = LuaUserData.CreateUserDataFromType(items, array_type)
+```
+
+И уже его передаем в C# метод:
+
+```lua
+AtlasComposer.Compose(input_path, output_path, csharp_array)
+```
+
+Важно:
+- не использовать `LuaUserData.GetType(...)` для этого случая, он конфликтует с обычным `.GetType()` сервиса;
+- `MakeArrayType` вызывается через `:`, не через `.`;
+- Lua table должен быть обычным array-style: индексы `1..n` без дырок;
+- DTO внутри массива лучше создавать через C# `static init(...)`, а не надеяться на автоконвертацию Lua table в DTO.

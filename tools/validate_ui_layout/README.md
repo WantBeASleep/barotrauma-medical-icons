@@ -11,7 +11,7 @@ unknown fields, and runtime-looking asset paths.
 
 ## Usage
 
-Validate the default Medical Icons static layout:
+Validate the default Medical Icons menu layout:
 
 ```powershell
 python tools/validate_ui_layout/validate_ui_layout.py
@@ -20,7 +20,7 @@ python tools/validate_ui_layout/validate_ui_layout.py
 Validate one or more explicit layouts:
 
 ```powershell
-python tools/validate_ui_layout/validate_ui_layout.py Lua/limanchel/medical_icons/ui/layouts/medical_icons_static.json
+python tools/validate_ui_layout/validate_ui_layout.py Lua/limanchel/medical_icons/menu/view/layouts/main.json
 ```
 
 Print CLI help:
@@ -31,7 +31,7 @@ python tools/validate_ui_layout/validate_ui_layout.py --help
 
 ## Options
 
-- `paths`: optional layout JSON files. Defaults to `Lua/limanchel/medical_icons/ui/layouts/medical_icons_static.json`.
+- `paths`: optional layout JSON files. Defaults to `Lua/limanchel/medical_icons/menu/view/layouts/main.json`.
 - `--allow-runtime-assets`: allows `assets/texturepacks` and `assets/overlaypacks` paths when validating intentionally dynamic/test layouts.
 - `--quiet`: prints only errors and warnings.
 

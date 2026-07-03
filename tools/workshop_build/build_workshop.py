@@ -32,11 +32,13 @@ DEV_PREFIX_SEPARATORS = " -_"
 STEAM_WORKSHOP_ID = "3748775860"
 WORKSHOP_ENV = "prod"
 WORKSHOP_ALLOWLIST = (
+    "CSharp",
     "Lua",
     "assets/icons.png",
     "assets/sprites.png",
     "preview/logo.gif",
     "filelist.xml",
+    "ModConfig.xml",
 )
 
 

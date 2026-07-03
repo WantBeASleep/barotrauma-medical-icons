@@ -5,8 +5,8 @@
 local overlays_section = {}
 
 ---@class OverlayPosition
----@field x number
----@field y number
+---@field x integer
+---@field y integer
 
 ---@type string[]
 local POSITION_LABELS = { "top-left", "top-right", "bottom-left", "bottom-right", "custom" }
@@ -21,6 +21,13 @@ local POSITIONS_BY_LABEL = {
     ["bottom-left"] = { x = 0, y = 64 },
     ["bottom-right"] = { x = 64, y = 64 },
 }
+
+---@param value any
+---@return integer
+---Converts slider values to icon-space integer coordinates before they reach settings or C# DTOs.
+local function to_integer_coordinate(value)
+    return math.floor((tonumber(value) or 0) + 0.5)
+end
 
 ---@param draft_settings settings
 ---@param overlaypack_name string
@@ -74,7 +81,7 @@ local function bind_overlay_row_sliders(draft_settings, setting_index, row, posi
     local x_slider = row:get("layout.sliders.x.slider")
     x_slider:as_slider():set_value(draft_settings.overlaypacks[setting_index].x)
     x_slider:as_slider():on_changed(function(raw_value)
-        draft_settings.overlaypacks[setting_index].x = tonumber(raw_value) or 0
+        draft_settings.overlaypacks[setting_index].x = to_integer_coordinate(raw_value)
         position_dropdown:as_dropdown():set_selected(CUSTOM_POSITION_LABEL)
         on_changed()
     end)
@@ -82,7 +89,7 @@ local function bind_overlay_row_sliders(draft_settings, setting_index, row, posi
     local y_slider = row:get("layout.sliders.y.slider")
     y_slider:as_slider():set_value(draft_settings.overlaypacks[setting_index].y)
     y_slider:as_slider():on_changed(function(raw_value)
-        draft_settings.overlaypacks[setting_index].y = tonumber(raw_value) or 0
+        draft_settings.overlaypacks[setting_index].y = to_integer_coordinate(raw_value)
         position_dropdown:as_dropdown():set_selected(CUSTOM_POSITION_LABEL)
         on_changed()
     end)

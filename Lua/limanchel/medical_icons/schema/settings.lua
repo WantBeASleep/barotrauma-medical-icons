@@ -32,8 +32,8 @@ local defaults = {
 
 ---@class overlaypack_setting
 ---@field name string
----@field x number
----@field y number
+---@field x integer
+---@field y integer
 ---@field scale number
 
 ---@class settings_schema
@@ -119,8 +119,8 @@ function schema.validate(value)
 
         if
             not utils.is_non_empty_string(overlaypack.name)
-            or type(overlaypack.x) ~= "number"
-            or type(overlaypack.y) ~= "number"
+            or not utils.is_integer(overlaypack.x)
+            or not utils.is_integer(overlaypack.y)
             or type(overlaypack.scale) ~= "number"
             or overlaypack.scale < 0
             or overlaypack.scale > 3

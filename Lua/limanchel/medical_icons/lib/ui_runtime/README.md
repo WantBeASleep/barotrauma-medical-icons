@@ -37,7 +37,7 @@ only requires changing the entry path.
 Runtime UI code usually follows this shape:
 
 ```lua
-local layout = ui_runtime.load_layout(MOD_PATH .. "/ui/layouts/menu.json")
+local layout = ui_runtime.load_layout(MOD_PATH .. "/Lua/limanchel/medical_icons/menu/view/layouts/main.json")
 
 local ui = ui_runtime.render(layout, GUI.PauseMenu.RectTransform, {
     mod_path = MOD_PATH,

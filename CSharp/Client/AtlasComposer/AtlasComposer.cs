@@ -29,8 +29,8 @@ namespace MedicalIcons
     public sealed class AtlasOverlayPackOperation
     {
         public string OverlayPackAtlasPath { get; set; } = string.Empty;
-        public double OverlayOffsetWithinIconX { get; set; }
-        public double OverlayOffsetWithinIconY { get; set; }
+        public int OverlayOffsetWithinIconX { get; set; }
+        public int OverlayOffsetWithinIconY { get; set; }
         public double OverlayScale { get; set; } = 1d;
         public AtlasOverlayApply[] Overlays { get; set; } = Array.Empty<AtlasOverlayApply>();
 
@@ -38,8 +38,8 @@ namespace MedicalIcons
 
         public AtlasOverlayPackOperation(
             string overlayPackAtlasPath,
-            double overlayOffsetWithinIconX,
-            double overlayOffsetWithinIconY,
+            int overlayOffsetWithinIconX,
+            int overlayOffsetWithinIconY,
             double overlayScale,
             AtlasOverlayApply[] overlays)
         {
@@ -48,6 +48,22 @@ namespace MedicalIcons
             OverlayOffsetWithinIconY = overlayOffsetWithinIconY;
             OverlayScale = overlayScale;
             Overlays = overlays;
+        }
+
+        // LuaCs-friendly factory that accepts already-created overlay apply DTOs.
+        public static AtlasOverlayPackOperation init(
+            string overlayPackAtlasPath,
+            int overlayOffsetWithinIconX,
+            int overlayOffsetWithinIconY,
+            double overlayScale,
+            AtlasOverlayApply[] overlays)
+        {
+            return new AtlasOverlayPackOperation(
+                overlayPackAtlasPath,
+                overlayOffsetWithinIconX,
+                overlayOffsetWithinIconY,
+                overlayScale,
+                overlays);
         }
     }
 
@@ -79,6 +95,24 @@ namespace MedicalIcons
             OverlayAtlasSourceHeight = overlayAtlasSourceHeight;
             OutputAtlasIconX = outputAtlasIconX;
             OutputAtlasIconY = outputAtlasIconY;
+        }
+
+        // LuaCs-friendly factory that accepts only primitive Lua values.
+        public static AtlasOverlayApply init(
+            int overlayAtlasSourceX,
+            int overlayAtlasSourceY,
+            int overlayAtlasSourceWidth,
+            int overlayAtlasSourceHeight,
+            int outputAtlasIconX,
+            int outputAtlasIconY)
+        {
+            return new AtlasOverlayApply(
+                overlayAtlasSourceX,
+                overlayAtlasSourceY,
+                overlayAtlasSourceWidth,
+                overlayAtlasSourceHeight,
+                outputAtlasIconX,
+                outputAtlasIconY);
         }
     }
 
@@ -352,44 +386,41 @@ namespace MedicalIcons
                         overlayAtlasHeight));
             }
 
-            OverlayPlacement placement = CreateOverlayPlacement(overlay, operation);
+            OverlayCalculatorScaledSourceResult placement = CreateOverlayPlacement(overlay, operation);
 
             if (
-                placement.OutputAtlasTargetX < 0
-                || placement.OutputAtlasTargetY < 0
-                || placement.OutputAtlasTargetX + placement.OutputAtlasTargetWidth > atlasWidth
-                || placement.OutputAtlasTargetY + placement.OutputAtlasTargetHeight > atlasHeight)
+                placement.TargetRect.X < 0
+                || placement.TargetRect.Y < 0
+                || placement.TargetRect.X + placement.TargetRect.Width > atlasWidth
+                || placement.TargetRect.Y + placement.TargetRect.Height > atlasHeight)
             {
                 throw new AtlasComposerException(
                     "overlay_out_of_bounds",
                     string.Format(
                         "Overlay target rectangle is outside atlas bounds: x={0}, y={1}, width={2}, height={3}, atlasWidth={4}, atlasHeight={5}.",
-                        placement.OutputAtlasTargetX,
-                        placement.OutputAtlasTargetY,
-                        placement.OutputAtlasTargetWidth,
-                        placement.OutputAtlasTargetHeight,
+                        placement.TargetRect.X,
+                        placement.TargetRect.Y,
+                        placement.TargetRect.Width,
+                        placement.TargetRect.Height,
                         atlasWidth,
                         atlasHeight));
             }
 
-            for (int y = 0; y < placement.OutputAtlasTargetHeight; y += 1)
+            for (int y = 0; y < placement.TargetRect.Height; y += 1)
             {
+                // Nearest-neighbor sampling uses integer math; scale is the only double-valued overlay input.
                 int sourceOffsetY = Math.Min(
-                    placement.OverlayAtlasVisibleSourceHeight - 1,
-                    (int)Math.Floor((double)y
-                        * placement.OverlayAtlasVisibleSourceHeight
-                        / placement.OutputAtlasTargetHeight));
+                    placement.SourceRect.Height - 1,
+                    (int)((long)y * placement.SourceRect.Height / placement.TargetRect.Height));
 
-                for (int x = 0; x < placement.OutputAtlasTargetWidth; x += 1)
+                for (int x = 0; x < placement.TargetRect.Width; x += 1)
                 {
                     int sourceOffsetX = Math.Min(
-                        placement.OverlayAtlasVisibleSourceWidth - 1,
-                        (int)Math.Floor((double)x
-                            * placement.OverlayAtlasVisibleSourceWidth
-                            / placement.OutputAtlasTargetWidth));
+                        placement.SourceRect.Width - 1,
+                        (int)((long)x * placement.SourceRect.Width / placement.TargetRect.Width));
 
-                    int overlayAtlasIndex = (overlay.OverlayAtlasSourceY + sourceOffsetY) * overlayAtlasWidth
-                        + overlay.OverlayAtlasSourceX
+                    int overlayAtlasIndex = (placement.SourceRect.Y + sourceOffsetY) * overlayAtlasWidth
+                        + placement.SourceRect.X
                         + sourceOffsetX;
                     Color source = overlayAtlasPixels[overlayAtlasIndex];
                     if (source.A == 0)
@@ -397,72 +428,36 @@ namespace MedicalIcons
                         continue;
                     }
 
-                    int atlasIndex = (placement.OutputAtlasTargetY + y) * atlasWidth + placement.OutputAtlasTargetX + x;
+                    int atlasIndex = (placement.TargetRect.Y + y) * atlasWidth + placement.TargetRect.X + x;
                     atlasPixels[atlasIndex] = AlphaComposite(source, atlasPixels[atlasIndex]);
                 }
             }
         }
 
-        // Mirrors Lua preview_renderer.lua overlay geometry: scale, crop from top-left
-        // when larger than an icon, then clamp final in-icon position.
-        private static OverlayPlacement CreateOverlayPlacement(AtlasOverlayApply overlay, AtlasOverlayPackOperation operation)
+        // Asks OverlayCalculator for all icon-space scaling and cropping, then
+        // translates the relative source/target rectangles into atlas coordinates.
+        private static OverlayCalculatorScaledSourceResult CreateOverlayPlacement(AtlasOverlayApply overlay, AtlasOverlayPackOperation operation)
         {
-            int scaledWidth = Math.Max(1, Round(overlay.OverlayAtlasSourceWidth * operation.OverlayScale));
-            int scaledHeight = Math.Max(1, Round(overlay.OverlayAtlasSourceHeight * operation.OverlayScale));
-            int targetWidth = Math.Min(IconSize, scaledWidth);
-            int targetHeight = Math.Min(IconSize, scaledHeight);
+            OverlayCalculatorScaledSourceResult placement = OverlayCalculator.CalculateScaledSource(
+                new OverlayCalculatorScaledSourceRequest(
+                    new OverlayCalculatorCoords(IconSize, IconSize),
+                    new OverlayCalculatorCoords(overlay.OverlayAtlasSourceWidth, overlay.OverlayAtlasSourceHeight),
+                    new OverlayCalculatorCoords(
+                        operation.OverlayOffsetWithinIconX,
+                        operation.OverlayOffsetWithinIconY),
+                    operation.OverlayScale));
 
-            int sourceWidth = overlay.OverlayAtlasSourceWidth;
-            int sourceHeight = overlay.OverlayAtlasSourceHeight;
-            if (targetWidth < scaledWidth)
-            {
-                sourceWidth = Math.Max(
-                    1,
-                    Math.Min(overlay.OverlayAtlasSourceWidth, (int)Math.Floor(targetWidth / operation.OverlayScale)));
-            }
-            if (targetHeight < scaledHeight)
-            {
-                sourceHeight = Math.Max(
-                    1,
-                    Math.Min(overlay.OverlayAtlasSourceHeight, (int)Math.Floor(targetHeight / operation.OverlayScale)));
-            }
-
-            int overlayTargetWithinIconX = Round(Clamp(operation.OverlayOffsetWithinIconX, 0d, IconSize - targetWidth));
-            int overlayTargetWithinIconY = Round(Clamp(operation.OverlayOffsetWithinIconY, 0d, IconSize - targetHeight));
-
-            return new OverlayPlacement(
-                sourceWidth,
-                sourceHeight,
-                overlay.OutputAtlasIconX + overlayTargetWithinIconX,
-                overlay.OutputAtlasIconY + overlayTargetWithinIconY,
-                targetWidth,
-                targetHeight);
-        }
-
-        private sealed class OverlayPlacement
-        {
-            public int OverlayAtlasVisibleSourceWidth { get; private set; }
-            public int OverlayAtlasVisibleSourceHeight { get; private set; }
-            public int OutputAtlasTargetX { get; private set; }
-            public int OutputAtlasTargetY { get; private set; }
-            public int OutputAtlasTargetWidth { get; private set; }
-            public int OutputAtlasTargetHeight { get; private set; }
-
-            public OverlayPlacement(
-                int overlayAtlasVisibleSourceWidth,
-                int overlayAtlasVisibleSourceHeight,
-                int outputAtlasTargetX,
-                int outputAtlasTargetY,
-                int outputAtlasTargetWidth,
-                int outputAtlasTargetHeight)
-            {
-                OverlayAtlasVisibleSourceWidth = overlayAtlasVisibleSourceWidth;
-                OverlayAtlasVisibleSourceHeight = overlayAtlasVisibleSourceHeight;
-                OutputAtlasTargetX = outputAtlasTargetX;
-                OutputAtlasTargetY = outputAtlasTargetY;
-                OutputAtlasTargetWidth = outputAtlasTargetWidth;
-                OutputAtlasTargetHeight = outputAtlasTargetHeight;
-            }
+            return new OverlayCalculatorScaledSourceResult(
+                new OverlayCalculatorRect(
+                    overlay.OverlayAtlasSourceX + placement.SourceRect.X,
+                    overlay.OverlayAtlasSourceY + placement.SourceRect.Y,
+                    placement.SourceRect.Width,
+                    placement.SourceRect.Height),
+                new OverlayCalculatorRect(
+                    overlay.OutputAtlasIconX + placement.TargetRect.X,
+                    overlay.OutputAtlasIconY + placement.TargetRect.Y,
+                    placement.TargetRect.Width,
+                    placement.TargetRect.Height));
         }
 
         // Standard source-over alpha composition for two RGBA pixels.
@@ -489,36 +484,15 @@ namespace MedicalIcons
             return (byte)Math.Max(0, Math.Min(255, (int)Math.Round(value * 255f)));
         }
 
-        private static double Clamp(double value, double minValue, double maxValue)
-        {
-            if (value < minValue)
-            {
-                return minValue;
-            }
-            if (value > maxValue)
-            {
-                return maxValue;
-            }
-            return value;
-        }
-
-        private static int Round(double value)
-        {
-            return (int)Math.Floor(value + 0.5d);
-        }
-
-        // Input atlas and overlaypack atlas paths must be absolute real files.
+        // Input atlas and overlaypack atlas paths must point to real files.
+        // LuaCs passes MOD_PATH as a game-root-relative path, so normalize it
+        // before checking existence.
         // Output storage paths are handled separately by Storage.SavePng.
         private static string ResolveInputFilePath(string path, string label)
         {
             if (string.IsNullOrWhiteSpace(path))
             {
                 throw new AtlasComposerException("empty_input_path", label + " path must not be empty.");
-            }
-
-            if (!Path.IsPathRooted(path))
-            {
-                throw new AtlasComposerException("input_path_must_be_absolute", label + " path must be absolute.");
             }
 
             string fullPath;
