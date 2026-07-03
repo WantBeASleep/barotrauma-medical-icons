@@ -21,6 +21,9 @@ local overlays_section
 ---@type PreviewSection
 local preview_section
 
+---@type MenuActions
+local actions
+
 -- The controller is the menu coordinator: it does not build GUI components or
 -- persist settings itself, it only connects the settings model, registry data,
 -- and view callbacks.
@@ -45,6 +48,7 @@ function controller.init(settings, menu_view, menu_registry)
     steam_callout = assert(loadfile(LUA_PATH .. "/menu/view/components/steam_callout.lua"))(nil, LUA_PATH)
     overlays_section = assert(loadfile(LUA_PATH .. "/menu/view/components/overlays_section.lua"))(nil, LUA_PATH)
     preview_section = assert(loadfile(LUA_PATH .. "/menu/view/components/preview_section.lua"))(nil, LUA_PATH)
+    actions = assert(loadfile(LUA_PATH .. "/menu/view/components/actions.lua"))(nil, LUA_PATH)
 end
 
 function controller.close()
@@ -52,7 +56,28 @@ function controller.close()
 end
 
 function controller.open()
-    view.open(settings_manager.safe_get_settings(), function(ui, draft_settings)
+    -- safe_get_settings returns a copy; this draft belongs to the open menu
+    -- session until the user applies or discards it.
+    local draft_settings = settings_manager.safe_get_settings()
+    local callbacks = {
+        apply = function(new_settings)
+            -- Keep validation and storage failures visible to callers such as
+            -- pause_menu, while still logging the specific apply failure here.
+            local apply_ok, apply_err = pcall(function()
+                settings_manager.safe_save(new_settings)
+            end)
+            if not apply_ok then
+                log.error(string.format("settings apply failed: %s", tostring(apply_err)))
+                error(apply_err)
+            end
+        end,
+        close = controller.close,
+        reset = function()
+            controller.open()
+        end,
+    }
+
+    view.open(function(ui)
         local refresh_overlays
         local refresh_preview
 
@@ -71,23 +96,8 @@ function controller.open()
             end
         end)
         refresh_preview = preview_section.bind(ui, registry, draft_settings)
-    end, {
-        apply = function(new_settings)
-            -- Keep validation and storage failures visible to callers such as
-            -- pause_menu, while still logging the specific apply failure here.
-            local apply_ok, apply_err = pcall(function()
-                settings_manager.safe_save(new_settings)
-            end)
-            if not apply_ok then
-                log.error(string.format("settings apply failed: %s", tostring(apply_err)))
-                error(apply_err)
-            end
-        end,
-        close = controller.close,
-        reset = function()
-            controller.open()
-        end,
-    })
+        actions.bind(ui, draft_settings, callbacks.apply, callbacks.close, callbacks.reset)
+    end)
 end
 
 return controller

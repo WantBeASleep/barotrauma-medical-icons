@@ -2,8 +2,6 @@
 ---@field create fun(parent: Barotrauma.GUIComponent, draft_settings: settings, on_apply: fun(new_settings: settings), on_close: fun(), on_reset: fun())
 ---@field bind fun(ui: ui_runtime.Tree, draft_settings: settings, on_apply: fun(new_settings: settings), on_close: fun(), on_reset: fun())
 
-local _, LUA_PATH = ...
-
 ---@type MenuActions
 local actions = {}
 

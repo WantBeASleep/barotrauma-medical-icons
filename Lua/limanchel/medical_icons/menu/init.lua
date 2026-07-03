@@ -19,7 +19,7 @@ local menu = {}
 ---@return nil
 function menu.init()
     ---@type SafeSettings
-    local settings = assert(loadfile(LUA_PATH .. "/safe_setting.lua"))(MOD_PATH, LUA_PATH, log)
+    local settings = assert(loadfile(LUA_PATH .. "/safe_settings.lua"))(MOD_PATH, LUA_PATH, log)
     ---@type Registry
     local registry = assert(loadfile(LUA_PATH .. "/registry.lua"))(MOD_PATH, LUA_PATH)
     ---@type MenuView

@@ -4,7 +4,7 @@
 local _, LUA_PATH = ...
 
 ---@type PreviewRenderer
-local preview_renderer = assert(loadfile(LUA_PATH .. "/menu/preview_renderer.lua"))(nil, LUA_PATH)
+local preview_renderer = assert(loadfile(LUA_PATH .. "/menu/services/preview_renderer.lua"))(nil, LUA_PATH)
 
 ---@type PreviewSection
 local preview_section = {}
@@ -163,8 +163,7 @@ end
 ---@return fun()
 ---Binds dynamic preview state and returns a refresh callback for external setting changes.
 function preview_section.bind(ui, registry, draft_settings)
-    local dropdown_node = ui:get("window_content.body.preview_section.preview_content.preview_item_row.item_dropdown")
-    local dropdown = dropdown_node:as_dropdown()
+    local dropdown = ui:get("window_content.body.preview_section.preview_content.preview_item_row.item_dropdown")
     local large_preview = ui:get(
         "window_content.body.preview_section.preview_content.preview_canvas.preview_canvas_content.preview_icon_large"
     )
@@ -181,10 +180,10 @@ function preview_section.bind(ui, registry, draft_settings)
         local item_names = get_item_names(texturepack)
         selected_item = choose_item(item_names, selected_item)
 
-        dropdown_node:set_enabled(#item_names > 0)
-        dropdown:set_items(item_names)
+        dropdown:set_enabled(#item_names > 0)
+        dropdown:as_dropdown():set_items(item_names)
         if selected_item ~= nil then
-            dropdown:set_selected(selected_item)
+            dropdown:as_dropdown():set_selected(selected_item)
         end
 
         large_preview:clear()
@@ -202,7 +201,7 @@ function preview_section.bind(ui, registry, draft_settings)
         is_refreshing = false
     end
 
-    dropdown:on_selected(function(selected_item_name)
+    dropdown:as_dropdown():on_selected(function(selected_item_name)
         if is_refreshing then
             return
         end
