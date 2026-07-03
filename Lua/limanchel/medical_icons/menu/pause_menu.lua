@@ -92,7 +92,7 @@ function pause_menu.sync_button()
     if GUI.PauseMenuOpen then
         local pause_menu_list = find_pause_menu_list()
         if pause_menu_list == nil then
-            log.warn("pause menu list not found; Medical Icons button was not added")
+            log:warn("pause menu list not found; Medical Icons button was not added")
             return
         end
 
@@ -123,7 +123,7 @@ function pause_menu.sync_button()
         menu_button.OnClicked = function()
             local ok, err = pcall(controller.open)
             if not ok then
-                log.error(string.format("menu open failed: %s", tostring(err)))
+                log:error(string.format("menu open failed: %s", tostring(err)))
             end
 
             return true

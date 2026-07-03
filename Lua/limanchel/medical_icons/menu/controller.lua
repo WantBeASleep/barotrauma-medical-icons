@@ -1,4 +1,7 @@
-local _, LUA_PATH, log = ...
+local MOD_PATH, LUA_PATH, log = ...
+
+---@type schemas
+local schema = assert(loadfile(LUA_PATH .. "/schema/init.lua"))(MOD_PATH, LUA_PATH)
 
 ---@type SafeSettings
 local settings_manager
@@ -47,7 +50,7 @@ function controller.init(settings, menu_view, menu_registry)
     texturepack_section = assert(loadfile(LUA_PATH .. "/menu/view/components/texturepack_section.lua"))(nil, LUA_PATH)
     steam_callout = assert(loadfile(LUA_PATH .. "/menu/view/components/steam_callout.lua"))(nil, LUA_PATH)
     overlays_section = assert(loadfile(LUA_PATH .. "/menu/view/components/overlays_section.lua"))(nil, LUA_PATH)
-    preview_section = assert(loadfile(LUA_PATH .. "/menu/view/components/preview_section.lua"))(nil, LUA_PATH)
+    preview_section = assert(loadfile(LUA_PATH .. "/menu/view/components/preview_section/init.lua"))(nil, LUA_PATH, log)
     actions = assert(loadfile(LUA_PATH .. "/menu/view/components/actions.lua"))(nil, LUA_PATH)
 end
 
@@ -55,49 +58,50 @@ function controller.close()
     view.close()
 end
 
-function controller.open()
-    -- safe_get_settings returns a copy; this draft belongs to the open menu
-    -- session until the user applies or discards it.
-    local draft_settings = settings_manager.safe_get_settings()
+---@param draft_settings settings
+local function open_with_draft(draft_settings)
+    -- The draft belongs to the open menu session until the user applies,
+    -- resets, or discards it.
     local callbacks = {
-        apply = function(new_settings)
+        save = function(new_settings)
             -- Keep validation and storage failures visible to callers such as
-            -- pause_menu, while still logging the specific apply failure here.
-            local apply_ok, apply_err = pcall(function()
+            -- pause_menu, while still logging the specific save failure here.
+            local save_ok, save_err = pcall(function()
                 settings_manager.safe_save(new_settings)
             end)
-            if not apply_ok then
-                log.error(string.format("settings apply failed: %s", tostring(apply_err)))
-                error(apply_err)
+            if not save_ok then
+                log:error(string.format("settings save failed: %s", tostring(save_err)))
+                error(save_err)
             end
         end,
-        close = controller.close,
+        cancel = controller.close,
         reset = function()
-            controller.open()
+            open_with_draft(schema.settings.get_defaults())
         end,
     }
 
     view.open(function(ui)
-        local refresh_overlays
         local refresh_preview
 
         steam_callout.bind(ui)
         texturepack_section.bind(ui, registry, draft_settings, function()
-            if refresh_overlays ~= nil then
-                refresh_overlays()
-            end
             if refresh_preview ~= nil then
                 refresh_preview()
             end
         end)
-        refresh_overlays = overlays_section.bind(ui, registry, draft_settings, function()
+        overlays_section.bind(ui, registry, draft_settings, function()
             if refresh_preview ~= nil then
                 refresh_preview()
             end
         end)
         refresh_preview = preview_section.bind(ui, registry, draft_settings)
-        actions.bind(ui, draft_settings, callbacks.apply, callbacks.close, callbacks.reset)
+        actions.bind(ui, draft_settings, callbacks.save, callbacks.cancel, callbacks.reset)
     end)
+end
+
+function controller.open()
+    -- safe_get_settings returns a copy of the saved in-memory settings.
+    open_with_draft(settings_manager.safe_get_settings())
 end
 
 return controller

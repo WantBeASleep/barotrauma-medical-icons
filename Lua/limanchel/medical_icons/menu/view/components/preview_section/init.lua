@@ -1,18 +1,26 @@
 ---@class PreviewSection
 ---@field bind fun(ui: ui_runtime.Tree, registry: Registry, draft_settings: settings): fun()
 
-local _, LUA_PATH = ...
+local _, LUA_PATH, log = ...
 
----@type PreviewRenderer
-local preview_renderer = assert(loadfile(LUA_PATH .. "/menu/services/preview_renderer.lua"))(nil, LUA_PATH)
+---@type Logger
+-- The preview renderer forwards this logger into C# planning wrappers.
+local preview_log = log
+
+---@type RenderIconModule
+local render_icon =
+    assert(loadfile(LUA_PATH .. "/menu/view/components/preview_section/render_icon.lua"))(nil, LUA_PATH, preview_log)
+
+---@type PreviewRenderDataModule
+local prepare_render_data =
+    assert(loadfile(LUA_PATH .. "/menu/view/components/preview_section/prepare_render_data.lua"))(nil, LUA_PATH)
 
 ---@type PreviewSection
 local preview_section = {}
 
 local LARGE_PREVIEW_SCALE = 3
 local SAMPLE_PREVIEW_SCALE = 1
-local SAMPLE_COUNT = 6
-local SAMPLE_CELL_SPACING = 8
+local SAMPLE_COUNT = 5
 
 ---@param texturepack TexturepackAssets|nil
 ---@return string[]
@@ -63,48 +71,17 @@ local function choose_item(item_names, selected_item)
 end
 
 ---@param parent Barotrauma.GUIComponent
----@param layer PreviewLayer
----@param scale integer
----Draws one source atlas rectangle into its planned 64px icon-space position.
-local function draw_layer(parent, layer, scale)
-    local sprite = Sprite(
-        layer.atlas_path,
-        Rectangle(layer.source_x, layer.source_y, layer.source_width, layer.source_height),
-        Vector2(0.5, 0.5),
-        0
-    )
-
-    local image = GUI.Image(
-        GUI.RectTransform(
-            Point(layer.target_width * scale, layer.target_height * scale),
-            parent.RectTransform,
-            GUI.Anchor.TopLeft,
-            GUI.Pivot.TopLeft
-        ),
-        sprite,
-        true
-    )
-    image.RectTransform.AbsoluteOffset = Point(layer.target_x * scale, layer.target_y * scale)
-    image.CanBeFocused = false
-end
-
----@param parent Barotrauma.GUIComponent
----@param plan PreviewRenderPlan|nil
----@param scale integer
----Composes the base icon and overlay layers inside a clipped preview viewport.
-local function draw_preview(parent, plan, scale)
-    local preview_box =
-        GUI.ScissorComponent(GUI.RectTransform(Point(64 * scale, 64 * scale), parent.RectTransform, GUI.Anchor.Center))
-    preview_box.CanBeFocused = false
-
-    if plan == nil then
+---@param render_data PreviewRenderData|nil
+---@param display_scale integer
+---Delegates preview drawing to the reusable icon renderer when data exists.
+local function render_preview(parent, render_data, display_scale)
+    if render_data == nil then
         return
     end
 
-    draw_layer(preview_box.Content, plan.base, scale)
-    for _, layer in ipairs(plan.overlays) do
-        draw_layer(preview_box.Content, layer, scale)
-    end
+    render_icon.RenderIcon(parent, render_data.base, render_data.overlays, {
+        display_scale = display_scale,
+    })
 end
 
 ---@param registry Registry
@@ -123,7 +100,10 @@ local function get_sample_items(registry, draft_settings, item_names, selected_i
         if #samples >= SAMPLE_COUNT then
             break
         end
-        if item_name ~= selected_item and preview_renderer.render(registry, draft_settings, item_name) ~= nil then
+        if
+            item_name ~= selected_item
+            and prepare_render_data.BuildRenderData(registry, draft_settings, item_name) ~= nil
+        then
             table.insert(samples, item_name)
         end
     end
@@ -132,27 +112,47 @@ local function get_sample_items(registry, draft_settings, item_names, selected_i
 end
 
 ---@param ui ui_runtime.Tree
----@param parent ui_runtime.Node
+---@return ui_runtime.Node[]
+---Returns the fixed sample slots declared by the static preview layout.
+local function get_sample_slots(ui)
+    local base_path = "window_content.body.preview_section.preview_content.sample_slots"
+    return {
+        ui:get(base_path .. ".sample_slot_1"),
+        ui:get(base_path .. ".sample_slot_2"),
+        ui:get(base_path .. ".sample_slot_3"),
+        ui:get(base_path .. ".sample_slot_4"),
+        ui:get(base_path .. ".sample_slot_5"),
+    }
+end
+
+---@param slot ui_runtime.Node
 ---@param registry Registry
 ---@param draft_settings settings
----@param item_name string
----@param index integer
+---@param item_name string|nil
 ---@param on_selected fun(item_name: string)
----Creates one clickable sample tile for quickly switching the hero preview.
-local function create_sample_cell(ui, parent, registry, draft_settings, item_name, index, on_selected)
-    local cell = ui:create("preview_sample_cell", parent)
-    cell:component().RectTransform.AbsoluteOffset = Point((index - 1) * (52 + SAMPLE_CELL_SPACING), 0)
+---Fills one static sample slot while keeping the five-slot layout stable.
+local function populate_sample_slot(slot, registry, draft_settings, item_name, on_selected)
+    local preview_root = slot:get("preview_root")
+    preview_root:clear()
+    slot:set_visible(true)
 
-    cell:as_button():on_click(function()
+    if item_name == nil then
+        slot:set_enabled(false)
+        slot:as_button():on_click(function()
+            return false
+        end)
+        return
+    end
+
+    slot:set_enabled(true)
+    slot:as_button():on_click(function()
         on_selected(item_name)
         return true
     end)
 
-    local preview_root = cell:get("preview_root")
-    preview_root:clear()
-    draw_preview(
+    render_preview(
         preview_root:component(),
-        preview_renderer.render(registry, draft_settings, item_name),
+        prepare_render_data.BuildRenderData(registry, draft_settings, item_name),
         SAMPLE_PREVIEW_SCALE
     )
 end
@@ -167,7 +167,7 @@ function preview_section.bind(ui, registry, draft_settings)
     local large_preview = ui:get(
         "window_content.body.preview_section.preview_content.preview_canvas.preview_canvas_content.preview_icon_large"
     )
-    local sample_strip = ui:get("window_content.body.preview_section.preview_content.sample_strip")
+    local sample_slots = get_sample_slots(ui)
 
     ---@type string|nil
     local selected_item
@@ -187,12 +187,14 @@ function preview_section.bind(ui, registry, draft_settings)
         end
 
         large_preview:clear()
-        local plan = selected_item ~= nil and preview_renderer.render(registry, draft_settings, selected_item) or nil
-        draw_preview(large_preview:component(), plan, LARGE_PREVIEW_SCALE)
+        local render_data = selected_item ~= nil
+                and prepare_render_data.BuildRenderData(registry, draft_settings, selected_item)
+            or nil
+        render_preview(large_preview:component(), render_data, LARGE_PREVIEW_SCALE)
 
-        sample_strip:clear()
-        for index, item_name in ipairs(get_sample_items(registry, draft_settings, item_names, selected_item)) do
-            create_sample_cell(ui, sample_strip, registry, draft_settings, item_name, index, function(next_item_name)
+        local sample_items = get_sample_items(registry, draft_settings, item_names, selected_item)
+        for index, slot in ipairs(sample_slots) do
+            populate_sample_slot(slot, registry, draft_settings, sample_items[index], function(next_item_name)
                 selected_item = next_item_name
                 refresh()
             end)

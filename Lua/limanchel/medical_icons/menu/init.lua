@@ -37,7 +37,7 @@ function menu.init()
         pause_menu.init(controller)
     end)
     if not init_ok then
-        log.error(string.format("Medical Icons menu init failed: %s", tostring(init_err)))
+        log:error(string.format("Medical Icons menu init failed: %s", tostring(init_err)))
         error(init_err)
     end
 
@@ -49,11 +49,11 @@ function menu.init()
     Game.AddCommand("medical_icons", "Opens the Medical Icons menu.", function()
         local ok, err = pcall(pause_menu.force_open)
         if not ok then
-            log.error(string.format("menu command failed: %s", tostring(err)))
+            log:error(string.format("menu command failed: %s", tostring(err)))
         end
     end)
 
-    log.info("Medical Icons menu loaded")
+    log:info("Medical Icons menu loaded")
 end
 
 return menu
