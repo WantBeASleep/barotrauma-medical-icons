@@ -16,10 +16,14 @@ MOD_PATH, LUA_PATH, log = ...
 ---@type MedicalIconsMenu
 local menu = {}
 
+local STORAGE_TYPE_NAME = "MedicalIcons.Storage"
+
 ---@return nil
 function menu.init()
     ---@type SafeSettings
     local settings = assert(loadfile(LUA_PATH .. "/safe_settings.lua"))(MOD_PATH, LUA_PATH, log)
+    ---@type Config
+    local config = assert(loadfile(LUA_PATH .. "/config.lua"))()
     ---@type Registry
     local registry = assert(loadfile(LUA_PATH .. "/registry.lua"))(MOD_PATH, LUA_PATH)
     ---@type MenuView
@@ -32,6 +36,12 @@ function menu.init()
     local atlas_composer = assert(loadfile(LUA_PATH .. "/csharp/atlas_composer/init.lua"))(MOD_PATH, LUA_PATH, log)
     ---@type AtlasBuilder
     local atlas_builder = assert(loadfile(LUA_PATH .. "/atlas_builder/init.lua"))(MOD_PATH, LUA_PATH, log)
+    ---@type MedicalIconsOverride
+    local override = assert(loadfile(LUA_PATH .. "/override/init.lua"))(MOD_PATH, LUA_PATH, log)
+    ---@type Storage
+    local storage = assert(loadfile(LUA_PATH .. "/lib/storage/init.lua"))(MOD_PATH, LUA_PATH, log).new({
+        type_name = STORAGE_TYPE_NAME,
+    })
 
     local init_ok, init_err = pcall(function()
         registry.init()
@@ -42,7 +52,7 @@ function menu.init()
             atlas_composer = atlas_composer,
         })
         view.init(registry)
-        controller.init(settings, view, registry, atlas_builder)
+        controller.init(settings, view, registry, atlas_builder, override, config, storage)
         pause_menu.init(controller)
     end)
     if not init_ok then
