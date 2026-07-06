@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Medical Icons Menu Preview</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="game-viewport" aria-label="Barotrauma menu preview">
+        <div class="pause-dim"></div>
+        <div class="bt-window" data-component="GUI.Frame" data-style="Default">
+          <div class="bt-content" data-component="GUILayoutGroup" data-direction="vertical">
+            <header class="title-frame debug-frame" data-label="content.title_frame">
+              <h1>Medical Icons</h1>
+            </header>
+
+            <section class="body-frame debug-frame" data-label="content.body_frame">
+              <div class="settings-column debug-frame" data-label="content.settings_frame">
+                <div class="texturepack-frame debug-frame" data-label="content.texturepack_frame">
+                  <label class="bt-label" for="texturepackSelect">Choose texture pack:</label>
+                  <select id="texturepackSelect" class="bt-select"></select>
+                </div>
+
+                <section class="overlays-frame debug-frame" data-label="content.overlays_frame">
+                  <h2>Overlay settings</h2>
+                  <div id="overlayList" class="bt-listbox" data-component="GUIListBox"></div>
+                  <div class="overlay-actions">
+                    <button id="addOverlay" class="bt-button square" type="button">+</button>
+                    <button id="removeOverlay" class="bt-button square" type="button">-</button>
+                  </div>
+                </section>
+              </div>
+
+              <aside class="preview-column debug-frame" data-label="content.preview_frame">
+                <section class="preview-section">
+                  <h2>preview</h2>
+                  <div class="choose-row">
+                    <label class="bt-label" for="itemSelect">choose item</label>
+                    <select id="itemSelect" class="bt-select"></select>
+                  </div>
+                  <div class="render-area">
+                    <div class="icon-stage">
+                      <canvas id="iconCanvas" width="64" height="64" aria-label="Rendered item preview"></canvas>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="preview-meta">
+                  <h2>inspection</h2>
+                  <div id="inspectionRows" class="inspection-rows"></div>
+                </section>
+              </aside>
+            </section>
+
+            <footer class="actions-frame debug-frame" data-label="content.actions_frame">
+              <button class="bt-button" type="button">Cancel</button>
+              <button class="bt-button primary" type="button">Apply</button>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <aside class="tool-panel" aria-label="Preview tool controls">
+        <div class="panel-section">
+          <h2>Viewport</h2>
+          <div class="segmented" role="group" aria-label="Viewport preset">
+            <button class="viewport-preset active" type="button" data-size="1920x1080">16:9</button>
+            <button class="viewport-preset" type="button" data-size="1366x768">Laptop</button>
+            <button class="viewport-preset" type="button" data-size="3440x1440">21:9</button>
+          </div>
+          <label class="check-row">
+            <input id="debugToggle" type="checkbox" checked />
+            <span>Debug frames</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h2>Export</h2>
+          <p class="quiet">Barotrauma-compatible settings and layout notes for the later Lua pass.</p>
+          <button id="copyExport" class="bt-button full" type="button">Copy JSON</button>
+          <pre id="exportJson" class="export-box"></pre>
+        </div>
+      </aside>
+    </main>
+
+    <template id="overlayRowTemplate">
+      <article class="overlay-row" data-component="GUI.Frame" data-style="InnerFrameDark">
+        <div class="dropdown-row">
+          <label class="bt-label">add overlay:</label>
+          <select class="bt-select overlay-name"></select>
+          <select class="bt-select overlay-position">
+            <option value="0,0">top-left (0,0)</option>
+            <option value="64,0">top-right (64,0)</option>
+            <option value="0,64">bottom-left (0,64)</option>
+            <option value="64,64">bottom-right (64,64)</option>
+            <option value="custom">custom</option>
+          </select>
+        </div>
+        <div class="slider-row">
+          <label>scale</label>
+          <input class="bt-slider scale" type="range" min="0" max="3" step="0.1" />
+          <output class="slider-value scale-value"></output>
+        </div>
+        <div class="slider-row">
+          <label>x</label>
+          <input class="bt-slider x" type="range" min="0" max="64" step="1" />
+          <output class="slider-value x-value"></output>
+        </div>
+        <div class="slider-row">
+          <label>y</label>
+          <input class="bt-slider y" type="range" min="0" max="64" step="1" />
+          <output class="slider-value y-value"></output>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

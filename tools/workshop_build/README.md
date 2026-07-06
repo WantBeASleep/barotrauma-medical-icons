@@ -57,10 +57,18 @@ medical-icons
 The script reads these runtime files from the development folder:
 
 - `filelist.xml`
+- `ModConfig.xml`
+- `CSharp/`
 - `Lua/`
-- `assets/icons.png`
-- `assets/sprites.png`
+- `assets/`
 - `preview/logo.gif`
+
+The `assets/` directory must contain the generated runtime outputs from
+`tools/build_assets/build_assets.py`, including:
+
+- `assets/texturepacks/index.json`
+- `assets/overlaypacks/index.json`
+- `assets/ui/info_callout_blue.png`
 
 The copied `filelist.xml` is adjusted for Workshop upload:
 
@@ -79,5 +87,6 @@ The script creates or replaces one sibling folder under the parent `LocalMods` d
 
 - The source project folder must start with `DEV`.
 - The target folder must be a direct child of the same parent `LocalMods` directory.
-- The Workshop output is built strictly from the allow-list in `build_workshop.py`. Development-only folders such as `source`, `tools`, `bin`, `.git`, `.codex`, and non-allow-listed files under `assets` and `preview` are intentionally not copied.
+- The Workshop output is built strictly from the allow-list in `build_workshop.py`. Development-only folders such as `source`, `tools`, `bin`, `.git`, `.codex`, and non-allow-listed files under `preview` are intentionally not copied.
+- Run `python tools/build_assets/build_assets.py` before this script when source texturepacks, overlaypacks, or atlas build logic changes.
 - When replacing an existing Workshop folder, the script removes the whole target first. On Windows it retries read-only files by making them writable; if a file is still locked by another process, close that process and run the script again.

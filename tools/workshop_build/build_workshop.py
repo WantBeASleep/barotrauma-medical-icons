@@ -32,11 +32,17 @@ DEV_PREFIX_SEPARATORS = " -_"
 STEAM_WORKSHOP_ID = "3748775860"
 WORKSHOP_ENV = "prod"
 WORKSHOP_ALLOWLIST = (
+    "CSharp",
     "Lua",
-    "assets/icons.png",
-    "assets/sprites.png",
+    "assets",
     "preview/logo.gif",
     "filelist.xml",
+    "ModConfig.xml",
+)
+REQUIRED_RUNTIME_ASSETS = (
+    "assets/texturepacks/index.json",
+    "assets/overlaypacks/index.json",
+    "assets/ui/info_callout_blue.png",
 )
 
 
@@ -103,6 +109,14 @@ def validate_target(target_dir: Path) -> None:
 
 def collect_entries(target_dir: Path) -> list[CopyEntry]:
     entries: list[CopyEntry] = []
+
+    for runtime_asset_path in REQUIRED_RUNTIME_ASSETS:
+        source = PROJECT_ROOT / runtime_asset_path
+        if not source.is_file():
+            fail(
+                f"Required runtime asset not found: {rel(source)}. "
+                "Run tools/build_assets/build_assets.py before building the Workshop folder."
+            )
 
     for allowlist_path in WORKSHOP_ALLOWLIST:
         source = PROJECT_ROOT / allowlist_path

@@ -3,20 +3,31 @@ if not CLIENT then
 end
 
 local MOD_PATH = ...
-local SOURCE_PATH = MOD_PATH .. "/Lua/limanchel/medical_icons"
+local LUA_PATH = MOD_PATH .. "/Lua/limanchel/medical_icons"
 
 local ENV = "dev"
 
----@type Logger
-local log = dofile(SOURCE_PATH .. "/lib/logger.lua")
-local log_level = ENV == "prod" and log.levels.warning or log.levels.debug
-log.init("QoL - Medical Items", log_level)
+---@type errors.Lib
+local errors = assert(loadfile(LUA_PATH .. "/lib/errors/errors.lua"))()
 
----@type MedicalIcons
-local medical_icons = assert(loadfile(SOURCE_PATH .. "/main.lua"))(MOD_PATH, SOURCE_PATH)
+---@type logger.module
+local logger = assert(loadfile(LUA_PATH .. "/lib/logger/logger.lua"))()
 
-medical_icons.apply(log)
+local console = LuaUserData.CreateStatic("Barotrauma.DebugConsole")
+local sink = {}
 
-if ENV == "dev" then
-    medical_icons.apply_existing_item_holdable_settings()
+function sink:write(text, color)
+    console.NewMessage(text, color, false)
 end
+
+local log_level = ENV == "prod" and logger.levels.warning or logger.levels.trace
+
+---@type logger.logger
+local log = logger.new({
+    prefix = "QoL - Medical Items",
+    min_level = log_level,
+    sink = sink,
+})
+
+local menu = assert(loadfile(LUA_PATH .. "/menu/init.lua"))(MOD_PATH, LUA_PATH, log, errors)
+menu.init()
