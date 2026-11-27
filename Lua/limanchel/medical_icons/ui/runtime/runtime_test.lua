@@ -108,6 +108,34 @@ local function create_app(fail_open)
 end
 
 busted.describe("Жизненный цикл UI", function()
+   busted.it("сохраняет общий предмет при смене текстурпака", function()
+      local app, _, options = create_app()
+      app:open()
+      options().registry.texturepacks.other.item_atlas = { { item = "d" }, { item = "c" } }
+      options().callbacks.select_item("c")
+      options().session:set_texturepack("other")
+      options().callbacks.texturepack_changed()
+      assert.are.equal("c", options().preview.item)
+      app:stop()
+   end)
+
+   busted.it("запускается из активного манифеста LuaCs", function()
+      local handle = assert(io.open("ModConfig.xml", "r"))
+      local manifest = handle:read("*a"):gsub("<!%-%-.-%-%->", "")
+      handle:close()
+      local found = false
+      for entry in manifest:gmatch("<Lua%s+([^>]+)") do
+         if
+            entry:match("File=\"%%ModDir%%/Lua/Autorun/medical_icons_ui.lua\"") and entry:match("IsAutorun=\"true\"")
+         then
+            found = true
+         end
+      end
+      assert.is_true(
+         found,
+         "LuaCs должен запускать новую точку входа через ModConfig"
+      )
+   end)
    busted.it(
       "повторное открытие оставляет одно окно, остановка не трогает чужие регистрации",
       function()

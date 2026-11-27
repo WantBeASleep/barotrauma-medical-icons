@@ -43,6 +43,7 @@
 | `localization/` | `localization.lua`: ключи и форматирование локализованных значений |
 | `view/` | `view.lua`, `main.json`: прежняя компоновка, динамические строки и обработчики |
 | `runtime/` | `runtime.lua`: жизненный цикл, команда, меню паузы и состояние сессии |
+| `pause_entry/` | `pause_entry.lua`: поиск штатной группы кнопок и владение собственной кнопкой |
 
 Дополнительно: `Lua/Autorun/medical_icons_ui.lua`, `assets/texts/medical_icons_ru.xml`, `assets/texts/medical_icons_en.xml`, регистрации `<Text>` в `filelist.xml`, документация в `docs/features/menu/README.md` и ссылка из `docs/features/README.md`.
 
@@ -92,7 +93,7 @@
 
 ## Задача 4: запуск и жизненный цикл
 
-**Files:** `runtime/runtime.lua`, `.d.lua`, README, значимые `runtime_test.lua`; `Lua/Autorun/medical_icons_ui.lua`.
+**Files:** `runtime/runtime.lua`, `.d.lua`, README, значимые `runtime_test.lua`; `pause_entry/`; `Lua/Autorun/medical_icons_ui.lua`, активная регистрация в `ModConfig.xml`.
 
 **Interfaces:** `runtime.new({mod_path, random_index?, view_factory?}) -> app`; `start()`, `open()`, `close()`, `stop()`. Не создаёт GUI при `require`. Предпросмотр и сессия живут в экземпляре приложения.
 

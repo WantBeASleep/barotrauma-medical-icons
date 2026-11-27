@@ -1,0 +1,64 @@
+local pause_entry = {}
+local Entry = {}
+local Entry_mt = { __index = Entry }
+local button_tag = "MedicalIconsMenuButton"
+
+---@param self medical_icons.ui.PauseEntry
+---@return any
+local function find_list(self)
+   local menu = self.api.gui.PauseMenu
+   if not menu then
+      return
+   end
+   local named = menu.FindChild("PauseMenuList", true)
+   if named then
+      return named
+   end
+   local resume = self.api.resume_text()
+   for child in menu.GetAllChildren() do
+      if self.api.is_type(child, "Barotrauma.GUILayoutGroup") then
+         for button in child.Children do
+            if self.api.is_type(button, "Barotrauma.GUIButton") and tostring(button.Text.Value) == resume then
+               return child
+            end
+         end
+      end
+   end
+end
+
+function pause_entry.new(api)
+   return setmetatable({ api = api }, Entry_mt)
+end
+
+function Entry:sync(callback)
+   local list = find_list(self)
+   if not list then
+      return
+   end
+   local gui = self.api.gui
+   self.button = list.FindChild(button_tag)
+   if not self.button then
+      self.button = gui.Button(
+         gui.RectTransform(self.api.vector(1, 0.1), list.RectTransform),
+         "Medical Icons",
+         gui.Alignment.Center,
+         "GUIButtonSmall"
+      )
+      self.button.UserData = button_tag
+   end
+   self.button.OnClicked = function()
+      callback()
+      return true
+   end
+end
+
+function Entry:remove()
+   if self.button then
+      self.button.RemoveFromGUIUpdateList(true)
+      self.button.Visible = false
+      self.button.RectTransform.Parent = nil
+      self.button = nil
+   end
+end
+
+return pause_entry

@@ -18,6 +18,9 @@
 ---@field text medical_icons.ui.Text
 ---@field preview medical_icons.ui.Preview Заимствованное состояние выбранных примеров; меняет runtime.
 ---@field callbacks medical_icons.ui.Callbacks
+---@field builder ui_schema.Builder? Граница построения для проверок обработчиков.
+---@field read_text? fun(path: string): string Чтение разметки; по умолчанию File.Read.
+---@field environment? table GUI и конструктор Point; по умолчанию нативные значения клиента.
 ---@class medical_icons.ui.Window
 ---@field open fun(self: medical_icons.ui.Window, parent: any) Построить меню в заданном RectTransform.
 ---@field refresh fun(self: medical_icons.ui.Window) Обновить настройки и строки, сохранив прокрутку.

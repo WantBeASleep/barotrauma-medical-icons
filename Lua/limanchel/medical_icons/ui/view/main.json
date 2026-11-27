@@ -458,7 +458,9 @@
                                 234,
                                 160
                               ]
-                            }
+                            },
+                            "TextBlock.AutoScaleHorizontal": true,
+                            "TextBlock.AutoScaleVertical": true
                           }
                         }
                       ]
@@ -867,7 +869,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               }
                             }
                           ]
@@ -1122,7 +1126,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               }
                             },
                             {
@@ -1537,7 +1543,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1622,7 +1630,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1707,7 +1717,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1792,7 +1804,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1877,7 +1891,9 @@
                                     234,
                                     160
                                   ]
-                                }
+                                },
+                                "TextBlock.AutoScaleHorizontal": true,
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -2051,7 +2067,9 @@
                         234,
                         160
                       ]
-                    }
+                    },
+                    "TextBlock.AutoScaleHorizontal": true,
+                    "TextBlock.AutoScaleVertical": true
                   }
                 },
                 {
@@ -2105,7 +2123,9 @@
                         234,
                         160
                       ]
-                    }
+                    },
+                    "TextBlock.AutoScaleHorizontal": true,
+                    "TextBlock.AutoScaleVertical": true
                   }
                 },
                 {
@@ -2159,7 +2179,9 @@
                         234,
                         160
                       ]
-                    }
+                    },
+                    "TextBlock.AutoScaleHorizontal": true,
+                    "TextBlock.AutoScaleVertical": true
                   }
                 }
               ]
@@ -2530,7 +2552,9 @@
                     234,
                     160
                   ]
-                }
+                },
+                "TextBlock.AutoScaleHorizontal": true,
+                "TextBlock.AutoScaleVertical": true
               }
             },
             {

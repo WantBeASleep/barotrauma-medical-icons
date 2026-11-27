@@ -5,12 +5,12 @@ local samples = require("limanchel.medical_icons.ui.samples.samples")
 local renderer = require("limanchel.medical_icons.ui.renderer.renderer")
 local localization = require("limanchel.medical_icons.ui.localization.localization")
 local view = require("limanchel.medical_icons.ui.view.view")
+local pause_entry = require("limanchel.medical_icons.ui.pause_entry.pause_entry")
 
 local App = {}
 local App_mt = { __index = App }
 local toggle_id = "limanchel.medical_icons.ui.pause"
 local stop_id = "limanchel.medical_icons.ui.stop"
-local button_tag = "MedicalIconsMenuButton"
 
 ---@param mod_path string
 ---@return table
@@ -34,6 +34,14 @@ local function native_services(mod_path)
    services.text = localization.new(function(key)
       return text_manager.Get(key)
    end)
+   local entry = pause_entry.new({
+      gui = GUI,
+      vector = Vector2,
+      is_type = LuaUserData.IsTargetType,
+      resume_text = function()
+         return tostring(text_manager.Get("PauseMenuResume").Value)
+      end,
+   })
 
    function services.ensure_pause()
       if not GUI.PauseMenuOpen then
@@ -47,37 +55,10 @@ local function native_services(mod_path)
       return GUI.PauseMenu and GUI.PauseMenu.RectTransform
    end
    function services.sync_entry(callback)
-      if not GUI.PauseMenu then
-         return
-      end
-      local list = GUI.PauseMenu.FindChild("PauseMenuList")
-      if not list then
-         return
-      end
-      local existing = GUI.PauseMenu.FindChild(button_tag)
-      if existing then
-         services.button = existing
-      else
-         services.button = GUI.Button(
-            GUI.RectTransform(Vector2(1, 0.1), list.RectTransform),
-            "Medical Icons",
-            GUI.Alignment.Center,
-            "GUIButtonSmall"
-         )
-         services.button.UserData = button_tag
-      end
-      services.button.OnClicked = function()
-         callback()
-         return true
-      end
+      entry:sync(callback)
    end
    function services.remove_entry()
-      if services.button then
-         services.button.RemoveFromGUIUpdateList(true)
-         services.button.Visible = false
-         services.button.RectTransform.Parent = nil
-         services.button = nil
-      end
+      entry:remove()
    end
    function services.add_command(name, help, callback)
       Game.AddCommand(name, help, callback)
@@ -114,14 +95,29 @@ local function default_settings(registry)
 end
 
 ---@param self medical_icons.ui.App
-local function choose_samples(self)
+local function choose_samples(self, preserve_item)
    local settings = self.session:get_draft()
    local names = {}
    for _, item in ipairs(self.services.registry.texturepacks[settings.texturepack].item_atlas) do
       names[#names + 1] = item.item
    end
    self.preview.samples = samples.choose(names, 5, self.random_index)
-   self.preview.item = self.preview.samples[1]
+   if preserve_item then
+      for _, name in ipairs(names) do
+         if name == self.preview.item then
+            return
+         end
+      end
+      for _, name in ipairs(names) do
+         if name == "antidama1" then
+            self.preview.item = name
+            return
+         end
+      end
+      self.preview.item = names[1]
+   else
+      self.preview.item = self.preview.samples[1]
+   end
 end
 
 ---@param self medical_icons.ui.App
@@ -151,7 +147,7 @@ local function callbacks(self)
          self.window:set_message("discussion_stub")
       end,
       texturepack_changed = function()
-         choose_samples(self)
+         choose_samples(self, true)
       end,
       select_item = function(name)
          local valid = false

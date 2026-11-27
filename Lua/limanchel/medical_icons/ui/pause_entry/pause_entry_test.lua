@@ -1,0 +1,116 @@
+local busted = require("busted")
+local assert = require("luassert")
+
+local function component(kind, children, tag, text)
+   local item = { kind = kind, children = children or {}, UserData = tag, Text = { Value = text } }
+   item.RectTransform = { owner = item }
+   -- C# IEnumerable в LuaCs возвращает сам элемент, а не пару ipairs.
+   local function iterator(values)
+      local index = 0
+      return function()
+         index = index + 1
+         return values[index]
+      end
+   end
+   setmetatable(item, {
+      __index = function(_, key)
+         if key == "Children" then
+            return iterator(item.children)
+         end
+      end,
+   })
+   function item.GetAllChildren()
+      local all = {}
+      local function visit(parent)
+         for _, child in ipairs(parent.children) do
+            all[#all + 1] = child
+            visit(child)
+         end
+      end
+      visit(item)
+      return iterator(all)
+   end
+   function item.FindChild(value, recursive)
+      for _, child in ipairs(item.children) do
+         if child.UserData == value then
+            return child
+         end
+         if recursive then
+            local found = child.FindChild(value, true)
+            if found then
+               return found
+            end
+         end
+      end
+   end
+   return item
+end
+
+local function fixture(named)
+   local module_ok, module = pcall(require, "limanchel.medical_icons.ui.pause_entry.pause_entry")
+   assert.is_true(module_ok, tostring(module))
+   local list = component(
+      "GUILayoutGroup",
+      { component("GUIButton", {}, nil, "Продолжить") },
+      named and "PauseMenuList"
+   )
+   local foreign = component("GUILayoutGroup", { component("GUIButton", {}, nil, "Чужая кнопка") })
+   local gui =
+      { PauseMenu = component("GUIFrame", { foreign, component("GUIFrame", { list }) }), Alignment = { Center = 0 } }
+   local created = 0
+   function gui.RectTransform(_, parent)
+      return { Parent = parent }
+   end
+   function gui.Button(rect)
+      created = created + 1
+      local button = component("GUIButton")
+      button.RectTransform = rect
+      function button.RemoveFromGUIUpdateList() end
+      table.insert(rect.Parent.owner.children, button)
+      return button
+   end
+   local entry = module.new({
+      gui = gui,
+      vector = function(x, y)
+         return { x, y }
+      end,
+      is_type = function(item, name)
+         return name == "Barotrauma." .. item.kind
+      end,
+      resume_text = function()
+         return "Продолжить"
+      end,
+   })
+   return entry, list, foreign, function()
+      return created
+   end
+end
+
+busted.describe("Кнопка штатного меню паузы", function()
+   for _, named in ipairs({ false, true }) do
+      busted.it(
+         "находит вложенную группу " .. (named and "с тегом" or "без тега"),
+         function()
+            local entry, list, foreign, count = fixture(named)
+            local clicked = 0
+            entry:sync(function()
+               clicked = clicked + 1
+            end)
+            entry:sync(function()
+               clicked = clicked + 2
+            end)
+            assert.are.equal(1, count())
+            assert.are.equal(1, #foreign.children)
+            local button = list.children[2]
+            assert.are.equal("MedicalIconsMenuButton", button.UserData)
+            button.OnClicked()
+            assert.are.equal(2, clicked)
+            entry:remove()
+            entry:remove()
+            assert.is_nil(button.RectTransform.Parent)
+            assert.is_false(button.Visible)
+            assert.are.equal("Продолжить", list.children[1].Text.Value)
+         end
+      )
+   end
+end)

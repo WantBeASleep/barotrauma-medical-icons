@@ -48,17 +48,28 @@ local function build(self, name, parent, resources)
    return tree
 end
 
+---@param self medical_icons.ui.Window
 ---@param component any
 ---@param names string[]
 ---@param selected string?
 ---@param labels function?
-local function fill_dropdown(component, names, selected, labels)
-   component.ClearChildren()
-   for _, name in ipairs(names) do
-      component.AddItem(labels and labels(name) or name, name)
+local function fill_dropdown(self, component, names, selected, labels)
+   local previous = self.dropdown_names[component]
+   local changed = not previous or #previous ~= #names
+   for index, name in ipairs(names) do
+      changed = changed or previous[index] ~= name
+   end
+   if changed then
+      component.ClearChildren()
+      local copied = {}
+      for index, name in ipairs(names) do
+         copied[index] = name
+         component.AddItem(labels and labels(name) or name, name)
+      end
+      self.dropdown_names[component] = copied
    end
    component.Enabled = #names > 0
-   if selected then
+   if selected and component.SelectedData ~= selected then
       component.SelectItem(selected)
    end
 end
@@ -98,8 +109,8 @@ end
 
 ---@param self medical_icons.ui.Window
 ---@param index integer
-local function bind_layer(self, index)
-   local row = self.rows[index]
+---@return string[]
+local function available_overlays(self, index)
    local settings = self.session:get_draft()
    local setting = settings.overlaypacks[index]
    local available = { setting.name }
@@ -112,16 +123,36 @@ local function bind_layer(self, index)
          available[#available + 1] = name
       end
    end
+   return available
+end
+
+---@param self medical_icons.ui.Window
+---@param index integer
+local function bind_layer(self, index)
+   local row = self.rows[index]
+   local setting = self.session:get_draft().overlaypacks[index]
    self.syncing = true
-   fill_dropdown(row:get("overlay"), available, setting.name)
-   fill_dropdown(row:get("position"), position_names, state.get_position(setting), function(name)
+   fill_dropdown(self, row:get("overlay"), available_overlays(self, index), setting.name)
+   fill_dropdown(self, row:get("position"), position_names, state.get_position(setting), function(name)
       return self.text:get("position_" .. name:gsub("-", "_"))
    end)
    self.syncing = false
    row:get("overlay").OnSelected = function(_, name)
       if not self.syncing and tostring(name) ~= self.session:get_draft().overlaypacks[index].name then
          self.session:set_overlay(index, tostring(name))
-         self:refresh()
+         self.syncing = true
+         for other_index, other_row in ipairs(self.rows) do
+            if other_index ~= index then
+               fill_dropdown(
+                  self,
+                  other_row:get("overlay"),
+                  available_overlays(self, other_index),
+                  self.session:get_draft().overlaypacks[other_index].name
+               )
+            end
+         end
+         self.syncing = false
+         self:refresh_draw_data()
       end
       return true
    end
@@ -149,13 +180,15 @@ local function bind_layer(self, index)
 end
 
 function view.new(options)
-   local builder = ui_schema.new()
-   local document, err = builder:parse(File.Read(options.mod_path .. "/Lua/limanchel/medical_icons/ui/view/main.json"))
+   local builder = options.builder or ui_schema.new()
+   local read_text = options.read_text or File.Read
+   local document, err = builder:parse(read_text(options.mod_path .. "/Lua/limanchel/medical_icons/ui/view/main.json"))
    if not document then
       error(err:error(), 0)
    end
    return setmetatable({
       builder = builder,
+      environment = options.environment or { gui = GUI, point = Point },
       document = document,
       registry = options.registry,
       session = options.session,
@@ -167,12 +200,14 @@ function view.new(options)
       tree = nil,
       syncing = false,
       draw_data = {},
+      dropdown_names = {},
    }, Window_mt)
 end
 
 ---@private
 function Window:resources()
-   local resources = { empty = "", body_font = GUI.Style.Font, heading_font = GUI.Style.SubHeadingFont }
+   local gui = self.environment.gui
+   local resources = { empty = "", body_font = gui.Style.Font, heading_font = gui.Style.SubHeadingFont }
    for _, key in ipairs(static_keys) do
       resources[key] = self.text:get(key)
    end
@@ -185,9 +220,9 @@ function Window:resources()
          self.painter:draw(batch, component, self.draw_data[slot], 1)
       end
    end
-   local height = math.max(92, math.floor(112 * GUI.Scale))
-   resources.row_min = Point(0, height)
-   resources.row_max = Point(100000, height)
+   local height = math.max(92, math.floor(112 * gui.Scale))
+   resources.row_min = self.environment.point(0, height)
+   resources.row_max = self.environment.point(100000, height)
    return resources
 end
 
@@ -242,7 +277,7 @@ function Window:refresh()
    end
    local settings = self.session:get_draft()
    self.syncing = true
-   fill_dropdown(self.tree:get("texturepack"), self.registry.texturepack_names, settings.texturepack)
+   fill_dropdown(self, self.tree:get("texturepack"), self.registry.texturepack_names, settings.texturepack)
    self.syncing = false
    local pack = self.registry.texturepacks[settings.texturepack]
    self.tree:get("item_count").Text = self.text:get("item_count", { count = #pack.item_atlas })
@@ -251,6 +286,8 @@ function Window:refresh()
    local list = self.tree:get("overlay_list")
    local scroll = list.BarScroll
    for _, row in ipairs(self.rows) do
+      self.dropdown_names[row:get("overlay")] = nil
+      self.dropdown_names[row:get("position")] = nil
       dispose(row)
    end
    self.rows = {}
@@ -272,7 +309,7 @@ function Window:refresh_preview()
       names[#names + 1] = item.item
    end
    self.syncing = true
-   fill_dropdown(self.tree:get("preview_item"), names, self.preview.item)
+   fill_dropdown(self, self.tree:get("preview_item"), names, self.preview.item)
    self.syncing = false
    for index = 1, 5 do
       local button = self.tree:get("sample_" .. index)
@@ -307,6 +344,7 @@ function Window:close()
       self.tree = nil
    end
    self.draw_data = {}
+   self.dropdown_names = {}
 end
 
 return view
