@@ -1,0 +1,312 @@
+local view = {}
+local ui_schema = require("limanchel.pkg.ui_schema.v0_1_0.ui_schema")
+local state = require("limanchel.medical_icons.ui.state.state")
+local render_data = require("limanchel.medical_icons.ui.render_data.render_data")
+
+local Window = {}
+local Window_mt = { __index = Window }
+local position_names = { "top-left", "top-right", "bottom-left", "bottom-right", "custom" }
+local static_keys = {
+   "title",
+   "subtitle",
+   "workshop_title",
+   "workshop_hint",
+   "workshop",
+   "texturepack",
+   "support_hint",
+   "discussion",
+   "overlays",
+   "add",
+   "layer_pack",
+   "layer_position",
+   "remove",
+   "preview",
+   "sample_hint",
+   "apply",
+   "cancel",
+   "reset",
+}
+
+---@param tree ui_schema.View
+local function dispose(tree)
+   local ok, err = tree:dispose()
+   if not ok then
+      error(err:error(), 0)
+   end
+end
+
+---@param self medical_icons.ui.Window
+---@param name string
+---@param parent any
+---@param resources table
+---@return ui_schema.View
+local function build(self, name, parent, resources)
+   local tree, err = self.builder:build(self.document, name, parent, { resources = resources })
+   if not tree then
+      error(err:error(), 0)
+   end
+   return tree
+end
+
+---@param component any
+---@param names string[]
+---@param selected string?
+---@param labels function?
+local function fill_dropdown(component, names, selected, labels)
+   component.ClearChildren()
+   for _, name in ipairs(names) do
+      component.AddItem(labels and labels(name) or name, name)
+   end
+   component.Enabled = #names > 0
+   if selected then
+      component.SelectItem(selected)
+   end
+end
+
+---@param self medical_icons.ui.Window
+---@param index integer
+---@param manual boolean?
+local function update_layer(self, index, manual)
+   local row = self.rows[index]
+   local setting = self.session:get_draft().overlaypacks[index]
+   self.syncing = true
+   for _, key in ipairs({ "scale", "x", "y" }) do
+      row:get(key).BarScrollValue = setting[key]
+      local value = key == "scale" and string.format("%.1f", setting[key]) or tostring(setting[key])
+      row:get(key .. "_label").Text = self.text:get(key .. "_value", { value = value })
+   end
+   row:get("position").SelectItem(manual and "custom" or state.get_position(setting))
+   self.syncing = false
+end
+
+---@param self medical_icons.ui.Window
+---@param index integer
+---@param key string
+local function move_slider(self, index, key)
+   if self.syncing then
+      return true
+   end
+   local setting = self.session:get_draft().overlaypacks[index]
+   local value = self.rows[index]:get(key).BarScrollValue
+   setting[key] = key == "scale" and math.max(0, math.min(3, math.floor(value * 10 + 0.5) / 10))
+      or math.max(0, math.min(64, math.floor(value + 0.5)))
+   self.session:set_transform(index, setting.scale, setting.x, setting.y)
+   update_layer(self, index, key ~= "scale")
+   self:refresh_draw_data()
+   return true
+end
+
+---@param self medical_icons.ui.Window
+---@param index integer
+local function bind_layer(self, index)
+   local row = self.rows[index]
+   local settings = self.session:get_draft()
+   local setting = settings.overlaypacks[index]
+   local available = { setting.name }
+   for _, name in ipairs(self.registry.overlaypack_names) do
+      local used = false
+      for _, other in ipairs(settings.overlaypacks) do
+         used = used or other.name == name
+      end
+      if not used then
+         available[#available + 1] = name
+      end
+   end
+   self.syncing = true
+   fill_dropdown(row:get("overlay"), available, setting.name)
+   fill_dropdown(row:get("position"), position_names, state.get_position(setting), function(name)
+      return self.text:get("position_" .. name:gsub("-", "_"))
+   end)
+   self.syncing = false
+   row:get("overlay").OnSelected = function(_, name)
+      if not self.syncing and tostring(name) ~= self.session:get_draft().overlaypacks[index].name then
+         self.session:set_overlay(index, tostring(name))
+         self:refresh()
+      end
+      return true
+   end
+   row:get("position").OnSelected = function(_, name)
+      if not self.syncing and tostring(name) ~= "custom" then
+         self.session:set_position(index, tostring(name))
+         update_layer(self, index)
+         self:refresh_draw_data()
+      end
+      return true
+   end
+   row:get("remove").ToolTip = self.text:get("remove_hint")
+   row:get("remove").OnClicked = function()
+      self.session:remove_overlay(index)
+      self:refresh()
+      return true
+   end
+   for _, key in ipairs({ "scale", "x", "y" }) do
+      local slider_key = key
+      row:get(key).OnMoved = function()
+         return move_slider(self, index, slider_key)
+      end
+   end
+   update_layer(self, index)
+end
+
+function view.new(options)
+   local builder = ui_schema.new()
+   local document, err = builder:parse(File.Read(options.mod_path .. "/Lua/limanchel/medical_icons/ui/view/main.json"))
+   if not document then
+      error(err:error(), 0)
+   end
+   return setmetatable({
+      builder = builder,
+      document = document,
+      registry = options.registry,
+      session = options.session,
+      painter = options.painter,
+      text = options.text,
+      callbacks = options.callbacks,
+      preview = options.preview,
+      rows = {},
+      tree = nil,
+      syncing = false,
+      draw_data = {},
+   }, Window_mt)
+end
+
+---@private
+function Window:resources()
+   local resources = { empty = "", body_font = GUI.Style.Font, heading_font = GUI.Style.SubHeadingFont }
+   for _, key in ipairs(static_keys) do
+      resources[key] = self.text:get(key)
+   end
+   resources.draw_large = function(batch, component)
+      self.painter:draw(batch, component, self.draw_data.large, 3)
+   end
+   for index = 1, 5 do
+      local slot = index
+      resources["draw_sample_" .. index] = function(batch, component)
+         self.painter:draw(batch, component, self.draw_data[slot], 1)
+      end
+   end
+   local height = math.max(92, math.floor(112 * GUI.Scale))
+   resources.row_min = Point(0, height)
+   resources.row_max = Point(100000, height)
+   return resources
+end
+
+function Window:open(parent)
+   self:close()
+   self.tree = build(self, "menu", parent, self:resources())
+   local tree = self.tree
+   for _, action in ipairs({ "apply", "cancel", "reset", "workshop", "discussion" }) do
+      local action_name = action
+      local identifier = (action == "workshop" or action == "discussion") and action .. "_button" or action
+      tree:get(identifier).OnClicked = function()
+         self.callbacks[action_name]()
+         return true
+      end
+   end
+   tree:get("texturepack").OnSelected = function(_, name)
+      if not self.syncing and tostring(name) ~= self.session:get_draft().texturepack then
+         self.session:set_texturepack(tostring(name))
+         self.callbacks.texturepack_changed()
+         self:refresh()
+      end
+      return true
+   end
+   tree:get("preview_item").OnSelected = function(_, name)
+      if not self.syncing then
+         self.callbacks.select_item(tostring(name))
+      end
+      return true
+   end
+   tree:get("add_overlay").OnClicked = function()
+      if self.session:add_overlay() then
+         self:refresh()
+      end
+      return true
+   end
+   for index = 1, 5 do
+      local slot = index
+      tree:get("sample_" .. index).OnClicked = function()
+         local item = self.preview.samples[slot]
+         if item then
+            self.callbacks.select_item(item)
+         end
+         return true
+      end
+   end
+   self:refresh()
+end
+
+function Window:refresh()
+   if not self.tree then
+      return
+   end
+   local settings = self.session:get_draft()
+   self.syncing = true
+   fill_dropdown(self.tree:get("texturepack"), self.registry.texturepack_names, settings.texturepack)
+   self.syncing = false
+   local pack = self.registry.texturepacks[settings.texturepack]
+   self.tree:get("item_count").Text = self.text:get("item_count", { count = #pack.item_atlas })
+   self.tree:get("overlay_count").Text = self.text:get("overlay_count", { count = #settings.overlaypacks })
+   self.tree:get("add_overlay").Enabled = #settings.overlaypacks < #self.registry.overlaypack_names
+   local list = self.tree:get("overlay_list")
+   local scroll = list.BarScroll
+   for _, row in ipairs(self.rows) do
+      dispose(row)
+   end
+   self.rows = {}
+   for index in ipairs(settings.overlaypacks) do
+      self.rows[index] = build(self, "overlay_row", list.Content.RectTransform, self:resources())
+      bind_layer(self, index)
+   end
+   list.BarScroll = scroll
+   self:refresh_preview()
+end
+
+function Window:refresh_preview()
+   if not self.tree then
+      return
+   end
+   local settings = self.session:get_draft()
+   local names = {}
+   for _, item in ipairs(self.registry.texturepacks[settings.texturepack].item_atlas) do
+      names[#names + 1] = item.item
+   end
+   self.syncing = true
+   fill_dropdown(self.tree:get("preview_item"), names, self.preview.item)
+   self.syncing = false
+   for index = 1, 5 do
+      local button = self.tree:get("sample_" .. index)
+      button.Enabled = self.preview.samples[index] ~= nil
+      button.Selected = self.preview.samples[index] == self.preview.item
+      button.ToolTip = self.preview.samples[index] or ""
+   end
+   self:refresh_draw_data()
+end
+
+function Window:refresh_draw_data()
+   local settings = self.session:get_draft()
+   self.draw_data = { large = render_data.build(self.registry, settings, self.preview.item) }
+   for index, item in ipairs(self.preview.samples) do
+      self.draw_data[index] = render_data.build(self.registry, settings, item)
+   end
+end
+
+function Window:set_message(key)
+   if self.tree then
+      self.tree:get("feedback").Text = self.text:get(key)
+   end
+end
+
+function Window:close()
+   for _, row in ipairs(self.rows) do
+      dispose(row)
+   end
+   self.rows = {}
+   if self.tree then
+      dispose(self.tree)
+      self.tree = nil
+   end
+   self.draw_data = {}
+end
+
+return view

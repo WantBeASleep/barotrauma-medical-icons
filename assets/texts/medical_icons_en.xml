@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="English" nowhitespace="false" translatedname="English">
+  <medicalicons.ui.title>MEDICAL ICONS</medicalicons.ui.title>
+  <medicalicons.ui.subtitle>Medical item appearance</medicalicons.ui.subtitle>
+  <medicalicons.ui.workshop_title>Medical Icons on Steam Workshop</medicalicons.ui.workshop_title>
+  <medicalicons.ui.workshop_hint>Mod news and feedback</medicalicons.ui.workshop_hint>
+  <medicalicons.ui.workshop>Workshop ↗</medicalicons.ui.workshop>
+  <medicalicons.ui.texturepack>Texture pack</medicalicons.ui.texturepack>
+  <medicalicons.ui.item_count>Base icons: [count]</medicalicons.ui.item_count>
+  <medicalicons.ui.support_hint>Want another texture pack supported?</medicalicons.ui.support_hint>
+  <medicalicons.ui.discussion>Discussion ↗</medicalicons.ui.discussion>
+  <medicalicons.ui.overlays>Overlay layers</medicalicons.ui.overlays>
+  <medicalicons.ui.overlay_count>Layers: [count]</medicalicons.ui.overlay_count>
+  <medicalicons.ui.add>+ Add</medicalicons.ui.add>
+  <medicalicons.ui.layer_pack>Overlay pack</medicalicons.ui.layer_pack>
+  <medicalicons.ui.layer_position>Position</medicalicons.ui.layer_position>
+  <medicalicons.ui.remove>×</medicalicons.ui.remove>
+  <medicalicons.ui.remove_hint>Remove layer</medicalicons.ui.remove_hint>
+  <medicalicons.ui.preview>Live preview</medicalicons.ui.preview>
+  <medicalicons.ui.sample_hint>Click a sample to preview it.</medicalicons.ui.sample_hint>
+  <medicalicons.ui.apply>Apply</medicalicons.ui.apply>
+  <medicalicons.ui.cancel>Cancel</medicalicons.ui.cancel>
+  <medicalicons.ui.reset>Reset</medicalicons.ui.reset>
+  <medicalicons.ui.scale_value>Scale: [value]×</medicalicons.ui.scale_value>
+  <medicalicons.ui.x_value>X: [value] px</medicalicons.ui.x_value>
+  <medicalicons.ui.y_value>Y: [value] px</medicalicons.ui.y_value>
+  <medicalicons.ui.position_top_left>Top left</medicalicons.ui.position_top_left>
+  <medicalicons.ui.position_top_right>Top right</medicalicons.ui.position_top_right>
+  <medicalicons.ui.position_bottom_left>Bottom left</medicalicons.ui.position_bottom_left>
+  <medicalicons.ui.position_bottom_right>Bottom right</medicalicons.ui.position_bottom_right>
+  <medicalicons.ui.position_custom>Custom</medicalicons.ui.position_custom>
+  <medicalicons.ui.applied>Test: settings accepted for this session.</medicalicons.ui.applied>
+  <medicalicons.ui.reset_done>Test: draft reset.</medicalicons.ui.reset_done>
+  <medicalicons.ui.workshop_stub>Test: Workshop link is not connected yet.</medicalicons.ui.workshop_stub>
+  <medicalicons.ui.discussion_stub>Test: discussion link is not connected yet.</medicalicons.ui.discussion_stub>
+  <medicalicons.ui.command_help>Opens the Medical Icons test menu.</medicalicons.ui.command_help>
+  <medicalicons.ui.empty />
+</infotexts>

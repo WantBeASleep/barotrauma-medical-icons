@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='utf-8'?>
+<infotexts language="Russian" nowhitespace="false" translatedname="Русский">
+  <medicalicons.ui.title>MEDICAL ICONS</medicalicons.ui.title>
+  <medicalicons.ui.subtitle>Настройка иконок медицинских предметов</medicalicons.ui.subtitle>
+  <medicalicons.ui.workshop_title>Medical Icons в Steam Workshop</medicalicons.ui.workshop_title>
+  <medicalicons.ui.workshop_hint>Новости мода и обратная связь</medicalicons.ui.workshop_hint>
+  <medicalicons.ui.workshop>Workshop ↗</medicalicons.ui.workshop>
+  <medicalicons.ui.texturepack>Набор текстур</medicalicons.ui.texturepack>
+  <medicalicons.ui.item_count>Базовых иконок: [count]</medicalicons.ui.item_count>
+  <medicalicons.ui.support_hint>Нужна поддержка другого текстурпака?</medicalicons.ui.support_hint>
+  <medicalicons.ui.discussion>Обсуждение ↗</medicalicons.ui.discussion>
+  <medicalicons.ui.overlays>Слои оверлеев</medicalicons.ui.overlays>
+  <medicalicons.ui.overlay_count>Слоёв: [count]</medicalicons.ui.overlay_count>
+  <medicalicons.ui.add>+ Добавить</medicalicons.ui.add>
+  <medicalicons.ui.layer_pack>Набор</medicalicons.ui.layer_pack>
+  <medicalicons.ui.layer_position>Положение</medicalicons.ui.layer_position>
+  <medicalicons.ui.remove>×</medicalicons.ui.remove>
+  <medicalicons.ui.remove_hint>Удалить слой</medicalicons.ui.remove_hint>
+  <medicalicons.ui.preview>Предпросмотр</medicalicons.ui.preview>
+  <medicalicons.ui.sample_hint>Нажмите на образец, чтобы рассмотреть его крупнее.</medicalicons.ui.sample_hint>
+  <medicalicons.ui.apply>Применить</medicalicons.ui.apply>
+  <medicalicons.ui.cancel>Отмена</medicalicons.ui.cancel>
+  <medicalicons.ui.reset>Сбросить</medicalicons.ui.reset>
+  <medicalicons.ui.scale_value>Масштаб: [value]×</medicalicons.ui.scale_value>
+  <medicalicons.ui.x_value>X: [value] px</medicalicons.ui.x_value>
+  <medicalicons.ui.y_value>Y: [value] px</medicalicons.ui.y_value>
+  <medicalicons.ui.position_top_left>Слева сверху</medicalicons.ui.position_top_left>
+  <medicalicons.ui.position_top_right>Справа сверху</medicalicons.ui.position_top_right>
+  <medicalicons.ui.position_bottom_left>Слева снизу</medicalicons.ui.position_bottom_left>
+  <medicalicons.ui.position_bottom_right>Справа снизу</medicalicons.ui.position_bottom_right>
+  <medicalicons.ui.position_custom>Произвольно</medicalicons.ui.position_custom>
+  <medicalicons.ui.applied>Тест: настройки приняты для текущего запуска.</medicalicons.ui.applied>
+  <medicalicons.ui.reset_done>Тест: черновик сброшен.</medicalicons.ui.reset_done>
+  <medicalicons.ui.workshop_stub>Тест: переход в Workshop пока не подключён.</medicalicons.ui.workshop_stub>
+  <medicalicons.ui.discussion_stub>Тест: переход в обсуждение пока не подключён.</medicalicons.ui.discussion_stub>
+  <medicalicons.ui.command_help>Открывает тестовое меню Medical Icons.</medicalicons.ui.command_help>
+  <medicalicons.ui.empty />
+</infotexts>

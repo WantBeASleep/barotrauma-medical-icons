@@ -1,0 +1,2787 @@
+{
+  "schema_version": 1,
+  "components": {
+    "menu": {
+      "type": "Frame",
+      "id": "window",
+      "rect": {
+        "size": {
+          "$type": "Vector2",
+          "value": [
+            0.9,
+            0.9
+          ]
+        },
+        "anchor": {
+          "$enum": "Anchor",
+          "value": "Center"
+        },
+        "pivot": {
+          "$enum": "Pivot",
+          "value": "Center"
+        },
+        "props": {
+          "MinSize": {
+            "$type": "Point",
+            "value": [
+              640,
+              480
+            ]
+          },
+          "MaxSize": {
+            "$type": "Point",
+            "value": [
+              1240,
+              790
+            ]
+          }
+        }
+      },
+      "constructor": {
+        "style": "GUIFrame",
+        "color": {
+          "$type": "Color",
+          "value": [
+            175,
+            221,
+            112
+          ]
+        }
+      },
+      "children": [
+        {
+          "type": "Frame",
+          "id": "window_content",
+          "rect": {
+            "size": {
+              "$type": "Vector2",
+              "value": [
+                0.94,
+                0.92
+              ]
+            },
+            "anchor": {
+              "$enum": "Anchor",
+              "value": "Center"
+            },
+            "pivot": {
+              "$enum": "Pivot",
+              "value": "Center"
+            }
+          },
+          "constructor": {
+            "style": {
+              "$nil": true
+            },
+            "color": {
+              "$type": "Color",
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "children": [
+            {
+              "type": "Frame",
+              "id": "header",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    1,
+                    0.13
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "style": {
+                  "$nil": true
+                },
+                "color": {
+                  "$type": "Color",
+                  "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "children": [
+                {
+                  "type": "TextBlock",
+                  "id": "title",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.43,
+                        0.56
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "text": {
+                      "$resource": "title"
+                    },
+                    "font": {
+                      "$resource": "heading_font"
+                    },
+                    "wrap": false
+                  },
+                  "props": {
+                    "CanBeFocused": false,
+                    "TextColor": {
+                      "$type": "Color",
+                      "value": [
+                        232,
+                        224,
+                        178
+                      ]
+                    },
+                    "AutoScaleHorizontal": true,
+                    "AutoScaleVertical": true,
+                    "TextScale": 1.2
+                  }
+                },
+                {
+                  "type": "TextBlock",
+                  "id": "subtitle",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.44,
+                        0.35
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0,
+                          0.6
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "text": {
+                      "$resource": "subtitle"
+                    },
+                    "font": {
+                      "$resource": "body_font"
+                    },
+                    "wrap": false
+                  },
+                  "props": {
+                    "CanBeFocused": false,
+                    "TextColor": {
+                      "$type": "Color",
+                      "value": [
+                        232,
+                        224,
+                        178
+                      ]
+                    },
+                    "AutoScaleHorizontal": true,
+                    "AutoScaleVertical": true,
+                    "TextScale": 0.85
+                  }
+                },
+                {
+                  "type": "Frame",
+                  "id": "workshop_panel",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.52,
+                        0.95
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0.48,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "style": {
+                      "$nil": true
+                    },
+                    "color": {
+                      "$type": "Color",
+                      "value": [
+                        49,
+                        68,
+                        31
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "Frame",
+                      "id": "workshop_panel_wear",
+                      "rect": {
+                        "size": {
+                          "$type": "Vector2",
+                          "value": [
+                            1,
+                            1
+                          ]
+                        },
+                        "props": {
+                          "RelativeOffset": {
+                            "$type": "Vector2",
+                            "value": [
+                              0,
+                              0
+                            ]
+                          }
+                        }
+                      },
+                      "constructor": {
+                        "style": "InnerFrame",
+                        "color": {
+                          "$type": "Color",
+                          "value": [
+                            190,
+                            221,
+                            139,
+                            185
+                          ]
+                        }
+                      },
+                      "props": {
+                        "CanBeFocused": false
+                      }
+                    },
+                    {
+                      "type": "Frame",
+                      "id": "workshop_content",
+                      "rect": {
+                        "size": {
+                          "$type": "Vector2",
+                          "value": [
+                            0.93,
+                            0.9
+                          ]
+                        },
+                        "anchor": {
+                          "$enum": "Anchor",
+                          "value": "Center"
+                        },
+                        "pivot": {
+                          "$enum": "Pivot",
+                          "value": "Center"
+                        }
+                      },
+                      "constructor": {
+                        "style": {
+                          "$nil": true
+                        },
+                        "color": {
+                          "$type": "Color",
+                          "value": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "TextBlock",
+                          "id": "workshop_title",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                0.62,
+                                0.42
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "text": {
+                              "$resource": "workshop_title"
+                            },
+                            "font": {
+                              "$resource": "body_font"
+                            },
+                            "wrap": false
+                          },
+                          "props": {
+                            "CanBeFocused": false,
+                            "TextColor": {
+                              "$type": "Color",
+                              "value": [
+                                232,
+                                224,
+                                178
+                              ]
+                            },
+                            "AutoScaleHorizontal": true,
+                            "AutoScaleVertical": true,
+                            "TextScale": 0.9
+                          }
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "workshop_hint",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                0.62,
+                                0.42
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.52
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "text": {
+                              "$resource": "workshop_hint"
+                            },
+                            "font": {
+                              "$resource": "body_font"
+                            },
+                            "wrap": true
+                          },
+                          "props": {
+                            "CanBeFocused": false,
+                            "TextColor": {
+                              "$type": "Color",
+                              "value": [
+                                232,
+                                224,
+                                178
+                              ]
+                            },
+                            "AutoScaleHorizontal": true,
+                            "AutoScaleVertical": true,
+                            "TextScale": 0.8
+                          }
+                        },
+                        {
+                          "type": "Button",
+                          "id": "workshop_button",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                0.34,
+                                0.7
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0.66,
+                                  0.15
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "text": {
+                              "$resource": "workshop"
+                            },
+                            "style": "GUIButtonSmall",
+                            "color": {
+                              "$type": "Color",
+                              "value": [
+                                175,
+                                205,
+                                127
+                              ]
+                            }
+                          },
+                          "props": {
+                            "HoverColor": {
+                              "$type": "Color",
+                              "value": [
+                                225,
+                                244,
+                                175
+                              ]
+                            },
+                            "SelectedColor": {
+                              "$type": "Color",
+                              "value": [
+                                220,
+                                234,
+                                160
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Frame",
+              "id": "body",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    1,
+                    0.7
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0.15
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "style": {
+                  "$nil": true
+                },
+                "color": {
+                  "$type": "Color",
+                  "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "children": [
+                {
+                  "type": "Frame",
+                  "id": "settings",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.55,
+                        1
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "style": {
+                      "$nil": true
+                    },
+                    "color": {
+                      "$type": "Color",
+                      "value": [
+                        0,
+                        0,
+                        0,
+                        0
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "Frame",
+                      "id": "texture_panel",
+                      "rect": {
+                        "size": {
+                          "$type": "Vector2",
+                          "value": [
+                            1,
+                            0.32
+                          ]
+                        },
+                        "props": {
+                          "RelativeOffset": {
+                            "$type": "Vector2",
+                            "value": [
+                              0,
+                              0
+                            ]
+                          }
+                        }
+                      },
+                      "constructor": {
+                        "style": {
+                          "$nil": true
+                        },
+                        "color": {
+                          "$type": "Color",
+                          "value": [
+                            49,
+                            68,
+                            31
+                          ]
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "Frame",
+                          "id": "texture_panel_wear",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                1
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "style": "InnerFrame",
+                            "color": {
+                              "$type": "Color",
+                              "value": [
+                                190,
+                                221,
+                                139,
+                                185
+                              ]
+                            }
+                          },
+                          "props": {
+                            "CanBeFocused": false
+                          }
+                        },
+                        {
+                          "type": "Frame",
+                          "id": "texture_content",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                0.93,
+                                0.9
+                              ]
+                            },
+                            "anchor": {
+                              "$enum": "Anchor",
+                              "value": "Center"
+                            },
+                            "pivot": {
+                              "$enum": "Pivot",
+                              "value": "Center"
+                            }
+                          },
+                          "constructor": {
+                            "style": {
+                              "$nil": true
+                            },
+                            "color": {
+                              "$type": "Color",
+                              "value": [
+                                0,
+                                0,
+                                0,
+                                0
+                              ]
+                            }
+                          },
+                          "children": [
+                            {
+                              "type": "TextBlock",
+                              "id": "texture_title",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    1,
+                                    0.23
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "texturepack"
+                                },
+                                "font": {
+                                  "$resource": "heading_font"
+                                },
+                                "wrap": false
+                              },
+                              "props": {
+                                "CanBeFocused": false,
+                                "TextColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    232,
+                                    224,
+                                    178
+                                  ]
+                                },
+                                "AutoScaleHorizontal": true,
+                                "AutoScaleVertical": true,
+                                "TextScale": 1
+                              }
+                            },
+                            {
+                              "type": "DropDown",
+                              "id": "texturepack",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.62,
+                                    0.26
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0.3
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "elementCount": 8
+                              },
+                              "props": {
+                                "Color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    184,
+                                    211,
+                                    133
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "TextBlock",
+                              "id": "item_count",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.34,
+                                    0.26
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0.66,
+                                      0.3
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "font": {
+                                  "$resource": "body_font"
+                                },
+                                "wrap": false
+                              },
+                              "props": {
+                                "CanBeFocused": false,
+                                "TextColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    232,
+                                    224,
+                                    178
+                                  ]
+                                },
+                                "AutoScaleHorizontal": true,
+                                "AutoScaleVertical": true,
+                                "TextScale": 0.85
+                              }
+                            },
+                            {
+                              "type": "TextBlock",
+                              "id": "support_hint",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.59,
+                                    0.26
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0.7
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "support_hint"
+                                },
+                                "font": {
+                                  "$resource": "body_font"
+                                },
+                                "wrap": true
+                              },
+                              "props": {
+                                "CanBeFocused": false,
+                                "TextColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    232,
+                                    224,
+                                    178
+                                  ]
+                                },
+                                "AutoScaleHorizontal": true,
+                                "AutoScaleVertical": true,
+                                "TextScale": 0.8
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "id": "discussion_button",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.38,
+                                    0.27
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0.62,
+                                      0.7
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "discussion"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "Frame",
+                      "id": "overlays_panel",
+                      "rect": {
+                        "size": {
+                          "$type": "Vector2",
+                          "value": [
+                            1,
+                            0.65
+                          ]
+                        },
+                        "props": {
+                          "RelativeOffset": {
+                            "$type": "Vector2",
+                            "value": [
+                              0,
+                              0.35
+                            ]
+                          }
+                        }
+                      },
+                      "constructor": {
+                        "style": {
+                          "$nil": true
+                        },
+                        "color": {
+                          "$type": "Color",
+                          "value": [
+                            49,
+                            68,
+                            31
+                          ]
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "Frame",
+                          "id": "overlays_panel_wear",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                1
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "style": "InnerFrame",
+                            "color": {
+                              "$type": "Color",
+                              "value": [
+                                190,
+                                221,
+                                139,
+                                185
+                              ]
+                            }
+                          },
+                          "props": {
+                            "CanBeFocused": false
+                          }
+                        },
+                        {
+                          "type": "Frame",
+                          "id": "overlays_content",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                0.93,
+                                0.92
+                              ]
+                            },
+                            "anchor": {
+                              "$enum": "Anchor",
+                              "value": "Center"
+                            },
+                            "pivot": {
+                              "$enum": "Pivot",
+                              "value": "Center"
+                            }
+                          },
+                          "constructor": {
+                            "style": {
+                              "$nil": true
+                            },
+                            "color": {
+                              "$type": "Color",
+                              "value": [
+                                0,
+                                0,
+                                0,
+                                0
+                              ]
+                            }
+                          },
+                          "children": [
+                            {
+                              "type": "TextBlock",
+                              "id": "overlays_title",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.5,
+                                    0.12
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "overlays"
+                                },
+                                "font": {
+                                  "$resource": "heading_font"
+                                },
+                                "wrap": false
+                              },
+                              "props": {
+                                "CanBeFocused": false,
+                                "TextColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    232,
+                                    224,
+                                    178
+                                  ]
+                                },
+                                "AutoScaleHorizontal": true,
+                                "AutoScaleVertical": true,
+                                "TextScale": 1
+                              }
+                            },
+                            {
+                              "type": "TextBlock",
+                              "id": "overlay_count",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.19,
+                                    0.12
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0.52,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "font": {
+                                  "$resource": "body_font"
+                                },
+                                "wrap": false
+                              },
+                              "props": {
+                                "CanBeFocused": false,
+                                "TextColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    232,
+                                    224,
+                                    178
+                                  ]
+                                },
+                                "AutoScaleHorizontal": true,
+                                "AutoScaleVertical": true,
+                                "TextScale": 0.8
+                              }
+                            },
+                            {
+                              "type": "Button",
+                              "id": "add_overlay",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.26,
+                                    0.12
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0.74,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "add"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "ListBox",
+                              "id": "overlay_list",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    1,
+                                    0.82
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0.18
+                                    ]
+                                  }
+                                }
+                              },
+                              "props": {
+                                "Spacing": 8,
+                                "AllowMouseWheelScroll": true,
+                                "KeepSpaceForScrollBar": true,
+                                "AutoHideScrollBar": true,
+                                "ContentBackground.Color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    34,
+                                    51,
+                                    26
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "Frame",
+                  "id": "preview_panel",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.425,
+                        1
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0.575,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "style": {
+                      "$nil": true
+                    },
+                    "color": {
+                      "$type": "Color",
+                      "value": [
+                        49,
+                        68,
+                        31
+                      ]
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "Frame",
+                      "id": "preview_panel_wear",
+                      "rect": {
+                        "size": {
+                          "$type": "Vector2",
+                          "value": [
+                            1,
+                            1
+                          ]
+                        },
+                        "props": {
+                          "RelativeOffset": {
+                            "$type": "Vector2",
+                            "value": [
+                              0,
+                              0
+                            ]
+                          }
+                        }
+                      },
+                      "constructor": {
+                        "style": "InnerFrame",
+                        "color": {
+                          "$type": "Color",
+                          "value": [
+                            190,
+                            221,
+                            139,
+                            185
+                          ]
+                        }
+                      },
+                      "props": {
+                        "CanBeFocused": false
+                      }
+                    },
+                    {
+                      "type": "Frame",
+                      "id": "preview_content",
+                      "rect": {
+                        "size": {
+                          "$type": "Vector2",
+                          "value": [
+                            0.93,
+                            0.92
+                          ]
+                        },
+                        "anchor": {
+                          "$enum": "Anchor",
+                          "value": "Center"
+                        },
+                        "pivot": {
+                          "$enum": "Pivot",
+                          "value": "Center"
+                        }
+                      },
+                      "constructor": {
+                        "style": {
+                          "$nil": true
+                        },
+                        "color": {
+                          "$type": "Color",
+                          "value": [
+                            0,
+                            0,
+                            0,
+                            0
+                          ]
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "TextBlock",
+                          "id": "preview_title",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                0.08
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "text": {
+                              "$resource": "preview"
+                            },
+                            "font": {
+                              "$resource": "heading_font"
+                            },
+                            "wrap": false
+                          },
+                          "props": {
+                            "CanBeFocused": false,
+                            "TextColor": {
+                              "$type": "Color",
+                              "value": [
+                                232,
+                                224,
+                                178
+                              ]
+                            },
+                            "AutoScaleHorizontal": true,
+                            "AutoScaleVertical": true,
+                            "TextScale": 1
+                          }
+                        },
+                        {
+                          "type": "DropDown",
+                          "id": "preview_item",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                0.09
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.12
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "elementCount": 8
+                          },
+                          "props": {
+                            "Color": {
+                              "$type": "Color",
+                              "value": [
+                                184,
+                                211,
+                                133
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "type": "Frame",
+                          "id": "preview_well",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                0.53
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.25
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "style": {
+                              "$nil": true
+                            },
+                            "color": {
+                              "$type": "Color",
+                              "value": [
+                                24,
+                                42,
+                                25
+                              ]
+                            }
+                          },
+                          "children": [
+                            {
+                              "type": "Frame",
+                              "id": "preview_well_wear",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    1,
+                                    1
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "style": "InnerFrameDark",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    190,
+                                    221,
+                                    139,
+                                    185
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "CanBeFocused": false
+                              }
+                            },
+                            {
+                              "type": "CustomComponent",
+                              "id": "large_preview",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.96,
+                                    0.96
+                                  ]
+                                },
+                                "anchor": {
+                                  "$enum": "Anchor",
+                                  "value": "Center"
+                                },
+                                "pivot": {
+                                  "$enum": "Pivot",
+                                  "value": "Center"
+                                }
+                              },
+                              "constructor": {
+                                "onDraw": {
+                                  "$resource": "draw_large"
+                                }
+                              },
+                              "props": {
+                                "CanBeFocused": false
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "type": "LayoutGroup",
+                          "id": "sample_strip",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                0.14
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.82
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "isHorizontal": true
+                          },
+                          "props": {
+                            "Stretch": false,
+                            "RelativeSpacing": 0.025
+                          },
+                          "children": [
+                            {
+                              "type": "Button",
+                              "id": "sample_1",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.18,
+                                    1
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              },
+                              "children": [
+                                {
+                                  "type": "CustomComponent",
+                                  "id": "sample_draw_1",
+                                  "rect": {
+                                    "size": {
+                                      "$type": "Vector2",
+                                      "value": [
+                                        0.96,
+                                        0.96
+                                      ]
+                                    },
+                                    "anchor": {
+                                      "$enum": "Anchor",
+                                      "value": "Center"
+                                    },
+                                    "pivot": {
+                                      "$enum": "Pivot",
+                                      "value": "Center"
+                                    }
+                                  },
+                                  "constructor": {
+                                    "onDraw": {
+                                      "$resource": "draw_sample_1"
+                                    }
+                                  },
+                                  "props": {
+                                    "CanBeFocused": false
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Button",
+                              "id": "sample_2",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.18,
+                                    1
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              },
+                              "children": [
+                                {
+                                  "type": "CustomComponent",
+                                  "id": "sample_draw_2",
+                                  "rect": {
+                                    "size": {
+                                      "$type": "Vector2",
+                                      "value": [
+                                        0.96,
+                                        0.96
+                                      ]
+                                    },
+                                    "anchor": {
+                                      "$enum": "Anchor",
+                                      "value": "Center"
+                                    },
+                                    "pivot": {
+                                      "$enum": "Pivot",
+                                      "value": "Center"
+                                    }
+                                  },
+                                  "constructor": {
+                                    "onDraw": {
+                                      "$resource": "draw_sample_2"
+                                    }
+                                  },
+                                  "props": {
+                                    "CanBeFocused": false
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Button",
+                              "id": "sample_3",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.18,
+                                    1
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              },
+                              "children": [
+                                {
+                                  "type": "CustomComponent",
+                                  "id": "sample_draw_3",
+                                  "rect": {
+                                    "size": {
+                                      "$type": "Vector2",
+                                      "value": [
+                                        0.96,
+                                        0.96
+                                      ]
+                                    },
+                                    "anchor": {
+                                      "$enum": "Anchor",
+                                      "value": "Center"
+                                    },
+                                    "pivot": {
+                                      "$enum": "Pivot",
+                                      "value": "Center"
+                                    }
+                                  },
+                                  "constructor": {
+                                    "onDraw": {
+                                      "$resource": "draw_sample_3"
+                                    }
+                                  },
+                                  "props": {
+                                    "CanBeFocused": false
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Button",
+                              "id": "sample_4",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.18,
+                                    1
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              },
+                              "children": [
+                                {
+                                  "type": "CustomComponent",
+                                  "id": "sample_draw_4",
+                                  "rect": {
+                                    "size": {
+                                      "$type": "Vector2",
+                                      "value": [
+                                        0.96,
+                                        0.96
+                                      ]
+                                    },
+                                    "anchor": {
+                                      "$enum": "Anchor",
+                                      "value": "Center"
+                                    },
+                                    "pivot": {
+                                      "$enum": "Pivot",
+                                      "value": "Center"
+                                    }
+                                  },
+                                  "constructor": {
+                                    "onDraw": {
+                                      "$resource": "draw_sample_4"
+                                    }
+                                  },
+                                  "props": {
+                                    "CanBeFocused": false
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "Button",
+                              "id": "sample_5",
+                              "rect": {
+                                "size": {
+                                  "$type": "Vector2",
+                                  "value": [
+                                    0.18,
+                                    1
+                                  ]
+                                },
+                                "props": {
+                                  "RelativeOffset": {
+                                    "$type": "Vector2",
+                                    "value": [
+                                      0,
+                                      0
+                                    ]
+                                  }
+                                }
+                              },
+                              "constructor": {
+                                "text": {
+                                  "$resource": "empty"
+                                },
+                                "style": "GUIButtonSmall",
+                                "color": {
+                                  "$type": "Color",
+                                  "value": [
+                                    175,
+                                    205,
+                                    127
+                                  ]
+                                }
+                              },
+                              "props": {
+                                "HoverColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    225,
+                                    244,
+                                    175
+                                  ]
+                                },
+                                "SelectedColor": {
+                                  "$type": "Color",
+                                  "value": [
+                                    220,
+                                    234,
+                                    160
+                                  ]
+                                }
+                              },
+                              "children": [
+                                {
+                                  "type": "CustomComponent",
+                                  "id": "sample_draw_5",
+                                  "rect": {
+                                    "size": {
+                                      "$type": "Vector2",
+                                      "value": [
+                                        0.96,
+                                        0.96
+                                      ]
+                                    },
+                                    "anchor": {
+                                      "$enum": "Anchor",
+                                      "value": "Center"
+                                    },
+                                    "pivot": {
+                                      "$enum": "Pivot",
+                                      "value": "Center"
+                                    }
+                                  },
+                                  "constructor": {
+                                    "onDraw": {
+                                      "$resource": "draw_sample_5"
+                                    }
+                                  },
+                                  "props": {
+                                    "CanBeFocused": false
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "TextBlock",
+                          "id": "sample_hint",
+                          "rect": {
+                            "size": {
+                              "$type": "Vector2",
+                              "value": [
+                                1,
+                                0.035
+                              ]
+                            },
+                            "props": {
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.965
+                                ]
+                              }
+                            }
+                          },
+                          "constructor": {
+                            "text": {
+                              "$resource": "sample_hint"
+                            },
+                            "font": {
+                              "$resource": "body_font"
+                            },
+                            "wrap": false
+                          },
+                          "props": {
+                            "CanBeFocused": false,
+                            "TextColor": {
+                              "$type": "Color",
+                              "value": [
+                                232,
+                                224,
+                                178
+                              ]
+                            },
+                            "AutoScaleHorizontal": true,
+                            "AutoScaleVertical": true,
+                            "TextScale": 0.75
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "Frame",
+              "id": "actions",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    1,
+                    0.065
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0.89
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "style": {
+                  "$nil": true
+                },
+                "color": {
+                  "$type": "Color",
+                  "value": [
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                }
+              },
+              "children": [
+                {
+                  "type": "Button",
+                  "id": "cancel",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.24,
+                        1
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "text": {
+                      "$resource": "cancel"
+                    },
+                    "style": "GUIButtonSmall",
+                    "color": {
+                      "$type": "Color",
+                      "value": [
+                        175,
+                        205,
+                        127
+                      ]
+                    }
+                  },
+                  "props": {
+                    "HoverColor": {
+                      "$type": "Color",
+                      "value": [
+                        225,
+                        244,
+                        175
+                      ]
+                    },
+                    "SelectedColor": {
+                      "$type": "Color",
+                      "value": [
+                        220,
+                        234,
+                        160
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "Button",
+                  "id": "reset",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.24,
+                        1
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0.38,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "text": {
+                      "$resource": "reset"
+                    },
+                    "style": "GUIButtonSmall",
+                    "color": {
+                      "$type": "Color",
+                      "value": [
+                        175,
+                        205,
+                        127
+                      ]
+                    }
+                  },
+                  "props": {
+                    "HoverColor": {
+                      "$type": "Color",
+                      "value": [
+                        225,
+                        244,
+                        175
+                      ]
+                    },
+                    "SelectedColor": {
+                      "$type": "Color",
+                      "value": [
+                        220,
+                        234,
+                        160
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "Button",
+                  "id": "apply",
+                  "rect": {
+                    "size": {
+                      "$type": "Vector2",
+                      "value": [
+                        0.24,
+                        1
+                      ]
+                    },
+                    "props": {
+                      "RelativeOffset": {
+                        "$type": "Vector2",
+                        "value": [
+                          0.76,
+                          0
+                        ]
+                      }
+                    }
+                  },
+                  "constructor": {
+                    "text": {
+                      "$resource": "apply"
+                    },
+                    "style": "GUIButtonSmall",
+                    "color": {
+                      "$type": "Color",
+                      "value": [
+                        204,
+                        229,
+                        147
+                      ]
+                    }
+                  },
+                  "props": {
+                    "HoverColor": {
+                      "$type": "Color",
+                      "value": [
+                        225,
+                        244,
+                        175
+                      ]
+                    },
+                    "SelectedColor": {
+                      "$type": "Color",
+                      "value": [
+                        220,
+                        234,
+                        160
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "type": "TextBlock",
+              "id": "feedback",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    1,
+                    0.03
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0.97
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "empty"
+                },
+                "font": {
+                  "$resource": "body_font"
+                },
+                "wrap": false
+              },
+              "props": {
+                "CanBeFocused": false,
+                "TextColor": {
+                  "$type": "Color",
+                  "value": [
+                    232,
+                    224,
+                    178
+                  ]
+                },
+                "AutoScaleHorizontal": true,
+                "AutoScaleVertical": true,
+                "TextScale": 0.8
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "overlay_row": {
+      "type": "Frame",
+      "id": "layer",
+      "rect": {
+        "size": {
+          "$type": "Vector2",
+          "value": [
+            1,
+            0
+          ]
+        },
+        "props": {
+          "MinSize": {
+            "$resource": "row_min"
+          },
+          "MaxSize": {
+            "$resource": "row_max"
+          }
+        }
+      },
+      "constructor": {
+        "style": {
+          "$nil": true
+        },
+        "color": {
+          "$type": "Color",
+          "value": [
+            54,
+            77,
+            33
+          ]
+        }
+      },
+      "children": [
+        {
+          "type": "Frame",
+          "id": "layer_wear",
+          "rect": {
+            "size": {
+              "$type": "Vector2",
+              "value": [
+                1,
+                1
+              ]
+            },
+            "props": {
+              "RelativeOffset": {
+                "$type": "Vector2",
+                "value": [
+                  0,
+                  0
+                ]
+              }
+            }
+          },
+          "constructor": {
+            "style": "InnerFrame",
+            "color": {
+              "$type": "Color",
+              "value": [
+                191,
+                225,
+                132,
+                160
+              ]
+            }
+          },
+          "props": {
+            "CanBeFocused": false
+          }
+        },
+        {
+          "type": "Frame",
+          "id": "layer_content",
+          "rect": {
+            "size": {
+              "$type": "Vector2",
+              "value": [
+                0.94,
+                0.84
+              ]
+            },
+            "anchor": {
+              "$enum": "Anchor",
+              "value": "Center"
+            },
+            "pivot": {
+              "$enum": "Pivot",
+              "value": "Center"
+            }
+          },
+          "constructor": {
+            "style": {
+              "$nil": true
+            },
+            "color": {
+              "$type": "Color",
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "children": [
+            {
+              "type": "TextBlock",
+              "id": "overlay_caption",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.44,
+                    0.15
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "layer_pack"
+                },
+                "font": {
+                  "$resource": "body_font"
+                },
+                "wrap": false
+              },
+              "props": {
+                "CanBeFocused": false,
+                "TextColor": {
+                  "$type": "Color",
+                  "value": [
+                    232,
+                    224,
+                    178
+                  ]
+                },
+                "AutoScaleHorizontal": true,
+                "AutoScaleVertical": true,
+                "TextScale": 0.8
+              }
+            },
+            {
+              "type": "TextBlock",
+              "id": "position_caption",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.42,
+                    0.15
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.47,
+                      0
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "layer_position"
+                },
+                "font": {
+                  "$resource": "body_font"
+                },
+                "wrap": false
+              },
+              "props": {
+                "CanBeFocused": false,
+                "TextColor": {
+                  "$type": "Color",
+                  "value": [
+                    232,
+                    224,
+                    178
+                  ]
+                },
+                "AutoScaleHorizontal": true,
+                "AutoScaleVertical": true,
+                "TextScale": 0.8
+              }
+            },
+            {
+              "type": "DropDown",
+              "id": "overlay",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.44,
+                    0.29
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0.2
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "elementCount": 8
+              },
+              "props": {
+                "Color": {
+                  "$type": "Color",
+                  "value": [
+                    184,
+                    211,
+                    133
+                  ]
+                }
+              }
+            },
+            {
+              "type": "DropDown",
+              "id": "position",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.42,
+                    0.29
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.47,
+                      0.2
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "elementCount": 8
+              },
+              "props": {
+                "Color": {
+                  "$type": "Color",
+                  "value": [
+                    184,
+                    211,
+                    133
+                  ]
+                }
+              }
+            },
+            {
+              "type": "Button",
+              "id": "remove",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.08,
+                    0.29
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.92,
+                      0.2
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "remove"
+                },
+                "style": "GUIButtonSmall",
+                "color": {
+                  "$type": "Color",
+                  "value": [
+                    175,
+                    205,
+                    127
+                  ]
+                }
+              },
+              "props": {
+                "HoverColor": {
+                  "$type": "Color",
+                  "value": [
+                    225,
+                    244,
+                    175
+                  ]
+                },
+                "SelectedColor": {
+                  "$type": "Color",
+                  "value": [
+                    220,
+                    234,
+                    160
+                  ]
+                }
+              }
+            },
+            {
+              "type": "TextBlock",
+              "id": "scale_label",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.32,
+                    0.16
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0.58
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "empty"
+                },
+                "font": {
+                  "$resource": "body_font"
+                },
+                "wrap": false
+              },
+              "props": {
+                "CanBeFocused": false,
+                "TextColor": {
+                  "$type": "Color",
+                  "value": [
+                    232,
+                    224,
+                    178
+                  ]
+                },
+                "AutoScaleHorizontal": true,
+                "AutoScaleVertical": true,
+                "TextScale": 0.9
+              }
+            },
+            {
+              "type": "ScrollBar",
+              "id": "scale",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.32,
+                    0.21
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0,
+                      0.78
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "style": "GUISlider",
+                "barSize": 0.12,
+                "isHorizontal": true
+              },
+              "props": {
+                "Range": {
+                  "$type": "Vector2",
+                  "value": [
+                    0,
+                    3
+                  ]
+                },
+                "StepValue": 0.1
+              }
+            },
+            {
+              "type": "TextBlock",
+              "id": "x_label",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.3,
+                    0.16
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.35,
+                      0.58
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "empty"
+                },
+                "font": {
+                  "$resource": "body_font"
+                },
+                "wrap": false
+              },
+              "props": {
+                "CanBeFocused": false,
+                "TextColor": {
+                  "$type": "Color",
+                  "value": [
+                    232,
+                    224,
+                    178
+                  ]
+                },
+                "AutoScaleHorizontal": true,
+                "AutoScaleVertical": true,
+                "TextScale": 0.9
+              }
+            },
+            {
+              "type": "ScrollBar",
+              "id": "x",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.3,
+                    0.21
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.35,
+                      0.78
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "style": "GUISlider",
+                "barSize": 0.12,
+                "isHorizontal": true
+              },
+              "props": {
+                "Range": {
+                  "$type": "Vector2",
+                  "value": [
+                    0,
+                    64
+                  ]
+                },
+                "StepValue": 1
+              }
+            },
+            {
+              "type": "TextBlock",
+              "id": "y_label",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.3,
+                    0.16
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.7,
+                      0.58
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "text": {
+                  "$resource": "empty"
+                },
+                "font": {
+                  "$resource": "body_font"
+                },
+                "wrap": false
+              },
+              "props": {
+                "CanBeFocused": false,
+                "TextColor": {
+                  "$type": "Color",
+                  "value": [
+                    232,
+                    224,
+                    178
+                  ]
+                },
+                "AutoScaleHorizontal": true,
+                "AutoScaleVertical": true,
+                "TextScale": 0.9
+              }
+            },
+            {
+              "type": "ScrollBar",
+              "id": "y",
+              "rect": {
+                "size": {
+                  "$type": "Vector2",
+                  "value": [
+                    0.3,
+                    0.21
+                  ]
+                },
+                "props": {
+                  "RelativeOffset": {
+                    "$type": "Vector2",
+                    "value": [
+                      0.7,
+                      0.78
+                    ]
+                  }
+                }
+              },
+              "constructor": {
+                "style": "GUISlider",
+                "barSize": 0.12,
+                "isHorizontal": true
+              },
+              "props": {
+                "Range": {
+                  "$type": "Vector2",
+                  "value": [
+                    0,
+                    64
+                  ]
+                },
+                "StepValue": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

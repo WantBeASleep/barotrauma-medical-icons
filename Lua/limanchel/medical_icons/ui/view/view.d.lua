@@ -1,0 +1,31 @@
+---@meta limanchel.medical_icons.ui.view.view
+---@class medical_icons.ui.Preview
+---@field item string?
+---@field samples string[] Стабильная до следующего открытия/смены текстурпака выборка.
+---@class medical_icons.ui.Callbacks
+---@field apply fun()
+---@field cancel fun()
+---@field reset fun()
+---@field workshop fun()
+---@field discussion fun()
+---@field texturepack_changed fun()
+---@field select_item fun(item_name: string)
+---@class medical_icons.ui.WindowOptions
+---@field mod_path string
+---@field registry medical_icons.ui.Registry
+---@field session medical_icons.ui.Session
+---@field painter medical_icons.ui.Painter
+---@field text medical_icons.ui.Text
+---@field preview medical_icons.ui.Preview Заимствованное состояние выбранных примеров; меняет runtime.
+---@field callbacks medical_icons.ui.Callbacks
+---@class medical_icons.ui.Window
+---@field open fun(self: medical_icons.ui.Window, parent: any) Построить меню в заданном RectTransform.
+---@field refresh fun(self: medical_icons.ui.Window) Обновить настройки и строки, сохранив прокрутку.
+---@field refresh_preview fun(self: medical_icons.ui.Window) Обновить выбор предмета и кнопки образцов.
+---@field refresh_draw_data fun(self: medical_icons.ui.Window) Обновить только данные рисования.
+---@field set_message fun(self: medical_icons.ui.Window, key: string)
+---@field close fun(self: medical_icons.ui.Window) Освободить строки перед корнем.
+---@class medical_icons.ui.ViewModule
+---@field new fun(options: medical_icons.ui.WindowOptions): medical_icons.ui.Window
+local view = {}
+return view
