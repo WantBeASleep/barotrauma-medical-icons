@@ -1,0 +1,52 @@
+local render_data = {}
+
+---@param entries table[]
+---@param key string
+---@param value string
+---@return table|nil
+local function find(entries, key, value)
+   for _, entry in ipairs(entries) do
+      if entry[key] == value then
+         return entry
+      end
+   end
+end
+
+function render_data.build(registry, settings, item_name)
+   local pack = registry.texturepacks[settings.texturepack]
+   local item = pack and find(pack.item_atlas, "item", item_name)
+   if not item then
+      return nil
+   end
+   local result = {
+      base = {
+         atlas_path = pack.icons_path,
+         x = item.icon_x,
+         y = item.icon_y,
+         width = item.icon_width,
+         height = item.icon_height,
+      },
+      overlays = {},
+   }
+   for _, setting in ipairs(settings.overlaypacks) do
+      local overlaypack = registry.overlaypacks[setting.name]
+      local bindings = overlaypack and overlaypack.item_overlays[settings.texturepack]
+      local binding = bindings and find(bindings, "item", item_name)
+      local overlay = binding and find(overlaypack.overlay_atlas, "overlay", binding.overlay)
+      if overlay then
+         result.overlays[#result.overlays + 1] = {
+            atlas_path = overlaypack.atlas_path,
+            x = overlay.x,
+            y = overlay.y,
+            width = overlay.width,
+            height = overlay.height,
+            scale = setting.scale,
+            offset_x = math.min(setting.x, math.max(0, item.icon_width - overlay.width * setting.scale)),
+            offset_y = math.min(setting.y, math.max(0, item.icon_height - overlay.height * setting.scale)),
+         }
+      end
+   end
+   return result
+end
+
+return render_data

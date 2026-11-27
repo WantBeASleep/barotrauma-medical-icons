@@ -1,0 +1,27 @@
+---@meta limanchel.medical_icons.ui.state.state
+---@class medical_icons.ui.OverlaySetting
+---@field name string
+---@field scale number Масштаб 0–3.
+---@field x integer Координата 0–64.
+---@field y integer Координата 0–64.
+---@class medical_icons.ui.Settings
+---@field version integer
+---@field texturepack string
+---@field overlaypacks medical_icons.ui.OverlaySetting[]
+---@class medical_icons.ui.Session
+---@field open fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Начать черновик из принятых значений.
+---@field get_draft fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Получить независимую копию.
+---@field set_texturepack fun(self: medical_icons.ui.Session, name: string)
+---@field add_overlay fun(self: medical_icons.ui.Session): boolean Добавить первый свободный набор.
+---@field remove_overlay fun(self: medical_icons.ui.Session, index: integer)
+---@field set_overlay fun(self: medical_icons.ui.Session, index: integer, name: string)
+---@field set_position fun(self: medical_icons.ui.Session, index: integer, name: string)
+---@field set_transform fun(self: medical_icons.ui.Session, index: integer, scale: number, x: integer, y: integer)
+---@field apply fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Принять копию в память.
+---@field cancel fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Отбросить черновик.
+---@field reset fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Сбросить только черновик.
+---@class medical_icons.ui.StateModule
+---@field new fun(registry: medical_icons.ui.Registry, defaults: medical_icons.ui.Settings): medical_icons.ui.Session
+---@field get_position fun(layer: medical_icons.ui.OverlaySetting): string Вернуть угол или custom.
+local state = {}
+return state

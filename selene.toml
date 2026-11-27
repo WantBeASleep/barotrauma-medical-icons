@@ -1,10 +1,5 @@
-std = "lua52+selene_std_luacs_client+Lua/limanchel/medical_icons/lib/csharp/storage/selene_std_storage+Lua/limanchel/medical_icons/csharp/atlas_composer/selene_std_atlas_composer+Lua/limanchel/medical_icons/csharp/overlay_calculator/selene_std_overlay_calculator"
-# std = "lua52+selene_std_luacs_server"
-
-exclude = [
-    "Lua/limanchel/medical_icons/generated/**",
-    "Lua/**/*.d.lua",
-]
+std = "lua52+selene_std_luacs"
+exclude = ["archive/**", "Lua/**/*.d.lua", "Lua/limanchel/pkg/**"]
 
 [lints]
 almost_swapped = "deny"
@@ -36,4 +31,4 @@ unused_variable = "deny"
 
 [config]
 high_cyclomatic_complexity = { maximum_complexity = 40 }
-multiple_statements = { one_line_if = "deny" }
+multiple_statements = { one_line_if = "break-return-only" }

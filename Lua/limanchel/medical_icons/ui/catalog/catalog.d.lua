@@ -1,0 +1,25 @@
+---@meta limanchel.medical_icons.ui.catalog.catalog
+---@class medical_icons.ui.Registry
+---@field texturepack_names string[]
+---@field overlaypack_names string[]
+---@field texturepacks table<string, medical_icons.ui.Texturepack>
+---@field overlaypacks table<string, medical_icons.ui.Overlaypack>
+---@class medical_icons.ui.Texturepack
+---@field name string
+---@field icons_path string
+---@field item_atlas table[] Метаданные готового атласа.
+---@class medical_icons.ui.Overlaypack
+---@field name string
+---@field atlas_path string
+---@field overlay_atlas table[]
+---@field item_overlays table<string, table[]>
+---@class medical_icons.ui.CatalogOptions
+---@field mod_path string
+---@field read_text fun(path: string): string? nil означает отсутствие файла.
+---@field decode_json fun(content: string): table
+---@class medical_icons.ui.Catalog
+---@field load fun(self: medical_icons.ui.Catalog): medical_icons.ui.Registry Ошибка обязательного файла прерывает загрузку; отсутствующая привязка означает отсутствие меток.
+---@class medical_icons.ui.CatalogModule
+---@field new fun(options: medical_icons.ui.CatalogOptions): medical_icons.ui.Catalog
+local catalog = {}
+return catalog
