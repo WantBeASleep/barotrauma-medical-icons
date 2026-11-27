@@ -64,7 +64,7 @@
 **Interfaces:**
 
 - `catalog.new({mod_path, read_text, decode_json}):load() -> registry`; читает `assets/texturepacks/index.json`, `assets/overlaypacks/index.json` и соответствующие атласы/привязки. `registry` содержит имена и словари текстурпаков/оверлеев с путями атласов.
-- `state.new(registry, defaults) -> session`; методы `open`, `get_draft`, `set_texturepack`, `add_overlay`, `remove_overlay`, `set_overlay`, `set_position`, `set_transform`, `apply`, `cancel`, `reset`. Чтение настроек возвращает копию; изменение проходит через методы.
+- `state.new(registry, defaults) -> session`; методы `open()`, `get_draft()`, `set_texturepack(name)`, `add_overlay() -> boolean`, `remove_overlay(index)`, `set_overlay(index, name)`, `set_position(index, preset)`, `set_transform(index, scale, x, y)`, `apply()`, `cancel()`, `reset()`. `open`, `get_draft`, `apply`, `cancel`, `reset` возвращают копию настроек; изменение проходит через методы.
 - `samples.choose(item_names, count, random_index) -> string[]`; `count = 5`, `random_index(low, high)` внедряется для тестов. Не меняет исходный массив и глобальное зерно случайности.
 - `render_data.build(registry, settings, item_name) -> draw_data|nil`; результат содержит исходный прямоугольник базовой иконки и упорядоченные оверлеи с масштабом/координатами. Пустой каталог возвращает `nil`.
 
