@@ -1,5 +1,15 @@
 # Сборка и проверка Medical Icons
 
+## Параллельные игровые стенды
+
+Общий [harness](../../tools/barotrauma_harness/README.md) запускает независимые клиенты/серверы с разными модами и конфигами. [Локальный skill](../../.codex/skills/barotrauma-testing/SKILL.md) описывает порядок испытаний агента. Матрица Russian/English × 1280×720/1920×1080:
+
+```powershell
+python -B tools/barotrauma_harness/harness.py run --scenario tools/barotrauma_harness/examples/medical-icons.json --owner my-chat --id mi-check-01 --dry-run
+```
+
+Для настоящего прогона уберите `--dry-run` и задайте свои owner/ID. Инструмент переносится в другой мод вместе с локальным skill копированием двух папок; глобальная установка не требуется.
+
 Команды выполняются из корня репозитория. Для редактирования Lua открой [рабочую область VS Code](../../.vscode/medical-icons.code-workspace) и установи рекомендованное расширение Lua Language Server. Рабочая область подключает клиентскую библиотеку LuaCs из репозитория.
 
 ## Сборка ассетов
