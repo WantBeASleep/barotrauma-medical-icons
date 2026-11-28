@@ -26,7 +26,7 @@
 ---@field refresh fun(self: medical_icons.ui.Window) Обновить настройки и строки, сохранив прокрутку.
 ---@field refresh_preview fun(self: medical_icons.ui.Window) Обновить выбор предмета и кнопки образцов.
 ---@field refresh_draw_data fun(self: medical_icons.ui.Window) Обновить только данные рисования.
----@field set_message fun(self: medical_icons.ui.Window, key: string)
+---@field set_message fun(self: medical_icons.ui.Window, key: string, values?: table) Полная ошибка в подсказке, короткая фраза в окне.
 ---@field close fun(self: medical_icons.ui.Window) Освободить строки перед корнем.
 ---@class medical_icons.ui.ViewModule
 ---@field new fun(options: medical_icons.ui.WindowOptions): medical_icons.ui.Window

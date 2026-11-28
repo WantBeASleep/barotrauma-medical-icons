@@ -22,6 +22,28 @@ end
 
 busted.describe("Черновик меню", function()
    busted.it(
+      "сохраняет импортированные смещения и повторные слои v3",
+      function()
+         local _, state = subject()
+         local registry = { texturepacks = { default = {} }, overlaypacks = { effects = {} } }
+         local defaults = { version = 3, texturepack = "default", overlaypacks = {} }
+         local saved = {
+            version = 3,
+            texturepack = "default",
+            overlaypacks = {
+               { name = "effects", x = -5, y = 90, scale = 2 },
+               { name = "effects", x = 3, y = 4, scale = 1 },
+            },
+         }
+         local session = state.new(registry, defaults, saved)
+         assert.are.same(saved, session:open())
+         session:set_transform(1, 2, -8, 120)
+         assert.are.equal(-8, session:get_draft().overlaypacks[1].x)
+         assert.are.same(defaults, session:reset())
+         assert.are.same(saved, session:cancel())
+      end
+   )
+   busted.it(
       "отмена сохраняет принятые настройки и удаляет неприменённые",
       function()
          local session = subject()
@@ -106,7 +128,7 @@ busted.describe("Черновик меню", function()
             session:set_transform(1, 3.1, 0, 0)
          end)
          assert.has_error(function()
-            session:set_transform(1, 1, -1, 0)
+            session:set_transform(1, 1, math.huge, 0)
          end)
          assert.has_error(function()
             session:set_transform(1, 1, 0.5, 0)

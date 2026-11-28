@@ -1,13 +1,16 @@
-# Medical Icons
+# Medical Icons 2.1 DEV
 
-Мод для Barotrauma с клиентским меню настройки иконок на `ui_schema 0.1.0`. Сейчас подключена тестовая логика UI: выбор текстурпака, слои оверлеев и живой предпросмотр. Применение сохраняет настройки только в памяти текущего запуска, без изменения игровых текстур и записи итоговых атласов.
+Клиентский мод Barotrauma: выбор базового текстурпака, редактируемые слои оверлеев, предпросмотр и применение к инвентарным иконкам, мировым спрайтам и удерживаемым предметам. Это DEV-вариант с исходниками в `source/` и `CSharp/`, без релизной упаковки.
 
-Включите мод и клиентский LuaCs. Откройте **Medical Icons** из меню паузы или командой `medical_icons`. [Устройство и ограничения нового меню](docs/features/menu/README.md).
+Включите этот локальный пакет вместо Workshop Medical Icons и клиентский LuaCs с разрешёнными C#-скриптами. Целевая платформа — Windows Barotrauma 1.15.33.2 / LuaCs 1.0.121. Начните игру или редактор и откройте **Medical Icons** из меню паузы либо командой `medical_icons`. [Управление меню](docs/features/menu/README.md).
 
-Прежняя реализация Medical Icons и исходная конфигурация сохранены без изменений в [archive/](archive/README.md). Ассеты и инструменты остаются в прежних каталогах.
+Настройки v3 сохраняются в `<Game.SaveFolder>/ModFiles/medical-icons/settings.json`; прежний файл `ModConfigs/medical-icons/settings.json` только читается для миграции. [Поведение конвейера и восстановление](docs/features/runtime/README.md).
+
+UI использует точные поставки `ui_schema`, `goerrors`, `filestore` и `logger` 0.1.0. Логика и управление находятся в Lua; C# выполняет операции с изображениями и файловый I/O при ограничениях LuaCs. Прежняя реализация сохранена в [archive/](archive/README.md) и не загружается.
 
 - [Меню, текстуры, оверлеи и атласы](docs/features/README.md)
 - [Соглашения разработки и скиллы](docs/development/README.md)
 - [Команды сборки и проверок](docs/development/tooling.md)
+- [Изолированный игровой стенд](tools/dev_client/README.md) без ввода ОС, со своим профилем и GPU-скриншотами
 - [Рабочая область VS Code](.vscode/medical-icons.code-workspace) с клиентскими аннотациями LuaCs для расширения Lua Language Server
 - [Описание для Workshop на русском](workshop_description_ru.bbcode) и [на английском](workshop_description_en.bbcode)

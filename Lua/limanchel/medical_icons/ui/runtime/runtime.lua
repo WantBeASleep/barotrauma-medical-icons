@@ -1,98 +1,13 @@
 local runtime = {}
-local catalog = require("limanchel.medical_icons.ui.catalog.catalog")
 local state = require("limanchel.medical_icons.ui.state.state")
 local samples = require("limanchel.medical_icons.ui.samples.samples")
-local renderer = require("limanchel.medical_icons.ui.renderer.renderer")
-local localization = require("limanchel.medical_icons.ui.localization.localization")
 local view = require("limanchel.medical_icons.ui.view.view")
-local pause_entry = require("limanchel.medical_icons.ui.pause_entry.pause_entry")
+local services = require("limanchel.medical_icons.services.services")
 
 local App = {}
 local App_mt = { __index = App }
 local toggle_id = "limanchel.medical_icons.ui.pause"
 local stop_id = "limanchel.medical_icons.ui.stop"
-
----@param mod_path string
----@return table
-local function native_services(mod_path)
-   local services = {}
-   services.registry = catalog
-      .new({
-         mod_path = mod_path,
-         read_text = function(path)
-            if File.Exists(path) then
-               return File.Read(path)
-            end
-         end,
-         decode_json = function(content)
-            return json.parse(content)
-         end,
-      })
-      :load()
-   services.painter = renderer.new(services.registry)
-   local text_manager = LuaUserData.CreateStatic("Barotrauma.TextManager")
-   services.text = localization.new(function(key)
-      return text_manager.Get(key)
-   end)
-   local entry = pause_entry.new({
-      gui = GUI,
-      vector = Vector2,
-      is_type = LuaUserData.IsTargetType,
-      resume_text = function()
-         return tostring(text_manager.Get("PauseMenuResume").Value)
-      end,
-   })
-
-   function services.ensure_pause()
-      if not GUI.PauseMenuOpen then
-         GUI.TogglePauseMenu()
-      end
-   end
-   function services.is_pause_open()
-      return GUI.PauseMenuOpen
-   end
-   function services.parent()
-      return GUI.PauseMenu and GUI.PauseMenu.RectTransform
-   end
-   function services.sync_entry(callback)
-      entry:sync(callback)
-   end
-   function services.remove_entry()
-      entry:remove()
-   end
-   function services.add_command(name, help, callback)
-      Game.AddCommand(name, help, callback)
-   end
-   function services.remove_command(name)
-      Game.RemoveCommand(name)
-   end
-   function services.subscribe_toggle(id, callback)
-      Hook.Patch(id, "Barotrauma.GUI", "TogglePauseMenu", {}, callback, Hook.HookMethodType.After)
-   end
-   function services.remove_toggle(id)
-      Hook.RemovePatch(id, "Barotrauma.GUI", "TogglePauseMenu", {}, Hook.HookMethodType.After)
-   end
-   function services.subscribe_stop(id, callback)
-      Hook.Add("stop", id, callback)
-   end
-   function services.remove_stop(id)
-      Hook.Remove("stop", id)
-   end
-   return services
-end
-
----@param registry medical_icons.ui.Registry
----@return medical_icons.ui.Settings
-local function default_settings(registry)
-   local texturepack = registry.texturepacks.default and "default" or registry.texturepack_names[1]
-   assert(texturepack, "каталог текстурпаков пуст")
-   local overlay = registry.overlaypacks.status_icons and "status_icons" or registry.overlaypack_names[1]
-   return {
-      version = 3,
-      texturepack = texturepack,
-      overlaypacks = overlay and { { name = overlay, x = 0, y = 0, scale = 1 } } or {},
-   }
-end
 
 ---@param self medical_icons.ui.App
 local function choose_samples(self, preserve_item)
@@ -125,7 +40,14 @@ end
 local function callbacks(self)
    return {
       apply = function()
+         local ok, err = self.services.controller:apply(self.session:get_draft())
+         if not ok then
+            self.services.log("error", err:error())
+            self.window:set_message("apply_failed", { error = err:error() })
+            return
+         end
          self.session:apply()
+         self.startup_warning = nil
          self.window:set_message("applied")
       end,
       cancel = function()
@@ -141,10 +63,12 @@ local function callbacks(self)
          self.window:set_message("reset_done")
       end,
       workshop = function()
-         self.window:set_message("workshop_stub")
+         self.services.open_url("https://steamcommunity.com/sharedfiles/filedetails/?id=3748775860")
       end,
       discussion = function()
-         self.window:set_message("discussion_stub")
+         self.services.open_url(
+            "https://steamcommunity.com/workshop/filedetails/discussion/3748775860/572668324079492274/"
+         )
       end,
       texturepack_changed = function()
          choose_samples(self, true)
@@ -177,10 +101,15 @@ function App:start()
    if self.started then
       return
    end
-   self.services = self.options.services or native_services(self.options.mod_path)
+   self.services = self.options.services or services.new(self.options.mod_path)
    self.started = true
    local ok, err = pcall(function()
-      self.session = state.new(self.services.registry, default_settings(self.services.registry))
+      local loaded, warning = self.services.controller:start()
+      self.startup_warning = warning
+      if warning then
+         self.services.log("warning", warning:error())
+      end
+      self.session = state.new(self.services.registry, self.services.settings:defaults(), loaded)
       local factory = self.options.view_factory or view.new
       self.window = factory({
          mod_path = self.options.mod_path,
@@ -227,7 +156,11 @@ function App:open()
       self:close()
    end
    self.services.ensure_pause()
-   local parent = assert(self.services.parent(), "меню паузы не создано")
+   local parent = self.services.parent()
+   if not parent then
+      self.services.notify(self.services.text:get("menu_unavailable"))
+      return
+   end
    self.session:open()
    choose_samples(self)
    local ok, err = pcall(self.window.open, self.window, parent)
@@ -239,6 +172,9 @@ function App:open()
       error(err, 0)
    end
    self.is_open = true
+   if self.startup_warning then
+      self.window:set_message("startup_warning", { error = self.startup_warning:error() })
+   end
 end
 
 function App:close()
@@ -278,11 +214,19 @@ function App:stop()
       self.services.remove_entry()
    end)
    cleanup(function()
+      local _, err = self.services.controller:stop()
+      if err then
+         error(err:error(), 0)
+      end
+   end)
+   cleanup(function()
       self.services.painter:dispose()
    end)
    self.started = false
    if #errors > 0 then
-      error(table.concat(errors, "\n"), 0)
+      local message = table.concat(errors, "\n")
+      self.services.log("error", message)
+      error(message, 0)
    end
 end
 

@@ -1,4 +1,5 @@
 local state = {}
+local settings_schema = require("limanchel.medical_icons.domain.settings.settings")
 
 local Session = {}
 local Session_mt = { __index = Session }
@@ -31,29 +32,37 @@ end
 ---@param maximum number
 ---@param integer boolean
 local function validate_coordinate(value, maximum, integer)
-   assert(type(value) == "number" and value >= 0 and value <= maximum, "значение вне диапазона")
+   assert(
+      type(value) == "number"
+         and value == value
+         and value ~= math.huge
+         and value ~= -math.huge
+         and (maximum == nil or (value >= 0 and value <= maximum)),
+      "значение вне диапазона"
+   )
    assert(not integer or value % 1 == 0, "координата должна быть целой")
 end
 
-function state.new(registry, defaults)
+function state.new(registry, defaults, accepted)
+   local valid, err = settings_schema.validate(registry, defaults)
+   assert(valid, err and err:error())
+   valid, err = settings_schema.validate(registry, accepted or defaults)
+   assert(valid, err and err:error())
    assert(
       registry.texturepacks[defaults.texturepack],
       "неизвестный текстурпак по умолчанию"
    )
-   local self = setmetatable(
-      { registry = registry, defaults = copy(defaults), accepted = copy(defaults), draft = copy(defaults) },
-      Session_mt
-   )
-   local used = {}
+   local self = setmetatable({
+      registry = registry,
+      defaults = copy(defaults),
+      accepted = copy(accepted or defaults),
+      draft = copy(accepted or defaults),
+   }, Session_mt)
    for _, layer in ipairs(self.draft.overlaypacks) do
-      assert(
-         registry.overlaypacks[layer.name] and not used[layer.name],
-         "неизвестный или повторный набор"
-      )
+      assert(registry.overlaypacks[layer.name], "неизвестный набор")
       validate_coordinate(layer.scale, 3, false)
-      validate_coordinate(layer.x, 64, true)
-      validate_coordinate(layer.y, 64, true)
-      used[layer.name] = true
+      validate_coordinate(layer.x, nil, true)
+      validate_coordinate(layer.y, nil, true)
    end
    return self
 end
@@ -103,6 +112,9 @@ end
 function Session:set_overlay(index, name)
    local layer = get_layer(self, index)
    assert(self.registry.overlaypacks[name], "неизвестный набор оверлеев")
+   if layer.name == name then
+      return
+   end
    for other_index, other in ipairs(self.draft.overlaypacks) do
       assert(other_index == index or other.name ~= name, "набор уже используется")
    end
@@ -121,8 +133,8 @@ end
 function Session:set_transform(index, scale, x, y)
    local layer = get_layer(self, index)
    validate_coordinate(scale, 3, false)
-   validate_coordinate(x, 64, true)
-   validate_coordinate(y, 64, true)
+   validate_coordinate(x, nil, true)
+   validate_coordinate(y, nil, true)
    layer.scale, layer.x, layer.y = scale, x, y
 end
 

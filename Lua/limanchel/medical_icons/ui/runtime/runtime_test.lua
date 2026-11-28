@@ -1,7 +1,8 @@
 local busted = require("busted")
 local assert = require("luassert")
 
-local function create_app(fail_open)
+local function create_app(fail_open, failures)
+   failures = failures or {}
    local loaded, runtime = pcall(require, "limanchel.medical_icons.ui.runtime.runtime")
    assert.is_true(loaded, tostring(runtime))
    local world = {
@@ -22,9 +23,54 @@ local function create_app(fail_open)
       },
       overlaypacks = { status_icons = {} },
    }
+   local defaults = {
+      version = 3,
+      texturepack = "default",
+      overlaypacks = {
+         { name = "status_icons", x = 0, y = 0, scale = 1 },
+      },
+   }
+   local accepted = failures.loaded or defaults
    local options_seen
    local services = {
       registry = registry,
+      settings = {
+         defaults = function()
+            return defaults
+         end,
+      },
+      controller = {
+         start = function()
+            return accepted, failures.warning
+         end,
+         apply = function(_, value)
+            world.apply_calls = (world.apply_calls or 0) + 1
+            if failures.apply then
+               return nil, failures.apply
+            end
+            accepted = value
+            return true
+         end,
+         stop = function()
+            world.restored = true
+            if failures.stop then
+               return nil, failures.stop
+            end
+            return true
+         end,
+      },
+      vector = function(x, y)
+         return { X = x, Y = y }
+      end,
+      log = function(level, message)
+         world.log = { level, message }
+      end,
+      notify = function(message)
+         world.notification = message
+      end,
+      open_url = function(url)
+         world.url = url
+      end,
       painter = {
          dispose = function()
             world.textures = 0
@@ -42,7 +88,9 @@ local function create_app(fail_open)
          return world.pause
       end,
       parent = function()
-         return "parent"
+         if not failures.parent then
+            return "parent"
+         end
       end,
       sync_entry = function(callback)
          world.entry = callback
@@ -97,7 +145,9 @@ local function create_app(fail_open)
             end,
             refresh = function() end,
             refresh_preview = function() end,
-            set_message = function() end,
+            set_message = function(_, key, values)
+               world.message = { key, values }
+            end,
          }
       end,
    })
@@ -108,6 +158,76 @@ local function create_app(fail_open)
 end
 
 busted.describe("Жизненный цикл UI", function()
+   busted.it("отказ восстановления не мешает освобождению UI", function()
+      local err = {
+         error = function()
+            return "restore failed"
+         end,
+      }
+      local app, world = create_app(false, { stop = err })
+      app:open()
+      assert.has_error(function()
+         app:stop()
+      end, "restore failed")
+      assert.are.equal(0, world.live_windows)
+      assert.are.equal(0, world.textures)
+      assert.are.same({ foreign = true }, world.commands)
+      assert.are.same({ "error", "restore failed" }, world.log)
+   end)
+   busted.it("загрузка сохраняет настройки и предупреждение", function()
+      local loaded = { version = 3, texturepack = "other", overlaypacks = {} }
+      local warning = {
+         error = function()
+            return "load failed"
+         end,
+      }
+      local app, world, options = create_app(false, { loaded = loaded, warning = warning })
+      app:open()
+      assert.are.equal("other", options().session:get_draft().texturepack)
+      assert.are.same({ "startup_warning", { error = "load failed" } }, world.message)
+      assert.are.same({ "warning", "load failed" }, world.log)
+      app:stop()
+      assert.is_true(world.restored)
+   end)
+
+   busted.it("отказ Apply не меняет принятое состояние", function()
+      local err = {
+         error = function()
+            return "disk full"
+         end,
+      }
+      local app, world, options = create_app(false, { apply = err })
+      app:open()
+      options().session:set_texturepack("other")
+      options().callbacks.apply()
+      assert.are.same({ "apply_failed", { error = "disk full" } }, world.message)
+      assert.are.same({ "error", "disk full" }, world.log)
+      app:close()
+      app:open()
+      assert.are.equal("default", options().session:get_draft().texturepack)
+      app:stop()
+   end)
+
+   busted.it("команда без меню сообщает условие открытия", function()
+      local app, world = create_app(false, { parent = true })
+      world.commands.medical_icons()
+      assert.are.equal("menu_unavailable", world.notification)
+      assert.are.equal(0, world.live_windows)
+      app:stop()
+   end)
+
+   busted.it("ссылки открывают страницы Workshop", function()
+      local app, world, options = create_app()
+      options().callbacks.workshop()
+      assert.are.equal("https://steamcommunity.com/sharedfiles/filedetails/?id=3748775860", world.url)
+      options().callbacks.discussion()
+      assert.are.equal(
+         "https://steamcommunity.com/workshop/filedetails/discussion/3748775860/572668324079492274/",
+         world.url
+      )
+      app:stop()
+   end)
+
    busted.it("сохраняет общий предмет при смене текстурпака", function()
       local app, _, options = create_app()
       app:open()

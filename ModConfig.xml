@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModConfig>
   <Lua File="%ModDir%/Lua/Autorun/medical_icons_ui.lua" IsAutorun="true" />
-  <!-- Архивные подключения отключены.
-  <Assembly File="%ModDir%/CSharp/Client/Plugin.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
-  <Assembly File="%ModDir%/CSharp/Lib/UrlOpener/UrlOpener.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
-  <Assembly File="%ModDir%/CSharp/Lib/Storage/Storage.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
-  <Assembly File="%ModDir%/CSharp/Client/OverlayCalculator/OverlayCalculator.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
-  <Assembly File="%ModDir%/CSharp/Client/AtlasComposer/AtlasComposer.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
-  <Lua File="%ModDir%/Lua/Autorun/Main.lua" IsAutorun="true" />
-  -->
+  <Assembly File="%ModDir%/CSharp/Client/Images/ImageBackend.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
+  <Assembly File="%ModDir%/CSharp/Client/Files/TextFiles.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
 </ModConfig>

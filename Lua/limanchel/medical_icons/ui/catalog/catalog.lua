@@ -59,6 +59,7 @@ function Catalog:load()
       registry.texturepacks[name] = {
          name = name,
          icons_path = path .. "/icons.png",
+         sprites_path = path .. "/sprites.png",
          item_atlas = read_json(self, path .. "/item_atlas.json", false),
       }
    end

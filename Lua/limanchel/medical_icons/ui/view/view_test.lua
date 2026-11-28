@@ -3,7 +3,7 @@ local assert = require("luassert")
 local state = require("limanchel.medical_icons.ui.state.state")
 local view = require("limanchel.medical_icons.ui.view.view")
 
-local function fixture()
+local function fixture(duplicates)
    local registry = {
       texturepack_names = { "default", "other" },
       overlaypack_names = { "a", "b", "c" },
@@ -15,26 +15,31 @@ local function fixture()
       texturepack = "default",
       overlaypacks = {
          { name = "a", scale = 1, x = 0, y = 0 },
-         { name = "b", scale = 1, x = 0, y = 0 },
+         { name = duplicates and "a" or "b", scale = 1, x = 0, y = 0 },
       },
    })
-   local trees, active = {}, nil
+   local trees, active, deferred = {}, nil, {}
    local function control()
-      local object = { Content = { RectTransform = {} }, BarScroll = 0.7, clears = 0 }
+      local object = { Content = { RectTransform = {} }, BarScroll = 0.7, clears = 0, names = {} }
       function object.ClearChildren()
          assert.is_not.equal(active, object, "очистка dropdown внутри его OnSelected")
          object.clears = object.clears + 1
+         object.names = {}
       end
-      function object.AddItem() end
+      function object.AddItem(_, name)
+         object.names[#object.names + 1] = name
+      end
       function object.SelectItem(name)
          object.SelectedData = name
       end
       function object.choose(name)
          active = object
-         local ok, err = pcall(object.OnSelected, nil, name)
+         local ok, result = pcall(object.OnSelected, nil, name)
          active = nil
-         assert.is_true(ok, tostring(err))
-         object.SelectedData = name
+         assert.is_true(ok, tostring(result))
+         if result ~= false then
+            object.SelectedData = name
+         end
       end
       return object
    end
@@ -72,13 +77,19 @@ local function fixture()
       end,
       environment = {
          gui = { Style = {}, Scale = 1 },
+         defer = function(action)
+            deferred[#deferred + 1] = action
+         end,
+         vector = function(x, y)
+            return { X = x, Y = y }
+         end,
          point = function(x, y)
             return { x, y }
          end,
       },
       registry = registry,
       session = session,
-      painter = {},
+      painter = { clear_cache = function() end },
       preview = { samples = {} },
       text = {
          get = function(_, key)
@@ -93,10 +104,48 @@ local function fixture()
       },
    })
    window:open({})
-   return window, trees, session
+   return window,
+      trees,
+      session,
+      function()
+         for _, action in ipairs(deferred) do
+            action()
+         end
+         deferred = {}
+      end
 end
 
 busted.describe("Выбор в нативных dropdown", function()
+   busted.it("legacy duplicate→free не оставляет доступным занятый набор", function()
+      local window, trees, session, flush = fixture(true)
+      local dropdown = trees[2]:get("overlay")
+      dropdown.choose("c")
+      dropdown.choose("a")
+      assert.are.equal("c", session:get_draft().overlaypacks[1].name)
+      flush()
+      assert.are.same({ "c", "b" }, dropdown.names)
+      window:close()
+   end)
+   busted.it("отложенное обновление не обращается к закрытому GUI", function()
+      local window, trees, _, flush = fixture(true)
+      trees[2]:get("overlay").choose("c")
+      window:close()
+      assert.has_no.errors(flush)
+   end)
+   busted.it(
+      "пустой каталог очищает старую подпись и не выделяет отключённые образцы",
+      function()
+         local window, trees = fixture()
+         trees[1]:get("preview_item").Text = "старый предмет"
+         window:refresh_preview()
+         assert.are.equal("", trees[1]:get("preview_item").Text)
+         for index = 1, 5 do
+            assert.is_false(trees[1]:get("sample_" .. index).Enabled)
+            assert.is_false(trees[1]:get("sample_" .. index).Selected)
+         end
+         window:close()
+      end
+   )
    busted.it("не очищает список предметов в его OnSelected", function()
       local window, trees = fixture()
       trees[1]:get("preview_item").choose("item")

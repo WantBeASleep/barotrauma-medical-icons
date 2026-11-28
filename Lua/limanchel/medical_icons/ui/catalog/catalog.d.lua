@@ -7,6 +7,7 @@
 ---@class medical_icons.ui.Texturepack
 ---@field name string
 ---@field icons_path string
+---@field sprites_path string
 ---@field item_atlas table[] Метаданные готового атласа.
 ---@class medical_icons.ui.Overlaypack
 ---@field name string

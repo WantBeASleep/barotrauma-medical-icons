@@ -21,7 +21,7 @@
 ---@field cancel fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Отбросить черновик.
 ---@field reset fun(self: medical_icons.ui.Session): medical_icons.ui.Settings Сбросить только черновик.
 ---@class medical_icons.ui.StateModule
----@field new fun(registry: medical_icons.ui.Registry, defaults: medical_icons.ui.Settings): medical_icons.ui.Session
+---@field new fun(registry: medical_icons.ui.Registry, defaults: medical_icons.ui.Settings, accepted?: medical_icons.ui.Settings): medical_icons.ui.Session
 ---@field get_position fun(layer: medical_icons.ui.OverlaySetting): string Вернуть угол или custom.
 local state = {}
 return state

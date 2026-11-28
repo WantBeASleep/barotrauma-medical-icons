@@ -29,10 +29,11 @@
   <medicalicons.ui.position_bottom_left>Слева снизу</medicalicons.ui.position_bottom_left>
   <medicalicons.ui.position_bottom_right>Справа снизу</medicalicons.ui.position_bottom_right>
   <medicalicons.ui.position_custom>Произвольно</medicalicons.ui.position_custom>
-  <medicalicons.ui.applied>Тест: настройки приняты для текущего запуска.</medicalicons.ui.applied>
-  <medicalicons.ui.reset_done>Тест: черновик сброшен.</medicalicons.ui.reset_done>
-  <medicalicons.ui.workshop_stub>Тест: переход в Workshop пока не подключён.</medicalicons.ui.workshop_stub>
-  <medicalicons.ui.discussion_stub>Тест: переход в обсуждение пока не подключён.</medicalicons.ui.discussion_stub>
-  <medicalicons.ui.command_help>Открывает тестовое меню Medical Icons.</medicalicons.ui.command_help>
+  <medicalicons.ui.applied>Настройки применены и сохранены.</medicalicons.ui.applied>
+  <medicalicons.ui.reset_done>Черновик сброшен. Примените изменения для сохранения.</medicalicons.ui.reset_done>
+  <medicalicons.ui.startup_warning>При запуске возникло предупреждение. Подробности при наведении.</medicalicons.ui.startup_warning>
+  <medicalicons.ui.apply_failed>Не удалось применить настройки. Подробности при наведении.</medicalicons.ui.apply_failed>
+  <medicalicons.ui.menu_unavailable>Откройте игру или редактор подлодок для настройки Medical Icons.</medicalicons.ui.menu_unavailable>
+  <medicalicons.ui.command_help>Открывает меню настроек Medical Icons.</medicalicons.ui.command_help>
   <medicalicons.ui.empty />
 </infotexts>

@@ -69,6 +69,9 @@ local function fill_dropdown(self, component, names, selected, labels)
       self.dropdown_names[component] = copied
    end
    component.Enabled = #names > 0
+   if #names == 0 then
+      component.Text = ""
+   end
    if selected and component.SelectedData ~= selected then
       component.SelectItem(selected)
    end
@@ -82,6 +85,9 @@ local function update_layer(self, index, manual)
    local setting = self.session:get_draft().overlaypacks[index]
    self.syncing = true
    for _, key in ipairs({ "scale", "x", "y" }) do
+      if key ~= "scale" then
+         row:get(key).Range = self.environment.vector(math.min(0, setting[key]), math.max(64, setting[key]))
+      end
       row:get(key).BarScrollValue = setting[key]
       local value = key == "scale" and string.format("%.1f", setting[key]) or tostring(setting[key])
       row:get(key .. "_label").Text = self.text:get(key .. "_value", { value = value })
@@ -100,7 +106,7 @@ local function move_slider(self, index, key)
    local setting = self.session:get_draft().overlaypacks[index]
    local value = self.rows[index]:get(key).BarScrollValue
    setting[key] = key == "scale" and math.max(0, math.min(3, math.floor(value * 10 + 0.5) / 10))
-      or math.max(0, math.min(64, math.floor(value + 0.5)))
+      or math.floor(value + 0.5)
    self.session:set_transform(index, setting.scale, setting.x, setting.y)
    update_layer(self, index, key ~= "scale")
    self:refresh_draw_data()
@@ -139,6 +145,16 @@ local function bind_layer(self, index)
    self.syncing = false
    row:get("overlay").OnSelected = function(_, name)
       if not self.syncing and tostring(name) ~= self.session:get_draft().overlaypacks[index].name then
+         local before = self.session:get_draft()
+         local had_duplicate = false
+         for other_index, layer in ipairs(before.overlaypacks) do
+            if other_index ~= index then
+               if layer.name == tostring(name) then
+                  return false
+               end
+               had_duplicate = had_duplicate or layer.name == before.overlaypacks[index].name
+            end
+         end
          self.session:set_overlay(index, tostring(name))
          self.syncing = true
          for other_index, other_row in ipairs(self.rows) do
@@ -153,6 +169,22 @@ local function bind_layer(self, index)
          end
          self.syncing = false
          self:refresh_draw_data()
+         if had_duplicate then
+            local tree = self.tree
+            self.environment.defer(function()
+               if self.tree ~= tree or self.rows[index] ~= row then
+                  return
+               end
+               self.syncing = true
+               fill_dropdown(
+                  self,
+                  row:get("overlay"),
+                  available_overlays(self, index),
+                  self.session:get_draft().overlaypacks[index].name
+               )
+               self.syncing = false
+            end)
+         end
       end
       return true
    end
@@ -188,7 +220,14 @@ function view.new(options)
    end
    return setmetatable({
       builder = builder,
-      environment = options.environment or { gui = GUI, point = Point },
+      environment = options.environment or {
+         gui = GUI,
+         point = Point,
+         vector = Vector2,
+         defer = function(action)
+            Timer.Wait(action, 1)
+         end,
+      },
       document = document,
       registry = options.registry,
       session = options.session,
@@ -223,6 +262,14 @@ function Window:resources()
    local height = math.max(92, math.floor(112 * gui.Scale))
    resources.row_min = self.environment.point(0, height)
    resources.row_max = self.environment.point(100000, height)
+   local button_height = math.max(30, math.floor(38 * gui.Scale))
+   local sample_height = math.max(46, math.floor(64 * gui.Scale))
+   resources.button_min = self.environment.point(0, button_height)
+   resources.button_max = self.environment.point(100000, button_height)
+   resources.sample_min = self.environment.point(0, sample_height)
+   resources.sample_max = self.environment.point(100000, sample_height)
+   resources.dropdown_min = self.environment.point(0, math.max(26, math.floor(32 * gui.Scale)))
+   resources.dropdown_max = self.environment.point(100000, math.max(26, math.floor(32 * gui.Scale)))
    return resources
 end
 
@@ -282,7 +329,15 @@ function Window:refresh()
    local pack = self.registry.texturepacks[settings.texturepack]
    self.tree:get("item_count").Text = self.text:get("item_count", { count = #pack.item_atlas })
    self.tree:get("overlay_count").Text = self.text:get("overlay_count", { count = #settings.overlaypacks })
-   self.tree:get("add_overlay").Enabled = #settings.overlaypacks < #self.registry.overlaypack_names
+   local used = {}
+   for _, layer in ipairs(settings.overlaypacks) do
+      used[layer.name] = true
+   end
+   local available = false
+   for _, name in ipairs(self.registry.overlaypack_names) do
+      available = available or not used[name]
+   end
+   self.tree:get("add_overlay").Enabled = available
    local list = self.tree:get("overlay_list")
    local scroll = list.BarScroll
    for _, row in ipairs(self.rows) do
@@ -314,7 +369,7 @@ function Window:refresh_preview()
    for index = 1, 5 do
       local button = self.tree:get("sample_" .. index)
       button.Enabled = self.preview.samples[index] ~= nil
-      button.Selected = self.preview.samples[index] == self.preview.item
+      button.Selected = self.preview.samples[index] ~= nil and self.preview.samples[index] == self.preview.item
       button.ToolTip = self.preview.samples[index] or ""
    end
    self:refresh_draw_data()
@@ -328,9 +383,10 @@ function Window:refresh_draw_data()
    end
 end
 
-function Window:set_message(key)
+function Window:set_message(key, values)
    if self.tree then
       self.tree:get("feedback").Text = self.text:get(key)
+      self.tree:get("feedback").ToolTip = values and values.error or ""
    end
 end
 
@@ -342,6 +398,7 @@ function Window:close()
    if self.tree then
       dispose(self.tree)
       self.tree = nil
+      self.painter:clear_cache()
    end
    self.draw_data = {}
    self.dropdown_names = {}

@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RunConfig>
-  <!-- Раскомментируйте настройки после добавления C#-кода.
   <Server>None</Server>
   <Client>Standard</Client>
-  -->
 </RunConfig>

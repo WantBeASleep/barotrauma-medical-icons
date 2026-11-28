@@ -3,9 +3,9 @@
 ---@field mod_path string
 ---@field random_index? fun(low: integer, high: integer): integer
 ---@field view_factory? fun(options: medical_icons.ui.WindowOptions): medical_icons.ui.Window
----@field services? table Внешняя клиентская среда; штатные регистрации, каталог, локализация и отрисовщик.
+---@field services? medical_icons.Services Внешняя клиентская среда, controller и хранилище настроек.
 ---@class medical_icons.ui.App
----@field start fun(self: medical_icons.ui.App) Подключить команду, кнопку и очистку, не открывая окно.
+---@field start fun(self: medical_icons.ui.App) Загрузить и применить настройки, подключить команду, кнопку и очистку.
 ---@field open fun(self: medical_icons.ui.App) Открыть единственный экземпляр окна с новой выборкой образцов.
 ---@field close fun(self: medical_icons.ui.App) Закрыть окно и отбросить неприменённый черновик.
 ---@field stop fun(self: medical_icons.ui.App) Снять собственные регистрации и освободить собственные ресурсы; повторный вызов допустим.

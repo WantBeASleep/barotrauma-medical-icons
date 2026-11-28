@@ -460,7 +460,13 @@
                               ]
                             },
                             "TextBlock.AutoScaleHorizontal": true,
-                            "TextBlock.AutoScaleVertical": true
+                            "TextBlock.AutoScaleVertical": true,
+                            "RectTransform.MinSize": {
+                              "$resource": "button_min"
+                            },
+                            "RectTransform.MaxSize": {
+                              "$resource": "button_max"
+                            }
                           }
                         }
                       ]
@@ -725,6 +731,12 @@
                                     211,
                                     133
                                   ]
+                                },
+                                "RectTransform.MinSize": {
+                                  "$resource": "dropdown_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "dropdown_max"
                                 }
                               }
                             },
@@ -871,7 +883,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "button_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "button_max"
+                                }
                               }
                             }
                           ]
@@ -1128,7 +1146,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "button_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "button_max"
+                                }
                               }
                             },
                             {
@@ -1357,6 +1381,12 @@
                                 211,
                                 133
                               ]
+                            },
+                            "RectTransform.MinSize": {
+                              "$resource": "dropdown_min"
+                            },
+                            "RectTransform.MaxSize": {
+                              "$resource": "dropdown_max"
                             }
                           }
                         },
@@ -1545,7 +1575,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "sample_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "sample_max"
+                                }
                               },
                               "children": [
                                 {
@@ -1632,7 +1668,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "sample_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "sample_max"
+                                }
                               },
                               "children": [
                                 {
@@ -1719,7 +1761,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "sample_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "sample_max"
+                                }
                               },
                               "children": [
                                 {
@@ -1806,7 +1854,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "sample_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "sample_max"
+                                }
                               },
                               "children": [
                                 {
@@ -1893,7 +1947,13 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true
+                                "TextBlock.AutoScaleVertical": true,
+                                "RectTransform.MinSize": {
+                                  "$resource": "sample_min"
+                                },
+                                "RectTransform.MaxSize": {
+                                  "$resource": "sample_max"
+                                }
                               },
                               "children": [
                                 {
@@ -2069,7 +2129,13 @@
                       ]
                     },
                     "TextBlock.AutoScaleHorizontal": true,
-                    "TextBlock.AutoScaleVertical": true
+                    "TextBlock.AutoScaleVertical": true,
+                    "RectTransform.MinSize": {
+                      "$resource": "button_min"
+                    },
+                    "RectTransform.MaxSize": {
+                      "$resource": "button_max"
+                    }
                   }
                 },
                 {
@@ -2125,7 +2191,13 @@
                       ]
                     },
                     "TextBlock.AutoScaleHorizontal": true,
-                    "TextBlock.AutoScaleVertical": true
+                    "TextBlock.AutoScaleVertical": true,
+                    "RectTransform.MinSize": {
+                      "$resource": "button_min"
+                    },
+                    "RectTransform.MaxSize": {
+                      "$resource": "button_max"
+                    }
                   }
                 },
                 {
@@ -2181,7 +2253,13 @@
                       ]
                     },
                     "TextBlock.AutoScaleHorizontal": true,
-                    "TextBlock.AutoScaleVertical": true
+                    "TextBlock.AutoScaleVertical": true,
+                    "RectTransform.MinSize": {
+                      "$resource": "button_min"
+                    },
+                    "RectTransform.MaxSize": {
+                      "$resource": "button_max"
+                    }
                   }
                 }
               ]
@@ -2463,6 +2541,12 @@
                     211,
                     133
                   ]
+                },
+                "RectTransform.MinSize": {
+                  "$resource": "dropdown_min"
+                },
+                "RectTransform.MaxSize": {
+                  "$resource": "dropdown_max"
                 }
               }
             },
@@ -2498,6 +2582,12 @@
                     211,
                     133
                   ]
+                },
+                "RectTransform.MinSize": {
+                  "$resource": "dropdown_min"
+                },
+                "RectTransform.MaxSize": {
+                  "$resource": "dropdown_max"
                 }
               }
             },
@@ -2554,7 +2644,13 @@
                   ]
                 },
                 "TextBlock.AutoScaleHorizontal": true,
-                "TextBlock.AutoScaleVertical": true
+                "TextBlock.AutoScaleVertical": true,
+                "RectTransform.MinSize": {
+                  "$resource": "button_min"
+                },
+                "RectTransform.MaxSize": {
+                  "$resource": "button_max"
+                }
               }
             },
             {

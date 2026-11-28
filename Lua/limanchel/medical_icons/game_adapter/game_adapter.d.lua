@@ -1,5 +1,39 @@
 ---@meta limanchel.medical_icons.game_adapter.game_adapter
+---@class medical_icons.NativePoint
+---@field x number
+---@field y number
+---@class medical_icons.SpriteSpec
+---@field object any? Исходный игровой объект, не копируется.
+---@field path string
+---@field rect {x: integer,y: integer,width: integer,height: integer}
+---@field origin medical_icons.NativePoint Относительный origin.
+---@field offset medical_icons.NativePoint
+---@field size medical_icons.NativePoint? XML-размер для восстановления.
+---@field rotation number
+---@field depth number
+---@class medical_icons.SpriteSet
+---@field icon medical_icons.SpriteSpec?
+---@field world medical_icons.SpriteSpec?
+---@class medical_icons.PrefabEntry
+---@field id string
+---@field variant_of string
+---@field reference any
+---@class medical_icons.HoldableSpec
+---@field hold_angle number Градусы, как у штатного HoldAngle.
+---@field handle1 medical_icons.NativePoint Неотражённые display units.
+---@field handle2 medical_icons.NativePoint
+---@class medical_icons.GameAdapter
+---@field list_prefabs fun(): medical_icons.PrefabEntry[]
+---@field list_items fun(): any[]
+---@field read_sprites fun(prefab: medical_icons.PrefabEntry): medical_icons.SpriteSet
+---@field write_sprites fun(prefab: medical_icons.PrefabEntry, spec: medical_icons.SpriteSet)
+---@field item_id fun(item: any): string
+---@field read_holdable fun(item: any): medical_icons.HoldableSpec?
+---@field write_holdable fun(item: any, spec: medical_icons.HoldableSpec)
+---@field subscribe_created fun(id: string,callback: fun(item: any))
+---@field unsubscribe_created fun(id: string)
+---@field report_error fun(err: goerrors.Error)
 ---@class medical_icons.GameAdapterModule
----@field new fun(report_error: fun(err: goerrors.Error)): table Адаптер операций клиента; создание требует GUI/игровых типов.
+---@field new fun(report_error: fun(err: goerrors.Error), environment?: table): medical_icons.GameAdapter Создание требует игрового API; environment изолирует его в тестах.
 local game_adapter = {}
 return game_adapter
