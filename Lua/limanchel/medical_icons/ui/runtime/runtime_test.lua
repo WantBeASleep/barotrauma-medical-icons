@@ -171,6 +171,24 @@ local function create_app(fail_open, failures)
 end
 
 busted.describe("Жизненный цикл UI", function()
+   busted.it(
+      "повторный start после исправления причины сбрасывает ошибку",
+      function()
+         local failure = { factory = true }
+         local app, world = create_app(false, failure)
+         assert.is_string(app.startup_error)
+         app:stop()
+         failure.factory = false
+         app:start()
+         assert.is_nil(app.startup_error)
+         assert.is_true(app.ready)
+         app:open()
+         assert.is_true(app.is_open)
+         assert.are.equal(1, world.live_windows)
+         app:stop()
+      end
+   )
+
    for _, failure in ipairs({ { factory = true }, { view_new = true } }) do
       busted.it(
          "сохраняет вход и показывает ошибку при отказе "

@@ -130,6 +130,9 @@ function App:start()
    if self.started then
       return
    end
+   self.startup_error = nil
+   self.startup_warning = nil
+   self.ready = false
    self.menu = self.options.menu_services or menu_adapter.new()
    self.started = true
    local registered, registration_error = pcall(function()
