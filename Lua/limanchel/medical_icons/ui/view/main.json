@@ -432,7 +432,7 @@
                             "text": {
                               "$resource": "workshop"
                             },
-                            "style": "GUIButtonSmall",
+                            "style": "GUIButton",
                             "color": {
                               "$type": "Color",
                               "value": [
@@ -855,7 +855,7 @@
                                 "text": {
                                   "$resource": "discussion"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1118,7 +1118,7 @@
                                 "text": {
                                   "$resource": "add"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1547,7 +1547,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1640,7 +1640,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1733,7 +1733,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1826,7 +1826,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1919,7 +1919,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButtonSmall",
+                                "style": "GUIButton",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -2101,7 +2101,7 @@
                     "text": {
                       "$resource": "cancel"
                     },
-                    "style": "GUIButtonSmall",
+                    "style": "GUIButton",
                     "color": {
                       "$type": "Color",
                       "value": [
@@ -2163,7 +2163,7 @@
                     "text": {
                       "$resource": "reset"
                     },
-                    "style": "GUIButtonSmall",
+                    "style": "GUIButton",
                     "color": {
                       "$type": "Color",
                       "value": [
@@ -2225,7 +2225,7 @@
                     "text": {
                       "$resource": "apply"
                     },
-                    "style": "GUIButtonSmall",
+                    "style": "GUIButton",
                     "color": {
                       "$type": "Color",
                       "value": [
@@ -2616,7 +2616,7 @@
                 "text": {
                   "$resource": "remove"
                 },
-                "style": "GUIButtonSmall",
+                "style": "GUIButton",
                 "color": {
                   "$type": "Color",
                   "value": [

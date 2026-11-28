@@ -42,7 +42,7 @@ function Entry:sync(callback)
          gui.RectTransform(self.api.vector(1, 0.1), list.RectTransform),
          "Medical Icons",
          gui.Alignment.Center,
-         "GUIButtonSmall"
+         "GUIButton"
       )
       self.button.UserData = button_tag
    end
