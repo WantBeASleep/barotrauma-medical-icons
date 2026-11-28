@@ -48,6 +48,10 @@ function Entry:sync(callback)
          "GUIButtonSmallFreeScale"
       )
       self.button.UserData = button_tag
+      self.button.RectTransform.MinSize = self.api.point(0, math.max(34, math.floor(44 * gui.Scale)))
+      self.button.TextBlock.Font = gui.Style.SubHeadingFont
+      self.button.TextBlock.AutoScaleHorizontal = true
+      self.button.TextBlock.AutoScaleVertical = true
       self.button.Color = self.api.color(113, 145, 65)
       self.button.HoverColor = self.api.color(157, 185, 92)
       self.button.PressedColor = self.api.color(87, 118, 51)

@@ -55,8 +55,12 @@ local function fixture(named, uppercase)
       named and "PauseMenuList"
    )
    local foreign = component("GUILayoutGroup", { component("GUIButton", {}, nil, "Чужая кнопка") })
-   local gui =
-      { PauseMenu = component("GUIFrame", { foreign, component("GUIFrame", { list }) }), Alignment = { Center = 0 } }
+   local gui = {
+      Scale = 1,
+      Style = { SubHeadingFont = "heading" },
+      PauseMenu = component("GUIFrame", { foreign, component("GUIFrame", { list }) }),
+      Alignment = { Center = 0 },
+   }
    local created = 0
    function gui.RectTransform(_, parent)
       return { Parent = parent }
@@ -64,6 +68,7 @@ local function fixture(named, uppercase)
    function gui.Button(rect)
       created = created + 1
       local button = component("GUIButton")
+      button.TextBlock = {}
       button.RectTransform = rect
       function button.RemoveFromGUIUpdateList() end
       table.insert(rect.Parent.owner.children, button)
@@ -73,6 +78,9 @@ local function fixture(named, uppercase)
       gui = gui,
       vector = function(x, y)
          return { x, y }
+      end,
+      point = function(x, y)
+         return { X = x, Y = y }
       end,
       color = function(r, g, b)
          return { r, g, b }

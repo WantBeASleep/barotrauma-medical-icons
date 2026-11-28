@@ -52,6 +52,7 @@ function menu_adapter.new()
       gui = GUI,
       vector = Vector2,
       color = Color,
+      point = Point,
       is_type = LuaUserData.IsTargetType,
       text_equals = function(left, right)
          return identifier(left).Equals(identifier(right))

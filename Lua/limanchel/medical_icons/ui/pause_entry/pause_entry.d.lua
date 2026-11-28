@@ -2,6 +2,7 @@
 ---@class medical_icons.ui.PauseEntryAPI
 ---@field gui table Нативный GUI клиента.
 ---@field vector fun(x: number, y: number): any
+---@field point fun(x:integer,y:integer):any
 ---@field color fun(r:integer,g:integer,b:integer):any
 ---@field is_type fun(value: any, type_name: string): boolean
 ---@field text_equals fun(left:string,right:string):boolean Нативный компаратор Identifier, поддерживающий кириллицу.
