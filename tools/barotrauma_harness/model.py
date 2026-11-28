@@ -70,7 +70,7 @@ def load_profile(path: Path | dict, game_override=None, *, base=None) -> dict:
     base = Path(base or (Path.cwd() if isinstance(path, dict) else Path(path).resolve().parent))
     fields(data, {'schema', 'game', 'kind', 'language', 'width', 'height', 'ui_scale', 'fps',
                   'mods', 'modlist', 'core', 'settings', 'luacs', 'server'}, 'Профиль')
-    if data.get('schema') != 1:
+    if type(data.get('schema')) is not int or data.get('schema') != 1:
         raise UserError('Поддерживается schema=1.')
     game = Path(game_override).resolve() if game_override else (resolve(data['game'], base) if data.get('game') else find_game())
     if not (game / 'Barotrauma.exe').is_file():
@@ -175,14 +175,14 @@ def load_profile(path: Path | dict, game_override=None, *, base=None) -> dict:
 
 
 STEP_FIELDS = {'command', 'value', 'file', 'timeout', 'ttl', 'field', 'equals', 'label'}
-COMMANDS = {'status', 'console', 'lua', 'lua-file', 'screenshot', 'wait', 'wait-frames'}
+COMMANDS = {'status', 'console', 'lua', 'lua-file', 'screenshot', 'wait', 'wait-frames', 'barrier'}
 
 
 def expand_scenario(path: Path, game_override=None):
     path = Path(path).resolve()
     data = read_json(path)
     fields(data, {'schema', 'profile', 'matrix', 'steps', 'parallelism', 'timeout'}, 'Сценарий')
-    if data.get('schema') != 1 or 'profile' not in data:
+    if type(data.get('schema')) is not int or data.get('schema') != 1 or 'profile' not in data:
         raise UserError('Сценарий требует schema=1 и profile.')
     profile_source = data['profile']
     if isinstance(profile_source, str):

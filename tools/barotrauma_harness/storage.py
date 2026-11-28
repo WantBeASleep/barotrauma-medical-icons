@@ -35,20 +35,26 @@ def sha(path: Path, algorithm='sha256'):
 def no_links(path: Path):
     path = Path(os.path.abspath(path))
     for candidate in (path, *path.parents):
-        if candidate.exists() or candidate.is_symlink():
-            if candidate.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT if os.name == 'nt' else candidate.is_symlink():
-                raise UserError(f'Ссылки/junction не разрешены: {candidate}')
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            continue
+        linked = bool(info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT) if os.name == 'nt' else stat.S_ISLNK(info.st_mode)
+        if linked:
+            raise UserError(f'Ссылки/junction не разрешены: {candidate}')
     return path
 
 
-def tree_files(root: Path):
+def tree_files(root: Path, development=True):
     no_links(root)
     for parent, directories, files in os.walk(root, followlinks=False):
-        directories[:] = sorted(name for name in directories if name not in {'.git', '__pycache__', '.superpowers'})
+        excluded = {'.git', '.vscode', '.codex', '__pycache__', '.superpowers'} if development else set()
+        directories[:] = sorted(name for name in directories if name not in excluded)
         for name in directories + files:
             no_links(Path(parent) / name)
         for name in sorted(files):
-            yield Path(parent) / name
+            if name != '.git':
+                yield Path(parent) / name
 
 
 def safe_remove(path: Path, root: Path):
@@ -59,7 +65,7 @@ def safe_remove(path: Path, root: Path):
     if not path.exists():
         return
     if path.is_dir():
-        list(tree_files(path))
+        list(tree_files(path, development=False))
         shutil.rmtree(path)
     else:
         path.unlink()
@@ -76,7 +82,7 @@ class Store:
     def read(self, name, owner=None):
         path = self.instance(name)
         data = read_json(path / 'instance.json')
-        if data.get('schema') != 1 or data.get('id') != name.lower() or not data.get('uuid'):
+        if not isinstance(data, dict) or type(data.get('schema')) is not int or data.get('schema') != 1 or data.get('id') != name.lower() or not data.get('uuid'):
             raise UserError('Повреждён маркер стенда.')
         if owner is not None and data.get('owner') != owner:
             raise UserError(f'Стенд {name} принадлежит другому owner: {data.get("owner")}')
@@ -91,8 +97,7 @@ class Store:
         locks.mkdir(parents=True, exist_ok=True)
         path = no_links(locks / (name.lower() + '.lock'))
         with path.open('a+b') as stream:
-            stream.seek(0)
-            if not stream.read(1):
+            if path.stat().st_size == 0:
                 stream.write(b'0')
                 stream.flush()
             deadline = time.monotonic() + timeout

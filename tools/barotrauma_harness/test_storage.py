@@ -1,5 +1,6 @@
 """Проверки владения и настоящих межпроцессных блокировок."""
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ class StorageTests(unittest.TestCase):
         with self.store.lock('shared'):
             result = subprocess.run(command, cwd=Path(__file__).parent, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
+            self.assertIn('занят другой операцией', result.stderr)
         result = subprocess.run(command, cwd=Path(__file__).parent, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
@@ -45,6 +47,23 @@ class StorageTests(unittest.TestCase):
         with self.assertRaises(UserError):
             safe_remove(outside, self.store.root)
         self.assertTrue(outside.exists())
+
+    @unittest.skipUnless(os.name == 'nt', 'Проверка Windows junction')
+    def test_safe_remove_rejects_junction_even_under_development_folder(self):
+        path = self.store.instance('linked')
+        (path / '.vscode').mkdir(parents=True)
+        outside = self.game / 'outside'
+        outside.mkdir()
+        marker = outside / 'keep.txt'
+        marker.write_text('keep')
+        link = path / '.vscode' / 'link'
+        quoted = lambda p: "'" + str(p).replace("'", "''") + "'"
+        result = subprocess.run(['pwsh', '-NoProfile', '-Command',
+            f'New-Item -ItemType Junction -Path {quoted(link)} -Target {quoted(outside)} | Out-Null'], capture_output=True)
+        self.assertEqual(result.returncode, 0)
+        with self.assertRaises(UserError):
+            safe_remove(path, self.store.root)
+        self.assertEqual(marker.read_text(), 'keep')
 
 
 if __name__ == '__main__':
