@@ -3,7 +3,7 @@
 The mod supports adding any number of texturepacks and overlays. If you want to add your own texturepack, contact me in this thread:
 [url=https://steamcommunity.com/workshop/filedetails/discussion/3748775860/572668324079492274/]Texturepack and overlay discussion[/url]
 
-[h1]QoL - Medical Icons V2[/h1]
+[h1]QoL - Medical Icons V2.1 DEV[/h1]
 
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=1613801101][img]https://images.steamusercontent.com/ugc/954100682820925937/C1D08888DCBD701065A56493554E3A28FAAA490A/?ima=fit&imcolor=%23000000&imh=5000&impolicy=Letterbox&imw=5000&letterbox=false[/img][/url]
 
@@ -28,7 +28,8 @@ Default preset - [b]default[/b]: texturepack with [b]status_icons[/b] from v1.
 [/list]
 
 Final icon atlases are compiled right in runtime and stored in your AppData folder. On Windows, that is:
-[code]C:\Users\<your user>\AppData\Local\Daedalic Entertainment GmbH\Barotrauma\ModConfigs\medical-icons\atlases[/code]
+[code]C:\Users\<your user>\AppData\Local\Daedalic Entertainment GmbH\Barotrauma\ModFiles\medical-icons\atlases[/code]
+With a custom save path, ModFiles is stored inside that folder. Settings use ModFiles/medical-icons/settings.json; the legacy ModConfigs file is only read for migration.
 
 [h2]FAQ[/h2]
 
@@ -36,7 +37,7 @@ Final icon atlases are compiled right in runtime and stored in your AppData fold
 No. The mod follows a Lua first concept, but some functions are either unavailable or just a pain in the a*s to use from Lua. In those cases, C# plugins are used. There are no compiled dll files in the mod - the source code is open to anyone who wants to look at it.
 
 [quote]Is the mod fully finished?[/quote]
-For actually playing the game - yes. There are some non-critical bugs, for example holdangle is not currently set for items, and some rough UI edges: in a few places it is not very OK and some labels/translations are missing. But I have absolutely no energy left to fix that right now. If the mod gets enough reach and third-party texturepacks start appearing, I will fix all this sh*t and polish it to perfection.
+This is the 2.1 DEV branch for final manual acceptance before release. The code uses the new packages, the menu is localized, and holding settings update existing and newly created items. Applying and saving include error rollback. No release archive has been built and nothing has been published.
 
 [quote]Only Medical Icons? Can overlays and texturepacks be applied to other items?[/quote]
 Yes, technically this can be done. More than that, it would not require any extra work right now. For example, all items from [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3539579595]QoL - More Distinguishable Textures[/url] could be added to the mod, and overlays could be custom-drawn on top of them as well. If the mod gets enough reach, I will think in that direction, improve the UI, and that will probably become v3 under the name QoL - Item Texture Customizer or something like that.
