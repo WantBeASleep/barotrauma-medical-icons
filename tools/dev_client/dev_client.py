@@ -282,10 +282,30 @@ def start(args: argparse.Namespace, game: Path, runtime: Path, project: Path) ->
     require_runtime(runtime)
     if active_process(runtime):
         raise UserError("Собственный dev-процесс уже запущен.")
+    evidence_path = runtime / "save-isolation.json"
+    try:
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8-sig"))
+        profile = Path(evidence["profile"]).resolve()
+        valid_patch = (
+            evidence["count"] == 1
+            and profile == (runtime / "Profile").resolve()
+            and profile.is_relative_to(runtime.resolve())
+            and evidence["patchedSha256"] == sha(runtime / "Barotrauma.dll")
+        )
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise UserError("Нет корректного подтверждения патча изоляции; повторите setup --overwrite.") from error
+    if not valid_patch:
+        raise UserError("Хеш runtime DLL или профиль не совпал с подтверждённым патчем; запуск отменён.")
     if not (runtime / "DevTools/MedicalIconsDevHook.dll").is_file():
         raise UserError("Сначала выполните build.")
     config_path = runtime / "config_player.xml"
     config = ET.parse(config_path)
+    configured_save = config.getroot().get("savepath", "")
+    if configured_save:
+        path = Path(configured_save)
+        resolved_save = (path if path.is_absolute() else runtime / path).resolve()
+        if not resolved_save.is_relative_to(runtime.resolve()):
+            raise UserError("Настроенный SavePath выходит за собственный runtime; запуск отменён.")
     packages = config.getroot().find("./contentpackages/regularpackages")
     expected_packages = ["LocalMods/2559634234/filelist.xml", "LocalMods/medical-icons/filelist.xml"]
     reset_packages = packages is None or [node.get("path") for node in packages] != expected_packages

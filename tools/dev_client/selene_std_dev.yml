@@ -17,3 +17,5 @@ globals:
     any: true
   MEDICAL_ICONS_DEV_WORLD_ITEMS:
     any: true
+  MEDICAL_ICONS_DEV_REMOVAL:
+    any: true

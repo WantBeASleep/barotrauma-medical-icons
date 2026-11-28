@@ -93,6 +93,8 @@ class IsolationTests(unittest.TestCase):
         tools = self.runtime / "DevTools"
         tools.mkdir()
         (tools / "MedicalIconsDevHook.dll").write_bytes(b"fixture")
+        (self.runtime / "Barotrauma.dll").write_bytes(b"patched fixture")
+        (self.runtime / "save-isolation.json").write_text(json.dumps({"profile": str(self.runtime / "Profile"), "count": 1, "patchedSha256": dev_client.sha(self.runtime / "Barotrauma.dll")}), encoding="utf-8")
         (self.runtime / "config_player.xml").write_text("<config><contentpackages><regularpackages/></contentpackages></config>", encoding="utf-8")
         crash = self.runtime / ".last_crash.xml"
         crash.write_text("сбой своего процесса", encoding="utf-8")
@@ -115,6 +117,33 @@ class IsolationTests(unittest.TestCase):
         self.assertEqual(len(archived), 1)
         self.assertEqual(archived[0].read_text(encoding="utf-8"), "сбой своего процесса")
         self.assertEqual(original.read_text(encoding="utf-8"), "профиль владельца")
+
+    def test_start_rejects_unconfirmed_or_changed_runtime_dll(self):
+        args = argparse.Namespace(dry_run=False, wait=False, timeout=1)
+        with mock.patch.object(dev_client, "active_process", return_value=False), mock.patch.object(dev_client, "powershell") as launch:
+            with self.assertRaises(dev_client.UserError):
+                dev_client.start(args, self.game, self.runtime, self.project)
+            (self.runtime / "Barotrauma.dll").write_bytes(b"unpatched fixture")
+            (self.runtime / "save-isolation.json").write_text(json.dumps({"profile": str(self.runtime / "Profile"), "count": 1, "patchedSha256": "0" * 64}), encoding="utf-8")
+            with self.assertRaises(dev_client.UserError):
+                dev_client.start(args, self.game, self.runtime, self.project)
+            launch.assert_not_called()
+
+    def test_start_rejects_external_savepath_and_accepts_relative_inside_runtime(self):
+        (self.runtime / "DevTools").mkdir()
+        (self.runtime / "DevTools/MedicalIconsDevHook.dll").write_bytes(b"fixture")
+        (self.runtime / "Barotrauma.dll").write_bytes(b"patched fixture")
+        (self.runtime / "save-isolation.json").write_text(json.dumps({"profile": str(self.runtime / "Profile"), "count": 1, "patchedSha256": dev_client.sha(self.runtime / "Barotrauma.dll")}), encoding="utf-8")
+        config = self.runtime / "config_player.xml"
+        args = argparse.Namespace(dry_run=False, wait=False, timeout=1)
+        with mock.patch.object(dev_client, "active_process", return_value=False), mock.patch.object(dev_client, "powershell") as launch, contextlib.redirect_stdout(io.StringIO()):
+            config.write_text('<config savepath="../../outside"><contentpackages><regularpackages/></contentpackages></config>', encoding="utf-8")
+            with self.assertRaises(dev_client.UserError):
+                dev_client.start(args, self.game, self.runtime, self.project)
+            launch.assert_not_called()
+            config.write_text('<config savepath="RelativeSave"><contentpackages><regularpackages/></contentpackages></config>', encoding="utf-8")
+            dev_client.start(args, self.game, self.runtime, self.project)
+            launch.assert_called_once()
 
 
 if __name__ == "__main__":
