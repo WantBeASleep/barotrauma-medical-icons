@@ -4,11 +4,51 @@ local persistence = require("limanchel.medical_icons.persistence.persistence")
 local goerrors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 local filestore = require("limanchel.pkg.filestore.v0_1_0.filestore")
 
+-- selene: allow(global_usage)
 busted.describe("Нативное хранилище настроек", function()
-   busted.it("оставляет стандартный профиль точному filestore", function()
-      local store = persistence.new({ save_path = "C:/Profile/", default_save_path = "c:\\Profile", api = {} })
-      assert.are.equal(filestore, store)
+   local previous_game, previous_file
+   busted.before_each(function()
+      previous_game, previous_file = rawget(_G, "Game"), rawget(_G, "File")
    end)
+   busted.after_each(function()
+      _G.Game, _G.File = previous_game, previous_file
+   end)
+
+   busted.it(
+      "сохраняет стандартный профиль в прежнем ModFiles через filestore",
+      function()
+         local files = { ["C:/Profile/ModFiles/medical-icons/settings.json"] = "прежние настройки" }
+         _G.Game = { SaveFolder = "C:/Profile" }
+         _G.File = {
+            Exists = function(path)
+               return files[path] ~= nil
+            end,
+            Read = function(path)
+               return files[path]
+            end,
+            CreateDirectory = function()
+               return true
+            end,
+            Write = function(path, text)
+               files[path] = text
+            end,
+            Move = function(path, target)
+               files[target], files[path] = files[path], nil
+            end,
+            Delete = function(path)
+               files[path] = nil
+            end,
+         }
+         local store = persistence.new({ save_path = "C:/Profile/", default_save_path = "c:\\Profile", api = {} })
+         assert.are.equal(filestore.errors, store.errors)
+         assert.are.equal("прежние настройки", store.load("medical-icons/settings.json"))
+         assert.is_true(store.save("medical-icons/settings.json", "новые настройки"))
+         assert.are.equal("новые настройки", files["C:/Profile/ModFiles/medical-icons/settings.json"])
+         assert.is_nil(files["C:/Profile/medical-icons/settings.json"])
+         assert.is_nil(files["C:/Profile/ModFiles/ModFiles/medical-icons/settings.json"])
+         assert.is_nil(files["C:/Profile/ModFiles/medical-icons/settings.json.filestore-tmp"])
+      end
+   )
 
    busted.it("пишет выбранный custom profile без смены пути", function()
       local written

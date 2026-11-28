@@ -6,6 +6,11 @@ local function normalized(path)
    return path:gsub("\\", "/"):gsub("/+$", ""):lower()
 end
 
+local function file_key(key)
+   assert(key == "medical-icons/settings.json", "неизвестный ключ настроек")
+   return "ModFiles/" .. key
+end
+
 local function native_api()
    local name = "MedicalIcons.V21.Files.TextFiles"
    LuaUserData.RegisterType(name)
@@ -21,14 +26,19 @@ local function protected(action)
 end
 
 function persistence.new(options)
+   local store = { errors = filestore.errors }
    if normalized(options.save_path) == normalized(options.default_save_path) then
-      return filestore
+      function store.load(key)
+         return filestore.load(file_key(key))
+      end
+      function store.save(key, text)
+         return filestore.save(file_key(key), text)
+      end
+      return store
    end
    local api = options.api or native_api()
-   local store = { errors = filestore.errors }
-   local path = options.save_path .. "/ModFiles/medical-icons/settings.json"
    function store.load(key)
-      assert(key == "medical-icons/settings.json", "неизвестный ключ настроек")
+      local path = options.save_path .. "/" .. file_key(key)
       local content, err = protected(function()
          return api.Read(path)
       end)
@@ -41,7 +51,7 @@ function persistence.new(options)
       return content
    end
    function store.save(key, text)
-      assert(key == "medical-icons/settings.json", "неизвестный ключ настроек")
+      local path = options.save_path .. "/" .. file_key(key)
       assert(type(text) == "string", "нужен текст настроек")
       local ok, err = protected(function()
          return api.WriteAtomic(path, text)
