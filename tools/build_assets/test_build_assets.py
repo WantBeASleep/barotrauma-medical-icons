@@ -57,6 +57,27 @@ class BuildAssetsTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(self.snapshot(), before)
 
+    def test_whitespace_ids_are_rejected_before_io_and_keep_output(self):
+        for field, padded in (("overlay", " mark "), ("item", " medicine ")):
+            with self.subTest(field=field):
+                row = {"overlay": "mark", "item": "medicine"}
+                row[field] = padded
+                self.mapping.write_text(json.dumps([row]), encoding="utf-8")
+                before = self.snapshot()
+                with patch.object(build_assets.tempfile, "mkdtemp", side_effect=AssertionError("Слишком ранний I/O")):
+                    with self.assertRaises(build_assets.BuildError):
+                        build_assets.run(build_assets.parse_args([
+                            "--texturepacks-dir", str(self.textures), "--overlaypacks-dir", str(self.overlays),
+                            "--assets-dir", str(self.output), "--clean"]))
+                self.assertEqual(self.snapshot(), before)
+
+    def test_duplicate_item_binding_is_rejected(self):
+        self.mapping.write_text('[{"overlay":"mark","item":"medicine"},{"overlay":"mark","item":"medicine"}]', encoding="utf-8")
+        before = self.snapshot()
+        result = self.run_builder("--clean")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.snapshot(), before)
+
     def test_invalid_atlas_width_keeps_existing_output(self):
         before = self.snapshot()
         result = self.run_builder("--sprite-atlas-width", "0")

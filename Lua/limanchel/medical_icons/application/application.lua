@@ -2,7 +2,8 @@ local application = {}
 local goerrors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 local App = {}
 local App_mt = { __index = App }
-local hook_id = "limanchel.medical_icons.v21.item_created"
+local created_hook_id = "limanchel.medical_icons.v21.item_created"
+local removed_hook_id = "limanchel.medical_icons.v21.item_removed"
 
 ---@param index table
 ---@param atlas table
@@ -96,7 +97,8 @@ function application.new(options)
       original_holdables = {},
       active_metadata = {},
       active_pack = nil,
-      subscribed = false,
+      subscribed_created = false,
+      subscribed_removed = false,
    }, App_mt)
 end
 
@@ -136,11 +138,17 @@ function App:apply(artifact)
    end
    local changes = {}
    local ok, err = pcall(function()
-      if not self.subscribed then
-         self.game.subscribe_created(hook_id, function(item)
+      if not self.subscribed_removed then
+         self.game.subscribe_removed(removed_hook_id, function(item)
+            self.original_holdables[item] = nil
+         end)
+         self.subscribed_removed = true
+      end
+      if not self.subscribed_created then
+         self.game.subscribe_created(created_hook_id, function(item)
             self:created(item)
          end)
-         self.subscribed = true
+         self.subscribed_created = true
       end
       local before = {}
       for _, prefab in ipairs(prefabs) do
@@ -209,9 +217,16 @@ end
 
 function App:stop()
    local ok, err = self:restore()
-   if self.subscribed then
-      self.game.unsubscribe_created(hook_id)
-      self.subscribed = false
+   if self.subscribed_created then
+      self.game.unsubscribe_created(created_hook_id)
+      self.subscribed_created = false
+   end
+   if self.subscribed_removed then
+      self.game.unsubscribe_removed(removed_hook_id)
+      self.subscribed_removed = false
+   end
+   if ok then
+      self.original_holdables = {}
    end
    return ok, err
 end

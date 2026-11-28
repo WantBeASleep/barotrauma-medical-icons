@@ -12,5 +12,6 @@ UI использует точные поставки `ui_schema`, `goerrors`, `
 - [Соглашения разработки и скиллы](docs/development/README.md)
 - [Команды сборки и проверок](docs/development/tooling.md)
 - [Изолированный игровой стенд](tools/dev_client/README.md) без ввода ОС, со своим профилем и GPU-скриншотами
+- [Нативная приёмка DEV 2.1](tools/dev_client/evidence/native-smoke.md), [интерфейс 1280×720 RU](preview/dev-ui-1280-ru.png) и [1920×1080 EN](preview/dev-ui-1920-en.png)
 - [Рабочая область VS Code](.vscode/medical-icons.code-workspace) с клиентскими аннотациями LuaCs для расширения Lua Language Server
 - [Описание для Workshop на русском](workshop_description_ru.bbcode) и [на английском](workshop_description_en.bbcode)

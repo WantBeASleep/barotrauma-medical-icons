@@ -366,8 +366,8 @@ def read_item_overlays(path: Path) -> list[dict[str, str]]:
         target_item = item.get("item")
         if not isinstance(overlay, str) or not isinstance(target_item, str):
             fail(f"Запись {index} должна содержать строки overlay,item в {rel(path)}")
-        overlay = overlay.strip()
-        target_item = target_item.strip()
+        if overlay != overlay.strip() or target_item != target_item.strip():
+            fail(f"Запись {index} содержит пробелы вокруг overlay или item в {rel(path)}")
         if not overlay or not target_item:
             fail(f"Запись {index} содержит пустые overlay или item в {rel(path)}")
         rows.append({"overlay": overlay, "item": target_item})
@@ -384,7 +384,11 @@ def validate_item_overlays(
         fail(f"{rel(item_overlays_path)} ссылается на неизвестный текстурпак '{texturepack_name}'")
 
     item_ids = {item.identifier for item in texturepacks[texturepack_name]}
+    used: set[str] = set()
     for row in read_item_overlays(item_overlays_path):
+        if row["item"] in used:
+            fail(f"{rel(item_overlays_path)} содержит повторную привязку предмета '{row['item']}'")
+        used.add(row["item"])
         if row["overlay"] not in overlay_ids:
             fail(f"{rel(item_overlays_path)} ссылается на неизвестный оверлей '{row['overlay']}'")
         if row["item"] not in item_ids:

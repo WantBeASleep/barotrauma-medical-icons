@@ -39,12 +39,28 @@ local function count_layers(layers)
    return count
 end
 
+---@param value table
+---@param allowed table<string, boolean>
+---@return true?, goerrors.Error?
+local function validate_fields(value, allowed)
+   for name in pairs(value) do
+      if not allowed[name] then
+         return nil, goerrors.new("Неизвестное поле настроек: " .. tostring(name))
+      end
+   end
+   return true
+end
+
 ---@param registry medical_icons.ui.Registry
 ---@param layer any
 ---@return true?, goerrors.Error?
 local function validate_layer(registry, layer)
    if type(layer) ~= "table" then
       return nil, goerrors.new("Слой должен быть объектом")
+   end
+   local valid, err = validate_fields(layer, { name = true, x = true, y = true, scale = true })
+   if not valid then
+      return nil, err
    end
    if type(layer.name) ~= "string" or not registry.overlaypacks[layer.name] then
       return nil, goerrors.new("Отсутствует набор оверлеев: " .. tostring(layer.name))
@@ -67,6 +83,10 @@ function settings.validate(registry, value)
    if type(value) ~= "table" or value.version ~= 3 then
       return nil,
          goerrors.new("Неподдерживаемая версия настроек; требуется version=3")
+   end
+   local valid, field_error = validate_fields(value, { version = true, texturepack = true, overlaypacks = true })
+   if not valid then
+      return nil, field_error
    end
    if type(value.texturepack) ~= "string" or not registry.texturepacks[value.texturepack] then
       return nil, goerrors.new("Отсутствует текстурпак: " .. tostring(value.texturepack))

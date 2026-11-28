@@ -442,3 +442,26 @@ busted.describe("Настройки v3", function()
       assert.are.equal(0, memory.writes)
    end)
 end)
+
+busted.describe("Неизвестные поля v3", function()
+   for _, scope in ipairs({ "root", "layer" }) do
+      busted.it(
+         "отвергает лишние поля " .. scope .. " до копирования без записи",
+         function()
+            local document = value()
+            local target = scope == "root" and document or document.overlaypacks[1]
+            target.future_field = { preserved = true }
+            local valid, validation_error = settings.validate(registry(), document)
+            assert.is_nil(valid)
+            assert_warning(validation_error)
+            local subject, memory = fixture({ text = "saved", decoded = document })
+            local loaded, warning = subject:load()
+            assert.are.same(subject:defaults(), loaded)
+            assert_warning(warning)
+            assert.are.equal("saved", memory.text)
+            assert.are.equal(0, memory.writes)
+            assert.are.same({ preserved = true }, target.future_field)
+         end
+      )
+   end
+end)

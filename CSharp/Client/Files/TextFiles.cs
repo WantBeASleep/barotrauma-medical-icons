@@ -7,6 +7,11 @@ namespace MedicalIcons.V21.Files
     // Только файловые примитивы: путь и содержимое выбирает Lua.
     public static class TextFiles
     {
+        public static string GetFullPath(string path)
+        {
+            return Path.GetFullPath(path);
+        }
+
         public static string Read(string path)
         {
             path = Path.GetFullPath(path);

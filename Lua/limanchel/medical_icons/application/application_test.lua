@@ -21,7 +21,8 @@ local function fixture()
       prefab.visual = { original = prefab.id }
    end
    local items = { { id = "a", hold = { hold_angle = 1 } }, { id = "variant", hold = { hold_angle = 2 } } }
-   local world = { hook = nil, fail_at = nil, writes = 0 }
+   local world =
+      { hook = nil, fail_at = nil, writes = 0, created_hooks = { foreign = true }, removed_hooks = { foreign = true } }
    local game = {
       list_prefabs = function()
          if world.fail_enum then
@@ -51,11 +52,21 @@ local function fixture()
       write_holdable = function(item, value)
          item.hold = copy(value)
       end,
-      subscribe_created = function(_, callback)
+      subscribe_created = function(id, callback)
+         world.created_hooks[id] = callback
          world.hook = callback
       end,
-      unsubscribe_created = function()
+      unsubscribe_created = function(id)
+         world.created_hooks[id] = nil
          world.hook = nil
+      end,
+      subscribe_removed = function(id, callback)
+         world.removed_hooks[id] = callback
+         world.removed = callback
+      end,
+      unsubscribe_removed = function(id)
+         world.removed_hooks[id] = nil
+         world.removed = nil
       end,
       report_error = function(err)
          world.error = err
@@ -180,6 +191,46 @@ busted.describe("Применение атласа и удержания", funct
          assert.are.same(before, prefabs)
          assert.are.equal(7, items[1].hold.hold_angle)
          app:stop()
+      end
+   )
+end)
+
+busted.describe("Срок жизни снимков удержания", function()
+   busted.it(
+      "освобождает 1000 удалённых предметов через callback без Apply",
+      function()
+         local app, world = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "result.png" }))
+         assert.is_function(world.removed)
+         local references = setmetatable({}, { __mode = "v" })
+         for i = 1, 1000 do
+            local item = { id = "a", hold = { hold_angle = i } }
+            references[i] = item
+            world.hook(item)
+            world.removed(item)
+            world.removed(item)
+         end
+         collectgarbage("collect")
+         assert.is_nil(next(references))
+         local count = 0
+         for _ in pairs(app.original_holdables) do
+            count = count + 1
+         end
+         assert.are.equal(2, count)
+         assert.is_true(app:stop())
+      end
+   )
+   busted.it(
+      "stop восстанавливает живые предметы и снимает только обе свои подписки",
+      function()
+         local app, world, _, items = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "result.png" }))
+         assert.is_function(world.removed)
+         assert.is_true(app:stop())
+         assert.are.equal(1, items[1].hold.hold_angle)
+         assert.are.same({ foreign = true }, world.created_hooks)
+         assert.are.same({ foreign = true }, world.removed_hooks)
+         assert.is_nil(next(app.original_holdables))
       end
    )
 end)

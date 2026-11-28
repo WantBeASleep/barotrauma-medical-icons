@@ -32,6 +32,8 @@
 ---@field write_holdable fun(item: any, spec: medical_icons.HoldableSpec)
 ---@field subscribe_created fun(id: string,callback: fun(item: any))
 ---@field unsubscribe_created fun(id: string)
+---@field subscribe_removed fun(id: string,callback: fun(item: any)) Callback после Item.Remove; повторное событие допустимо.
+---@field unsubscribe_removed fun(id: string)
 ---@field report_error fun(err: goerrors.Error)
 ---@class medical_icons.GameAdapterModule
 ---@field new fun(report_error: fun(err: goerrors.Error), environment?: table): medical_icons.GameAdapter Создание требует игрового API; environment изолирует его в тестах.

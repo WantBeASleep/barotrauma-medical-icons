@@ -1,6 +1,7 @@
 local render_data = require("limanchel.medical_icons.ui.render_data.render_data")
 local errors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 local composition = {}
+local catalog = require("limanchel.medical_icons.ui.catalog.catalog")
 local Composer = {}
 local Composer_mt = { __index = Composer }
 
@@ -14,6 +15,10 @@ function composition.new(options)
 end
 
 function Composer:plan(settings)
+   local valid, validation_error = pcall(catalog.validate, self.registry)
+   if not valid then
+      return nil, errors.new("Непригодный каталог атласов: " .. tostring(validation_error))
+   end
    local pack = self.registry.texturepacks[settings.texturepack]
    if not pack then
       return nil, errors.new("отсутствует текстурпак: " .. tostring(settings.texturepack))

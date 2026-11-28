@@ -18,9 +18,11 @@
 ---@field mod_path string
 ---@field read_text fun(path: string): string? nil означает отсутствие файла.
 ---@field decode_json fun(content: string): table
+---@field read_image_size? fun(path:string):{width:integer,height:integer} Проверка границ записей; production читает IHDR PNG.
 ---@class medical_icons.ui.Catalog
 ---@field load fun(self: medical_icons.ui.Catalog): medical_icons.ui.Registry Ошибка обязательного файла прерывает загрузку; отсутствующая привязка означает отсутствие меток.
 ---@class medical_icons.ui.CatalogModule
+---@field validate fun(registry:medical_icons.ui.Registry):true Проверяет плотность, поля, прямоугольники, уникальность и ссылки; при нарушении бросает ошибку.
 ---@field new fun(options: medical_icons.ui.CatalogOptions): medical_icons.ui.Catalog
 local catalog = {}
 return catalog

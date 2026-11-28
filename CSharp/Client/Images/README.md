@@ -1,6 +1,6 @@
 # PNG backend v2.1
 
-`MedicalIcons.V21.Images.ImageBackend` — единственный публичный static class. Подключается клиентской script-сборкой LuaCs, без IAssemblyPlugin. Публичные методы: `Fingerprint(string planJson): string`, `Compose(string planJson,string outputPath): bool`, `Exists(string path): bool`. Ошибки вызывают исключения; Lua-мост преобразует их в goerrors. Настройки, каталог, hooks и состояние мода сюда не передаются.
+`MedicalIcons.V21.Images.ImageBackend` — единственный публичный static class. Подключается клиентской script-сборкой LuaCs, без IAssemblyPlugin. Публичные методы: `Fingerprint(string planJson): string`, `Compose(string planJson,string outputPath): bool`, `Exists(string path): bool`, `GetImageDimensions(string path): string`. Последний читает заголовок PNG IHDR без GPU и возвращает JSON `{width,height}` для проверки границ каталога. Ошибки вызывают исключения; Lua-мост преобразует их в goerrors. Настройки, каталог, hooks и состояние мода сюда не передаются.
 
 План JSON: `{base_path,operations:[{atlas_path,source:{x,y,width,height},target:{x,y,width,height},clip:{x,y,width,height}}]}`. Размеры положительные целые; source и clip находятся внутри соответствующих PNG, target может начинаться вне clip. Пустые operations принимаются как [] и {}. Fingerprint — SHA-256 канонического бинарного представления плана, версии алгоритма и всех байтов используемых PNG. Порядок полей JSON значения не имеет; порядок операций имеет.
 

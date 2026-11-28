@@ -7,9 +7,32 @@ local function fixture(backend)
       texturepacks = {
          base = {
             icons_path = "base.png",
+            sprites_path = "sprites.png",
             item_atlas = {
-               { item = "a", icon_x = 10, icon_y = 20, icon_width = 10, icon_height = 12 },
-               { item = "unbound", icon_x = 20, icon_y = 20, icon_width = 10, icon_height = 12 },
+               {
+                  item = "a",
+                  texture = "ampoule",
+                  sprite_x = 0,
+                  sprite_y = 0,
+                  sprite_width = 10,
+                  sprite_height = 12,
+                  icon_x = 10,
+                  icon_y = 20,
+                  icon_width = 10,
+                  icon_height = 12,
+               },
+               {
+                  item = "unbound",
+                  texture = "ampoule",
+                  sprite_x = 0,
+                  sprite_y = 0,
+                  sprite_width = 10,
+                  sprite_height = 12,
+                  icon_x = 20,
+                  icon_y = 20,
+                  icon_width = 10,
+                  icon_height = 12,
+               },
             },
          },
       },
@@ -98,5 +121,47 @@ busted.describe("Композиция атласа", function()
       local artifact, err = service:build(settings)
       assert.is_nil(artifact)
       assert.are.equal("read", err:error())
+   end)
+end)
+
+busted.describe("Повреждённая ссылка в плане", function()
+   busted.it(
+      "отсутствующие метаданные существующей привязки дают ошибку вместо пустого успеха",
+      function()
+         local service, settings, registry = fixture()
+         registry.overlaypacks.label.overlay_atlas = {}
+         local plan, err = service:plan(settings)
+         assert.is_nil(plan)
+         assert.is_string(err:error())
+      end
+   )
+   busted.it(
+      "неизвестный предмет существующей привязки даёт ошибку",
+      function()
+         local service, settings, registry = fixture()
+         registry.overlaypacks.label.item_overlays.base[1].item = "missing"
+         local plan, err = service:plan(settings)
+         assert.is_nil(plan)
+         assert.is_string(err:error())
+      end
+   )
+end)
+
+busted.describe("Проверка внедрённого каталога", function()
+   busted.it(
+      "отвергает привязку неизвестного текстурпака до планирования",
+      function()
+         local service, settings, registry = fixture()
+         registry.overlaypacks.label.item_overlays.absent = {}
+         local plan, err = service:plan(settings)
+         assert.is_nil(plan)
+         assert.is_string(err:error())
+      end
+   )
+   busted.it("отсутствующий mapping-файл законно пропускает метки", function()
+      local service, settings, registry = fixture()
+      registry.overlaypacks.label.item_overlays.base = nil
+      local plan = assert(service:plan(settings))
+      assert.are.same({}, plan.operations)
    end)
 end)

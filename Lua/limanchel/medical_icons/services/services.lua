@@ -46,6 +46,7 @@ function services.new(mod_path)
    local function encode_json(value)
       return json.serialize(value)
    end
+   local image_api = static("MedicalIcons.V21.Images.ImageBackend")
    instance.registry = catalog
       .new({
          mod_path = mod_path,
@@ -55,9 +56,17 @@ function services.new(mod_path)
             end
          end,
          decode_json = decode_json,
+         read_image_size = function(path)
+            return decode_json(image_api.GetImageDimensions(path))
+         end,
       })
       :load()
-   local paths = { save_path = Game.SaveFolder, default_save_path = save_util.DefaultSaveFolder }
+   local text_files = static("MedicalIcons.V21.Files.TextFiles")
+   local paths = {
+      save_path = text_files.GetFullPath(Game.SaveFolder),
+      default_save_path = text_files.GetFullPath(save_util.DefaultSaveFolder),
+      api = text_files,
+   }
    instance.settings = settings.new({
       registry = instance.registry,
       store = persistence.new(paths),
@@ -71,7 +80,7 @@ function services.new(mod_path)
       composer = composition.new({
          registry = instance.registry,
          backend = images.new({ encode_json = encode_json }),
-         cache_path = Game.SaveFolder .. "/ModFiles/medical-icons/atlases",
+         cache_path = paths.save_path .. "/ModFiles/medical-icons/atlases",
       }),
       applicator = application.new({
          registry = instance.registry,

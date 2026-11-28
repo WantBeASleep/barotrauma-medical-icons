@@ -54,6 +54,7 @@ local function fixture()
          end
       end,
    })
+   native.hooks = { ["item.created"] = { foreign = true }, ["item.removed"] = { foreign = true } }
    local api = module.new(function() end, {
       lua = native,
       vector = vector,
@@ -66,9 +67,17 @@ local function fixture()
             return hold
          end,
       },
-      hook = {},
+      hook = {
+         Add = function(event, id, callback)
+            native.hooks[event] = native.hooks[event] or {}
+            native.hooks[event][id] = callback
+         end,
+         Remove = function(event, id)
+            native.hooks[event][id] = nil
+         end,
+      },
    })
-   return api, { reference = prefab, id = "a" }, sprite, item, hold
+   return api, { reference = prefab, id = "a" }, sprite, item, hold, native.hooks
 end
 
 busted.describe("Нативный адаптер внешнего вида", function()
@@ -106,6 +115,25 @@ busted.describe("Нативный адаптер внешнего вида", fun
          api.write_holdable(item, original)
          assert.are.equal(-4, hold.Handle1.X)
          assert.are.equal(-6, hold.Handle2.X)
+      end
+   )
+end)
+
+busted.describe("Callbacks удаления адаптера", function()
+   busted.it(
+      "передаёт item.removed и снимает только указанные id обоих событий",
+      function()
+         local api, _, _, item, _, hooks = fixture()
+         local received
+         api.subscribe_created("own_created", function() end)
+         api.subscribe_removed("own_removed", function(value)
+            received = value
+         end)
+         hooks["item.removed"].own_removed(item)
+         assert.are.equal(item, received)
+         api.unsubscribe_created("own_created")
+         api.unsubscribe_removed("own_removed")
+         assert.are.same({ ["item.created"] = { foreign = true }, ["item.removed"] = { foreign = true } }, hooks)
       end
    )
 end)

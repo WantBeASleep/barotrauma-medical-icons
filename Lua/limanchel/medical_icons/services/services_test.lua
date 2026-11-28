@@ -1,0 +1,131 @@
+local busted = require("busted")
+local assert = require("luassert")
+
+-- Подмена глобального API повторяет окружение LuaCs; after_each восстанавливает исходные значения.
+-- selene: allow(global_usage)
+busted.describe("Холодный клиентский конвейер", function()
+   local cleanup
+   busted.after_each(function()
+      if cleanup then
+         cleanup()
+      end
+   end)
+   busted.it("канонизирует относительный SaveFolder до startup compose и Apply", function()
+      local names = { "Game", "File", "LuaUserData", "json", "Color", "GUI", "Hook" }
+      local saved = {}
+      for _, name in ipairs(names) do
+         saved[name] = _G[name]
+      end
+      local logger_name = "limanchel.pkg.logger.v0_1_0.logger"
+      local saved_logger = package.loaded[logger_name]
+      cleanup = function()
+         for _, name in ipairs(names) do
+            _G[name] = saved[name]
+         end
+         package.loaded[logger_name] = saved_logger
+      end
+      _G.Color = {}
+      package.loaded[logger_name] = nil
+      local metadata = {
+         item = "medicine",
+         texture = "ampoule",
+         icon_x = 0,
+         icon_y = 0,
+         icon_width = 64,
+         icon_height = 64,
+         sprite_x = 0,
+         sprite_y = 0,
+         sprite_width = 12,
+         sprite_height = 20,
+      }
+      local documents = {
+         ["/mod/assets/texturepacks/index.json"] = { "default" },
+         ["/mod/assets/overlaypacks/index.json"] = {},
+         ["/mod/assets/texturepacks/default/item_atlas.json"] = { metadata },
+      }
+      local composed, written, normalizations = {}, {}, {}
+      local text_files = {
+         GetFullPath = function(path)
+            normalizations[#normalizations + 1] = path
+            return path == "RelativeSave" and "D:/Game/RelativeSave" or path
+         end,
+         Read = function()
+            return nil
+         end,
+         WriteAtomic = function(path, content)
+            written[path] = content
+            return true
+         end,
+      }
+      local backend = {
+         Fingerprint = function()
+            return "fingerprint"
+         end,
+         Exists = function()
+            return false
+         end,
+         Compose = function(_, path)
+            if not path:match("^%a:/") then
+               error("Нужен абсолютный выходной путь PNG")
+            end
+            composed[#composed + 1] = path
+            return true
+         end,
+         GetImageDimensions = function()
+            return "dimensions"
+         end,
+         CreatePreviewRenderer = function()
+            return {}
+         end,
+      }
+      local types = {
+         ["MedicalIcons.V21.Files.TextFiles"] = text_files,
+         ["MedicalIcons.V21.Images.ImageBackend"] = backend,
+         ["Barotrauma.SaveUtil"] = { DefaultSaveFolder = "C:/Profile" },
+         ["Barotrauma.ItemPrefab"] = { Prefabs = function() end },
+         ["Barotrauma.Item"] = { ItemList = function() end },
+      }
+      _G.LuaUserData = {
+         RegisterType = function() end,
+         CreateStatic = function(name)
+            return types[name] or {}
+         end,
+         IsRegistered = function()
+            return true
+         end,
+         MakeMethodAccessible = function() end,
+         MakeFieldAccessible = function() end,
+      }
+      _G.File = {
+         Exists = function(path)
+            return documents[path] ~= nil
+         end,
+         Read = function(path)
+            return path
+         end,
+      }
+      _G.Game = { SaveFolder = "RelativeSave" }
+      _G.GUI = {}
+      _G.json = {
+         parse = function(text)
+            return text == "dimensions" and { width = 64, height = 64 } or documents[text]
+         end,
+         serialize = function()
+            return "encoded"
+         end,
+      }
+      _G.Hook = { Add = function() end, Remove = function() end }
+      local services = require("limanchel.medical_icons.services.services").new("/mod")
+      local loaded, warning = services.controller:start()
+      assert.is_nil(warning, warning and warning:error())
+      assert.are.equal("default", loaded.texturepack)
+      assert.is_true(services.controller:apply(loaded))
+      assert.are.same({
+         "D:/Game/RelativeSave/ModFiles/medical-icons/atlases/fingerprint.png",
+         "D:/Game/RelativeSave/ModFiles/medical-icons/atlases/fingerprint.png",
+      }, composed)
+      assert.are.equal("encoded", written["D:/Game/RelativeSave/ModFiles/medical-icons/settings.json"])
+      assert.are.equal("RelativeSave", normalizations[1])
+      assert.is_true(services.controller:stop())
+   end)
+end)

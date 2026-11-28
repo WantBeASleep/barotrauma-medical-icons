@@ -163,6 +163,12 @@ function game_adapter.new(report_error, environment)
    function api.unsubscribe_created(id)
       environment.hook.Remove("item.created", id)
    end
+   function api.subscribe_removed(id, callback)
+      environment.hook.Add("item.removed", id, callback)
+   end
+   function api.unsubscribe_removed(id)
+      environment.hook.Remove("item.removed", id)
+   end
    return api
 end
 

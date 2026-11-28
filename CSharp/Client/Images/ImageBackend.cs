@@ -58,6 +58,23 @@ namespace MedicalIcons.V21.Images
             return Hash(plan, ReadInputs(plan));
         }
 
+        // Размеры PNG из IHDR без GPU; JSON сохраняет простой строковый контракт LuaCs.
+        public static string GetImageDimensions(string path)
+        {
+            byte[] header;
+            using (var stream = File.OpenRead(Path.GetFullPath(path)))
+            using (var reader = new BinaryReader(stream))
+                header = reader.ReadBytes(24);
+            byte[] signature = { 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82 };
+            if (header.Length != 24 || !header.Take(16).SequenceEqual(signature))
+                throw new ArgumentException("Нужен PNG с заголовком IHDR.");
+            long width = ((long)header[16] << 24) | ((long)header[17] << 16) | ((long)header[18] << 8) | header[19];
+            long height = ((long)header[20] << 24) | ((long)header[21] << 16) | ((long)header[22] << 8) | header[23];
+            if (width <= 0 || height <= 0 || width > int.MaxValue || height > int.MaxValue)
+                throw new ArgumentException("Неверные размеры PNG.");
+            return JsonSerializer.Serialize(new { width, height });
+        }
+
         public static bool Exists(string path)
         {
             return File.Exists(Path.GetFullPath(path));
