@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RunConfig>
-  <!--Options: "None" / "Forced" (always) / "Standard" (when enabled)-->
+  <!-- Раскомментируйте настройки после добавления C#-кода.
   <Server>None</Server>
   <Client>Standard</Client>
+  -->
 </RunConfig>

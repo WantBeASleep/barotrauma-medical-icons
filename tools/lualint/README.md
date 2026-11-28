@@ -1,68 +1,78 @@
 # lualint
 
-Run the local Selene linter for the Medical Icons Lua runtime files.
+Статическая проверка Lua-кода с помощью локального `bin/selene.exe`. Selene
+запускается из корня проекта и использует `selene.toml` с единым std LuaCs
+для клиента и сервера поверх встроенного `lua52`.
 
-## Purpose
+## Запуск
 
-This script checks Lua runtime code using the project-local Selene binary at
-`bin/selene.exe`. It exists so Lua linting can be run from one stable project
-command without hard-coded absolute paths.
+Нужны Python 3.7 или новее и `bin/selene.exe` (проверено с 0.31.0).
+Дополнительные Python-пакеты не нужны.
+Команды ниже выполняются из корня проекта.
 
-Selene is run from the project root, so it automatically uses `selene.toml` and
-the project-local LuaCs standard files.
-
-## Usage
-
-Lint the Lua runtime files:
+Проверка Lua-кода в каталоге по умолчанию:
 
 ```powershell
 python tools/lualint/lualint.py
 ```
 
-Lint a specific Lua file or directory:
+Проверка отдельного файла или каталога:
 
 ```powershell
 python tools/lualint/lualint.py Lua/Autorun
 ```
 
-Pass an extra argument to Selene:
+**Пример:** передача дополнительных аргументов Selene:
 
 ```powershell
 python tools/lualint/lualint.py --selene-arg=--display-style --selene-arg=rich
 ```
 
-Show command help:
+Справка:
 
 ```powershell
 python tools/lualint/lualint.py --help
 ```
 
-## Options
+## Параметры
 
-- `targets`: optional Lua files or directories to lint, relative to the project
-  root. Defaults to `Lua/`.
-- `--selene-arg`: pass one additional argument to Selene. Repeat this option to
-  pass multiple arguments.
-- `-h`, `--help`: show the help text and exit.
+- `targets`: необязательные пути к Lua-файлам или каталогам для проверки,
+  отсчитываемые от корня проекта. По умолчанию: `Lua/`.
+- `--selene-arg`: передать один дополнительный аргумент Selene. Для нескольких
+  аргументов повторите параметр. Значения, начинающиеся с `--`, передавайте через `=`.
+- `-h`, `--help`: показать справку и завершить работу.
 
-## Inputs and Outputs
+## Входные данные и результат
 
-Inputs:
+- `Lua/`: каталог Lua-кода для проверки по умолчанию.
+- `selene.toml`: правила проверки и выбранное описание API LuaCs.
+- `selene_std_luacs.yml`: объединённые глобальные имена клиента и сервера,
+  а также расширения стандартной библиотеки LuaCs.
+- `bin/selene.exe`: исполняемый файл Selene.
 
-- `Lua/`: default Lua runtime directory to lint.
-- `selene.toml`: lint rules and selected LuaCs standard.
-- `selene_std_luacs_client.yml`: client-side LuaCs standard used by the current
-  Selene configuration.
-- `selene_std_luacs_server.yml`: alternate server-side LuaCs standard.
-- `bin/selene.exe`: project-local Selene executable.
+Скрипт выводит диагностику Selene в консоль и возвращает его код завершения.
+Исходные Lua-файлы не изменяются, в том числе при повторном запуске.
 
-Outputs:
+Пути вычисляются относительно расположения скрипта, поэтому его нужно сохранять
+в `tools/lualint/lualint.py`. Относительные пути к проверяемым файлам всегда
+отсчитываются от корня проекта, независимо от рабочего каталога при запуске.
 
-- The script prints Selene diagnostics to the console.
-- It does not modify Lua source files.
-- The process exits with Selene's exit code.
+## Границы проверки и обновление std
 
-## Notes
+Selene обнаруживает неизвестные имена, случайные глобальные присваивания и обычные
+ошибки Lua. Смешанные файлы с `if CLIENT` / `if SERVER` используют одно окружение;
+сторону выполнения Selene не проверяет. Игровые объекты объявлены как `any`,
+поэтому существование их методов, типы и сигнатуры также не проверяются.
+Подробные аннотации и настройки Lua Language Server используются отдельно.
 
-The script resolves paths relative to its own location and expects to remain at
-`tools/lualint/lualint.py`.
+Штатные функции проверяются встроенным `lua52`; расширения `math`, `string`
+и `debug` добавлены отдельными полями. Правила `undefined_variable`,
+`unscoped_variables` и `incorrect_standard_library_use` включены.
+
+При обновлении LuaCs сверяйте `selene_std_luacs.yml` с клиентскими и серверными аннотациями в `.vscode/luacs-annotations/Library/`. Профиль подключается через `selene.toml`. Описания C# API прежней реализации сохранены в `archive/` и не подключаются к линтеру.
+
+Контрольные примеры с реальным Selene:
+
+```powershell
+python -B -m unittest discover -s tools/lualint -p 'test_*.py' -v
+```

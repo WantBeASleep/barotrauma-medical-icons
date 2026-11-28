@@ -12,14 +12,25 @@ STYLUA = PROJECT_ROOT / "bin" / "stylua.exe"
 LUA_DIR = "Lua"
 
 
+class RussianHelpFormatter(argparse.HelpFormatter):
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, prefix="Использование: ")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run StyLua for the project's Lua runtime files in Lua/."
+        description="Форматирование Lua-кода проекта в Lua/ с помощью StyLua.",
+        add_help=False,
+        formatter_class=RussianHelpFormatter,
     )
-    parser.add_argument(
+    options = parser.add_argument_group("Параметры")
+    options.add_argument(
+        "-h", "--help", action="help", help="Показать справку и завершить работу."
+    )
+    options.add_argument(
         "--check",
         action="store_true",
-        help="Check formatting and print a diff without rewriting files.",
+        help="Проверить форматирование и показать различия без изменения файлов.",
     )
     return parser.parse_args()
 
@@ -28,7 +39,7 @@ def main() -> int:
     args = parse_args()
 
     if not STYLUA.is_file():
-        print(f"StyLua executable not found at {STYLUA}", file=sys.stderr)
+        print(f"Исполняемый файл StyLua не найден: {STYLUA}", file=sys.stderr)
         return 1
 
     command = [str(STYLUA), "--verify"]

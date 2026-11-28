@@ -1,4 +1,0 @@
-interface:
-  display_name: "Barotrauma Code Style"
-  short_description: "Readable LuaCs code contracts"
-  default_prompt: "Use $barotrauma-code-style when writing or refactoring Barotrauma LuaCs mod code."

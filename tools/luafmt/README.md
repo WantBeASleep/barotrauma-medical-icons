@@ -1,55 +1,47 @@
 # luafmt
 
-Run the local StyLua formatter for the Medical Icons Lua runtime files.
+Форматирование и проверка Lua-кода в `Lua/` с помощью локального
+`bin/stylua.exe`. StyLua запускается из корня проекта и учитывает `.styluaignore`,
+в том числе исключения для сгенерированных файлов.
 
-## Purpose
+## Запуск
 
-This script formats or checks the Lua runtime code under `Lua/` using the
-project-local StyLua binary at `bin/stylua.exe`. It exists so formatting can be
-run from one stable project command without hard-coded absolute paths. StyLua is
-run from the project root with the relative `Lua` path so `.styluaignore` is
-applied to generated runtime files.
+Нужны Python 3.7 или новее и `bin/stylua.exe`. Дополнительные Python-пакеты не нужны.
+Команды ниже выполняются из корня проекта.
 
-## Usage
-
-Format the Lua runtime files:
+Форматирование с перезаписью файлов:
 
 ```powershell
 python tools/luafmt/luafmt.py
 ```
 
-Check formatting and print a diff without rewriting files:
+Проверка форматирования с выводом различий без изменения файлов:
 
 ```powershell
 python tools/luafmt/luafmt.py --check
 ```
 
-Show command help:
+Справка:
 
 ```powershell
 python tools/luafmt/luafmt.py --help
 ```
 
-## Options
+## Параметры
 
-- `--check`: check formatting and print a diff without rewriting files.
-- `-h`, `--help`: show the help text and exit.
+- `--check`: проверить форматирование и показать различия без изменения файлов.
+- `-h`, `--help`: показать справку и завершить работу.
 
-## Inputs and Outputs
+## Входные данные и результат
 
-Inputs:
+- `Lua/`: каталог Lua-кода для форматирования или проверки.
+- `.styluaignore`: правила исключения файлов.
+- `bin/stylua.exe`: исполняемый файл StyLua.
 
-- `Lua/`: Lua runtime files to format or check.
-- `.styluaignore`: project ignore patterns used by StyLua.
-- `bin/stylua.exe`: project-local StyLua executable.
+Без `--check` скрипт может перезаписать файлы в `Lua/`, в том числе при повторном
+запуске. В режиме `--check` он только выводит различия. Файлы, соответствующие
+правилам `.styluaignore`, пропускаются. Код завершения передаётся от StyLua.
 
-Outputs:
-
-- Default mode may rewrite Lua files under `Lua/`.
-- `--check` mode only reports formatting differences and leaves files unchanged.
-- Files matched by `.styluaignore`, such as generated Lua data, are skipped.
-
-## Notes
-
-The script resolves paths relative to its own location and expects to remain at
-`tools/luafmt/luafmt.py`.
+Пути вычисляются относительно расположения скрипта, поэтому его нужно сохранять
+в `tools/luafmt/luafmt.py`. Рабочий каталог, из которого вызван скрипт, на выбор
+обрабатываемых файлов не влияет.

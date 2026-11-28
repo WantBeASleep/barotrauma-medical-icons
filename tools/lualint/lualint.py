@@ -12,21 +12,35 @@ SELENE = PROJECT_ROOT / "bin" / "selene.exe"
 DEFAULT_TARGET = "Lua"
 
 
+class RussianHelpFormatter(argparse.HelpFormatter):
+    def add_usage(self, usage, actions, groups, prefix=None):
+        super().add_usage(usage, actions, groups, prefix="Использование: ")
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run Selene for the project's Lua runtime files."
+        description="Статическая проверка Lua-кода проекта с помощью Selene.",
+        add_help=False,
+        formatter_class=RussianHelpFormatter,
     )
-    parser.add_argument(
+    positional = parser.add_argument_group("Позиционные аргументы")
+    options = parser.add_argument_group("Параметры")
+    options.add_argument(
+        "-h", "--help", action="help", help="Показать справку и завершить работу."
+    )
+    positional.add_argument(
         "targets",
         nargs="*",
         default=[DEFAULT_TARGET],
-        help="Lua files or directories to lint, relative to the project root. Defaults to Lua/.",
+        metavar="ПУТЬ",
+        help="Lua-файлы или каталоги для проверки относительно корня проекта. По умолчанию: Lua/.",
     )
-    parser.add_argument(
+    options.add_argument(
         "--selene-arg",
         action="append",
         default=[],
-        help="Additional argument to pass to Selene. Repeat for multiple arguments.",
+        metavar="АРГУМЕНТ",
+        help="Дополнительный аргумент Selene. Для нескольких аргументов повторите параметр.",
     )
     return parser.parse_args()
 
@@ -35,7 +49,7 @@ def main() -> int:
     args = parse_args()
 
     if not SELENE.is_file():
-        print(f"Selene executable not found at {SELENE}", file=sys.stderr)
+        print(f"Исполняемый файл Selene не найден: {SELENE}", file=sys.stderr)
         return 1
 
     command = [str(SELENE), *args.selene_arg, *args.targets]
