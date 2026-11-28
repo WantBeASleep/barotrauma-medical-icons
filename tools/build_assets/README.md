@@ -1,85 +1,43 @@
-# Build Assets
+# Сборка ассетов
 
-## Purpose
+Утилита упаковывает `source/texturepacks` в атласы иконок/спрайтов, а `source/overlaypacks` — в атласы оверлеев. Она сохраняет координаты прямоугольников, индексы паков и копирует JSON привязок предметов. Исходные PNG не меняются; иконки приводятся к 64×64, спрайты и оверлеи сохраняют исходный размер.
 
-Builds runtime texturepack and overlaypack assets from `source` into `assets`.
+## Требования и запуск
 
-The script packs every source texturepack into separate item icon and sprite atlases, writes an item atlas JSON file with atlas rectangles, packs every overlaypack into an overlay atlas, and copies item overlay JSON files from `source/overlaypacks`.
-
-It also writes simple package indexes:
-
-- `assets/texturepacks/index.json`
-- `assets/overlaypacks/index.json`
-
-## Usage
-
-Default build:
+Нужны Python 3.11+ и Pillow **13.0.0**. Команды выполняются из корня репозитория:
 
 ```powershell
-python tools/build_assets/build_assets.py
-```
-
-Preview planned writes without changing files:
-
-```powershell
+python -m pip install --target _vendor Pillow==13.0.0
+python tools/build_assets/build_assets.py --help
 python tools/build_assets/build_assets.py --dry-run
+python tools/build_assets/build_assets.py --assets-dir .superpowers/rebuilt-assets --clean
 ```
 
-Rebuild generated asset folders from scratch:
+`_vendor` общий для проектных утилит; автоматической установки зависимостей нет. Справка и импорт модуля не требуют Pillow или входных файлов.
+
+`--texturepacks-dir` и `--overlaypacks-dir` меняют источники, `--assets-dir` — выход. По умолчанию это `source/texturepacks`, `source/overlaypacks` и `assets` относительно корня проекта; явно заданные относительные пути отсчитываются от текущего каталога. `--sprite-atlas-width` и `--overlay-atlas-width` по умолчанию равны 512, должны быть положительными и округляются вверх до кратного 4. `--verbose` выводит итоги по пакам. Полная справка — в `--help`.
+
+## Входы и выходы
+
+| Источник | Результат |
+| --- | --- |
+| `source/texturepacks/<пак>/<текстура>/items/<предмет>/icon.png` | `assets/texturepacks/<пак>/icons.png` |
+| `source/texturepacks/<пак>/<текстура>/items/<предмет>/sprite.png` | `assets/texturepacks/<пак>/sprites.png` и `item_atlas.json` |
+| `source/overlaypacks/<пак>/overlays/*.png` | `assets/overlaypacks/<пак>/atlas.png` и `overlay_atlas.json` |
+| `source/overlaypacks/<пак>/item_overlays/<текстурпак>.json` | `assets/overlaypacks/<пак>/item_overlays/<текстурпак>.json` |
+
+В обоих выходных каталогах создаётся `index.json`. Привязки должны покрывать все текстурпаки и ссылаться на существующие предметы и оверлеи; идентификаторы предметов внутри текстурпака уникальны.
+
+## Перезапись и проверка
+
+До первой записи полностью проверяются изображения, размеры атласов и привязки. `--dry-run` выполняет ту же проверку и показывает план, не создавая даже временных каталогов.
+
+Обычный запуск заменяет сгенерированные файлы, сохраняя дополнительные файлы в выходных поддеревьях. `--clean` явно заменяет **целиком** `texturepacks/` и `overlaypacks/` внутри выбранного `--assets-dir`, включая устаревшие файлы в них. Остальные подкаталоги, в частности `assets/texts` и `assets/ui`, не затрагиваются. Для проверки используйте отдельный выходной каталог.
+
+Сначала результат собирается в собственном временном каталоге рядом с выходом. Затем оба поддерева заменяются с резервированием прежних данных; при ошибке записи выполняется откат. Если сам откат невозможен, сообщение указывает сохранённый резервный каталог. Проверка разрешённых путей запрещает выход через ссылки и пересечение выходов с исходниками. Прерывание процесса между двумя заменами не поддерживает автоматическое восстановление.
+
+Регрессионные проверки используют временные исходники и выходы:
 
 ```powershell
-python tools/build_assets/build_assets.py --clean
+python -B -m unittest discover -s tools/build_assets -p test_build_assets.py -v
 ```
-
-Use custom atlas widths:
-
-```powershell
-python tools/build_assets/build_assets.py --sprite-atlas-width 1024 --overlay-atlas-width 256
-```
-
-## Options
-
-- `--texturepacks-dir DIR` reads texturepacks from `DIR`. Default: `source/texturepacks`.
-- `--overlaypacks-dir DIR` reads overlaypacks from `DIR`. Default: `source/overlaypacks`.
-- `--assets-dir DIR` writes generated assets under `DIR`. Default: `assets`.
-- `--sprite-atlas-width PX` sets the preferred shelf width for `sprites.png`. Default: `512`.
-- `--overlay-atlas-width PX` sets the preferred shelf width for overlaypack `atlas.png`. Default: `512`.
-- `--clean` removes generated `assets/texturepacks` and `assets/overlaypacks` before writing.
-- `--dry-run` validates inputs and reports writes without changing files.
-- `--verbose` prints additional pack summaries.
-
-## Inputs And Outputs
-
-Texturepack inputs:
-
-- `source/texturepacks/<texturepack_name>/<texture_name>/items/<item>/icon.png`
-- `source/texturepacks/<texturepack_name>/<texture_name>/items/<item>/sprite.png`
-
-Texturepack outputs:
-
-- `assets/texturepacks/index.json`
-- `assets/texturepacks/<texturepack_name>/icons.png`
-- `assets/texturepacks/<texturepack_name>/sprites.png`
-- `assets/texturepacks/<texturepack_name>/item_atlas.json`
-
-Overlaypack inputs:
-
-- `source/overlaypacks/<overlaypack_name>/overlays/*.png`
-- `source/overlaypacks/<overlaypack_name>/item_overlays/<texturepack_name>.json`
-
-Overlaypack outputs:
-
-- `assets/overlaypacks/index.json`
-- `assets/overlaypacks/<overlaypack_name>/atlas.png`
-- `assets/overlaypacks/<overlaypack_name>/overlay_atlas.json`
-- `assets/overlaypacks/<overlaypack_name>/item_overlays/<texturepack_name>.json`
-
-## Notes
-
-- Item icons are packed into 64x64 cells. Non-64x64 source icons produce a warning and are resized in memory for the atlas; source files are not modified.
-- Sprite and overlay atlas dimensions are padded to multiples of 4.
-- `item_atlas.json` stores each item's icon and sprite rectangles inside the texturepack atlases.
-- `overlay_atlas.json` stores each overlay's rectangle inside the overlaypack atlas.
-- Each overlaypack must provide one item overlay JSON file for every discovered texturepack.
-- Item overlay JSON files must be arrays of objects with `overlay` and `item` string fields. Referenced overlays and texturepack items are checked, then files are copied unchanged.
-- Overlaypacks are not restricted to specific texturepacks by the build pipeline. Runtime/user settings decide which overlaypacks are active.
