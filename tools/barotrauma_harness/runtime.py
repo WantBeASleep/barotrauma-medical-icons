@@ -417,11 +417,15 @@ class Runtime:
             stage = self.path / ('.sync-' + uuid.uuid4().hex)
             backup = stage / 'backup'
             installed = []
+            preserve_backup = False
             previous_snapshot = read_json(self.path / 'snapshot.json')
             try:
                 stage.mkdir()
                 for source, target in sources:
                     copy_tree(source, stage / target.relative_to(self.path))
+                    manifest = 'filelist.xml' if target.name != 'harness-core' else Path(meta['profile']['core']).name
+                    if not (stage / target.relative_to(self.path) / manifest).is_file():
+                        raise UserError(f'Манифест исчез при подготовке снимка: {source}')
                 configure(stage, meta['profile'], approval_root=self.path)
                 relative_paths = [target.relative_to(self.path) for _, target in sources]
                 relative_paths += [Path(name) for name in ('config_player.xml', 'serversettings.xml', 'Data/approvedassemblies.xml')]
@@ -439,16 +443,25 @@ class Runtime:
                     new.rename(target)
                 atomic_json(self.path / 'snapshot.json', self.snapshot())
                 atomic_json(self.path / 'instance.json', {**meta, 'ready': True})
-            except (OSError, UserError):
+            except (OSError, UserError) as error:
+                rollback_errors = []
                 for target, saved, had_target in reversed(installed):
-                    safe_remove(target, self.path)
-                    if had_target:
-                        saved.rename(target)
+                    try:
+                        safe_remove(target, self.path)
+                        if had_target:
+                            saved.rename(target)
+                    except (OSError, UserError) as rollback_error:
+                        rollback_errors.append(str(rollback_error))
+                if rollback_errors:
+                    preserve_backup = True
+                    atomic_json(self.path / 'instance.json', {**meta, 'ready': False})
+                    raise UserError(f'Откат не завершён; резерв сохранён в {backup}: {rollback_errors}') from error
                 atomic_json(self.path / 'snapshot.json', previous_snapshot)
                 atomic_json(self.path / 'instance.json', meta)
                 raise
             finally:
-                safe_remove(stage, self.path)
+                if not preserve_backup:
+                    safe_remove(stage, self.path)
             return {'action': 'sync', 'ready': True}
 
     def reset(self, dry_run=False):

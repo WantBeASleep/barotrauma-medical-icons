@@ -59,10 +59,18 @@ def tree_files(root: Path, development=True):
     if not root.is_dir():
         raise UserError(f'Каталог источника отсутствует: {root}')
     for parent, directories, files in os.walk(root, followlinks=False):
+        no_links(Path(parent))
         excluded = {'.git', '.vscode', '.codex', '__pycache__', '.superpowers'} if development else set()
         directories[:] = sorted(name for name in directories if name not in excluded)
         for name in directories + files:
-            no_links(Path(parent) / name)
+            candidate = Path(parent) / name
+            try:
+                info = candidate.lstat()
+            except FileNotFoundError:
+                continue
+            linked = bool(info.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT) if os.name == 'nt' else stat.S_ISLNK(info.st_mode)
+            if linked:
+                raise UserError(f'Ссылки/junction не разрешены: {candidate}')
         for name in sorted(files):
             if name != '.git':
                 yield Path(parent) / name

@@ -193,6 +193,13 @@ public static class StartupHook
     static void State(string id, string state, object result = null)
         => Write(Path.Combine(Ipc, id + ".state.json"), new { id, session, state, result, utc = DateTime.UtcNow.ToString("O") });
 
+    static bool DeleteQueue(string path)
+    {
+        try { File.Delete(path); return true; }
+        catch (IOException) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
+    }
+
     static void Finish(bool ok, object value)
     {
         if (!pendingResponse)
@@ -301,17 +308,28 @@ public static class StartupHook
             string id = active.GetProperty("id").GetString();
             if (!RequestId.IsMatch(id) || Path.GetFileName(queued) != id + ".request.json")
                 throw new InvalidDataException("Некорректный ID запроса.");
+            string statePath = Path.Combine(Ipc, id + ".state.json");
+            if (File.Exists(statePath))
+            {
+                using var previous = JsonDocument.Parse(File.ReadAllText(statePath));
+                string priorState = previous.RootElement.GetProperty("state").GetString();
+                if (priorState == "succeeded" || priorState == "failed" || priorState == "expired" || priorState == "abandoned")
+                {
+                    DeleteQueue(queued);
+                    return;
+                }
+            }
             if (active.GetProperty("schema").GetInt32() != 1) throw new InvalidDataException("Неизвестная версия IPC.");
             if (active.GetProperty("instance").GetString() != instance || active.GetProperty("session").GetString() != session || active.GetProperty("owner").GetString() != owner)
             {
-                State(id, "abandoned", "Запрос принадлежит другому стенду, владельцу или запуску."); File.Delete(queued); return;
+                State(id, "abandoned", "Запрос принадлежит другому стенду, владельцу или запуску."); DeleteQueue(queued); return;
             }
             if (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0 > active.GetProperty("expires").GetDouble())
             {
-                State(id, "expired", "Срок начала запроса истёк."); File.Delete(queued); return;
+                State(id, "expired", "Срок начала запроса истёк."); DeleteQueue(queued); return;
             }
+            if (!DeleteQueue(queued)) return;
             activeId = id;
-            File.Delete(queued);
             State(id, "running");
             deadline = DateTime.UtcNow.AddSeconds(active.GetProperty("timeout").GetDouble());
             string valueText = active.GetProperty("value").GetString();

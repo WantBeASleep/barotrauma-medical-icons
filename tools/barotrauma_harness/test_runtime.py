@@ -169,6 +169,44 @@ class RuntimeTests(unittest.TestCase):
             finally:
                 os.rmdir(link)
 
+    def staged_fixture(self):
+        source = self.game/'source'
+        source.mkdir()
+        (source/'filelist.xml').write_text('<contentpackage/>')
+        self.profile['mods'] = [{'path': str(source), 'name': 'mod', 'enabled': True}]
+        self.marker()
+        target = self.runtime.path/'LocalMods/mod'
+        target.mkdir(parents=True)
+        (target/'filelist.xml').write_text('previous')
+        atomic_json(self.runtime.path/'snapshot.json', {'fixture': 'old'})
+        return source,target
+
+    def test_sync_revalidates_staged_manifest_after_source_disappears(self):
+        source,target = self.staged_fixture()
+        original_copy = copy_tree
+        def vanish(src,dst):
+            (source/'filelist.xml').unlink()
+            original_copy(src,dst)
+        with mock.patch.object(self.runtime,'process',return_value=None), mock.patch('runtime.copy_tree',side_effect=vanish):
+            with self.assertRaises(UserError):
+                self.runtime.sync()
+        self.assertEqual((target/'filelist.xml').read_text(),'previous')
+
+    def test_sync_retains_recovery_backup_when_rollback_cannot_restore_target(self):
+        source,target = self.staged_fixture()
+        original_rename = Path.rename
+        def deny_restore(path,destination):
+            if Path(destination)==target and path!=target:
+                raise OSError('Windows target busy')
+            return original_rename(path,destination)
+        with mock.patch.object(self.runtime,'process',return_value=None), mock.patch.object(Path,'rename',deny_restore):
+            with self.assertRaises(UserError):
+                self.runtime.sync()
+        backups=list(self.runtime.path.glob('.sync-*/backup/LocalMods/mod/filelist.xml'))
+        self.assertEqual(len(backups),1)
+        self.assertEqual(backups[0].read_text(),'previous')
+        self.assertFalse(self.runtime.meta()['ready'])
+
 
 if __name__ == '__main__':
     unittest.main()
