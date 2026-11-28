@@ -1,4 +1,5 @@
 local menu_adapter = {}
+local native = require("limanchel.medical_icons.csharp.native.native")
 local localization = require("limanchel.medical_icons.ui.localization.localization")
 local pause_entry = require("limanchel.medical_icons.ui.pause_entry.pause_entry")
 
@@ -10,7 +11,6 @@ end
 function menu_adapter.new()
    local logger = require("limanchel.pkg.logger.v0_1_0.logger")
    local debug_console = static("Barotrauma.DebugConsole")
-   local tool_box = static("Barotrauma.ToolBox")
    local text_manager = static("Barotrauma.TextManager")
    local log = logger.new({
       level = "info",
@@ -27,22 +27,33 @@ function menu_adapter.new()
       log:warning(message)
    end
    function instance.open_url(url)
-      tool_box.OpenFileWithShell(url)
+      native.get("MedicalIcons.V21.Platform.ClientPlatform").OpenUrl(url)
    end
    instance.text = localization.new(function(key)
       return text_manager.Get(key)
    end)
+   local error_box
+   local function close_error()
+      if error_box then
+         error_box.Close()
+         error_box = nil
+      end
+   end
    function instance.show_error(detail)
       instance.log("error", detail)
-      GUI.MessageBox("Medical Icons", instance.text:get("startup_failed", { error = detail }))
+      close_error()
+      error_box = GUI.MessageBox("Medical Icons", instance.text:get("startup_failed", { error = detail }))
+      if GUI.PauseMenu then
+         error_box.RectTransform.Parent = GUI.PauseMenu.RectTransform
+      end
    end
-   local comparer = static("System.StringComparer").OrdinalIgnoreCase
+   local identifier = static("Barotrauma.Identifier")
    local entry = pause_entry.new({
       gui = GUI,
       vector = Vector2,
       is_type = LuaUserData.IsTargetType,
       text_equals = function(left, right)
-         return comparer.Equals(left, right)
+         return identifier(left).Equals(identifier(right))
       end,
       resume_text = function()
          return tostring(text_manager.Get("PauseMenuResume").Value)
@@ -64,6 +75,7 @@ function menu_adapter.new()
    end
    function instance.remove_entry()
       entry:remove()
+      close_error()
    end
    function instance.add_command(name, help, callback)
       Game.AddCommand(name, help, callback)

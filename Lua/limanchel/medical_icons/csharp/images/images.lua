@@ -1,10 +1,9 @@
 local errors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 local images = {}
+local native = require("limanchel.medical_icons.csharp.native.native")
 
 local function native_api()
-   local name = "MedicalIcons.V21.Images.ImageBackend"
-   LuaUserData.RegisterType(name)
-   return LuaUserData.CreateStatic(name)
+   return native.get("MedicalIcons.V21.Images.ImageBackend")
 end
 
 local function protect(action)

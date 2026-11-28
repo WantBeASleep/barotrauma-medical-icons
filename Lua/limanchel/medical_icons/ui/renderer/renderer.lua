@@ -1,13 +1,11 @@
 local renderer = {}
+local native = require("limanchel.medical_icons.csharp.native.native")
 local Painter = {}
 local Painter_mt = { __index = Painter }
 local CACHE_LIMIT = 6
 
 local function native_api()
-   for _, name in ipairs({ "ImageBackend", "PreviewRenderer", "PreviewSurface" }) do
-      LuaUserData.RegisterType("MedicalIcons.V21.Images." .. name)
-   end
-   local backend = LuaUserData.CreateStatic("MedicalIcons.V21.Images.ImageBackend")
+   local backend = native.get("MedicalIcons.V21.Images.ImageBackend")
    return {
       create_renderer = function()
          return backend.CreatePreviewRenderer()

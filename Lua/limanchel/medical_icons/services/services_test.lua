@@ -81,7 +81,7 @@ busted.describe("Холодный клиентский конвейер", functi
       local types = {
          ["MedicalIcons.V21.Files.TextFiles"] = text_files,
          ["MedicalIcons.V21.Images.ImageBackend"] = backend,
-         ["Barotrauma.SaveUtil"] = { DefaultSaveFolder = "C:/Profile" },
+         ["MedicalIcons.V21.Platform.ClientPlatform"] = { DefaultSaveFolder = "C:/Profile" },
          ["Barotrauma.ItemPrefab"] = { Prefabs = function() end },
          ["Barotrauma.Item"] = { ItemList = function() end },
       }

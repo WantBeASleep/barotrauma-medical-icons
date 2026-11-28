@@ -3,6 +3,7 @@
 ---@field x number
 ---@field y number
 ---@class medical_icons.SpriteSpec
+---@field owned_lifetime {removed:boolean}? Непрозрачный общий маркер срока жизни своей иконки из read_sprites; сохраняется по ссылке.
 ---@field object any? Объект snapshot для восстановления на месте; текущая чужая ссылка prefab сохраняется. Без object меняется текущий Sprite.
 ---@field path string
 ---@field rect {x: integer,y: integer,width: integer,height: integer}
@@ -26,7 +27,7 @@
 ---@field list_prefabs fun(): medical_icons.PrefabEntry[]
 ---@field list_items fun(): any[]
 ---@field read_sprites fun(prefab: medical_icons.PrefabEntry): medical_icons.SpriteSet
----@field write_sprites fun(prefab: medical_icons.PrefabEntry, spec: medical_icons.SpriteSet) Исходный nil освобождает только свою созданную иконку; поле обнуляется только если всё ещё указывает на неё.
+---@field write_sprites fun(prefab: medical_icons.PrefabEntry, spec: medical_icons.SpriteSet) Исходный nil освобождает только свою созданную иконку; поле обнуляется только если всё ещё указывает на неё. Snapshot удалённой своей иконки пересоздаётся в пустом слоте; текущая чужая замена сохраняется.
 ---@field item_id fun(item: any): string
 ---@field read_holdable fun(item: any): medical_icons.HoldableSpec?
 ---@field write_holdable fun(item: any, spec: medical_icons.HoldableSpec)

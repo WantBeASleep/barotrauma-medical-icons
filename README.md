@@ -2,7 +2,7 @@
 
 Клиентский мод Barotrauma: выбор базового текстурпака, редактируемые слои оверлеев, предпросмотр и применение к инвентарным иконкам, мировым спрайтам и удерживаемым предметам. Это DEV-вариант с исходниками в `source/` и `CSharp/`, без релизной упаковки.
 
-Включите этот локальный пакет вместо Workshop Medical Icons и клиентский LuaCs с разрешёнными C#-скриптами. Целевая платформа — Windows Barotrauma 1.15.33.2 / LuaCs 1.0.121. Начните игру или редактор и откройте **Medical Icons** из меню паузы либо командой `medical_icons`. [Управление меню](docs/features/menu/README.md).
+Включите этот локальный пакет вместо Workshop Medical Icons и клиентский LuaCs с разрешёнными C#-скриптами. Целевая платформа — Windows Barotrauma 1.15.33.2 / LuaCs 1.0.121. Lua sandbox можно оставить включённым. Начните игру или редактор и откройте **Medical Icons** из меню паузы либо командой `medical_icons`. [Управление меню](docs/features/menu/README.md).
 
 Настройки v3 сохраняются в `<Game.SaveFolder>/ModFiles/medical-icons/settings.json`; прежний файл `ModConfigs/medical-icons/settings.json` только читается для миграции. [Поведение конвейера и восстановление](docs/features/runtime/README.md).
 

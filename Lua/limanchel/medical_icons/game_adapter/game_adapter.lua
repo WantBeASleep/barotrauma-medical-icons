@@ -7,14 +7,16 @@ local function point(value)
 end
 
 ---@param sprite any
+---@param owned_lifetime table?
 ---@return table?
-local function snapshot(sprite)
+local function snapshot(sprite, owned_lifetime)
    if not sprite then
       return
    end
    local rect = sprite.SourceRect
    return {
       object = sprite,
+      owned_lifetime = owned_lifetime,
       path = sprite.FullPath,
       rect = { x = rect.X, y = rect.Y, width = rect.Width, height = rect.Height },
       origin = point(sprite.RelativeOrigin),
@@ -101,30 +103,42 @@ function game_adapter.new(report_error, environment)
       return result
    end
    function api.read_sprites(entry)
-      return { icon = snapshot(entry.reference.InventoryIcon), world = snapshot(entry.reference.Sprite) }
+      local prefab = entry.reference
+      local owned = created_icons[prefab]
+      local lifetime = owned and owned.sprite == prefab.InventoryIcon and owned.lifetime or nil
+      return { icon = snapshot(prefab.InventoryIcon, lifetime), world = snapshot(prefab.Sprite) }
    end
    function api.write_sprites(entry, spec)
       local prefab = entry.reference
       if spec.icon then
+         local removed = spec.icon.owned_lifetime and spec.icon.owned_lifetime.removed
          local icon = spec.icon.object or prefab.InventoryIcon
-         if not icon then
-            local rect = spec.icon.rect
-            local sprite = environment.sprite(
-               spec.icon.path,
-               environment.rectangle(rect.x, rect.y, rect.width, rect.height),
-               environment.vector(spec.icon.origin.x, spec.icon.origin.y),
-               spec.icon.rotation
-            )
-            prefab.set_InventoryIcon(sprite)
-            created_icons[prefab] = sprite
-            icon = sprite
+         if removed then
+            icon = prefab.InventoryIcon
          end
-         replace(environment, icon, spec.icon)
+         local owned = created_icons[prefab]
+         local foreign = removed and icon and (not owned or owned.sprite ~= icon)
+         if not foreign then
+            if not icon then
+               local rect = spec.icon.rect
+               local sprite = environment.sprite(
+                  spec.icon.path,
+                  environment.rectangle(rect.x, rect.y, rect.width, rect.height),
+                  environment.vector(spec.icon.origin.x, spec.icon.origin.y),
+                  spec.icon.rotation
+               )
+               prefab.set_InventoryIcon(sprite)
+               created_icons[prefab] = { sprite = sprite, lifetime = { removed = false } }
+               icon = sprite
+            end
+            replace(environment, icon, spec.icon)
+         end
       elseif created_icons[prefab] then
          local owned = created_icons[prefab]
-         owned.Remove()
+         owned.sprite.Remove()
+         owned.lifetime.removed = true
          created_icons[prefab] = nil
-         if prefab.InventoryIcon == owned then
+         if prefab.InventoryIcon == owned.sprite then
             prefab.set_InventoryIcon(nil)
          end
       end

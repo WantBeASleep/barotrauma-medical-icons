@@ -2,7 +2,7 @@ local busted = require("busted")
 local assert = require("luassert")
 local module = require("limanchel.medical_icons.game_adapter.game_adapter")
 
-local function fixture()
+local function fixture(sprite_factory)
    local function vector(x, y)
       return { X = x, Y = y }
    end
@@ -20,9 +20,11 @@ local function fixture()
       Loaded = true,
    }
    function sprite.DisposeTexture()
+      assert.is_not_true(sprite.removed)
       sprite.Loaded = false
    end
    function sprite.Init(path, rect, origin, offset, rotation)
+      assert.is_not_true(sprite.removed)
       sprite.FullPath, sprite.SourceRect, sprite.RelativeOrigin, sprite.offset, sprite.rotation =
          path, rect, origin, offset, rotation
       sprite.size = vector(rect.Width, rect.Height)
@@ -35,6 +37,7 @@ local function fixture()
    sprite.removals = 0
    function sprite.Remove()
       sprite.removals = sprite.removals + 1
+      sprite.removed, sprite.Loaded = true, false
    end
    local native = {
       IsRegistered = function()
@@ -66,7 +69,7 @@ local function fixture()
       lua = native,
       vector = vector,
       rectangle = rectangle,
-      sprite = function()
+      sprite = sprite_factory or function()
          return sprite
       end,
       game = {
@@ -189,6 +192,136 @@ busted.describe("Владение Sprite при восстановлении", f
          assert.are.same({ X = 32, Y = 40 }, saved.size)
          assert.are.equal(0, saved.removals)
          assert.are.equal(0, foreign.removals)
+      end
+   )
+end)
+
+local function absent_icon_fixture()
+   local created = {}
+   local api, entry = fixture(function()
+      local _, _, sprite = fixture()
+      created[#created + 1] = sprite
+      return sprite
+   end)
+   local desired = api.read_sprites(entry)
+   desired.icon.object, desired.world = nil, nil
+   desired.icon.path = "pack-a.png"
+   entry.reference.InventoryIcon, entry.reference.Sprite = nil, nil
+   local original = api.read_sprites(entry)
+   api.write_sprites(entry, desired)
+   return api, entry, created, original, api.read_sprites(entry)
+end
+
+busted.describe("Откат после удаления собственной иконки", function()
+   busted.it(
+      "воссоздаёт removed snapshot в пустом слоте после ошибки следующего prefab",
+      function()
+         local api, entry, created, original, applied = absent_icon_fixture()
+         local changed = pcall(function()
+            api.write_sprites(entry, original)
+            error("next prefab failed")
+         end)
+         assert.is_false(changed)
+         assert.is_nil(entry.reference.InventoryIcon)
+         assert.are.equal(1, created[1].removals)
+         local restored, cause = pcall(api.write_sprites, entry, applied)
+         assert.is_true(restored, tostring(cause))
+         assert.are.equal(2, #created)
+         assert.are.equal(created[2], entry.reference.InventoryIcon)
+         assert.are_not.equal(created[1], entry.reference.InventoryIcon)
+         assert.are.equal("pack-a.png", created[2].FullPath)
+         assert.are.same({ X = 32, Y = 40 }, created[2].size)
+         assert.are.equal(applied.icon.depth, created[2].Depth)
+         assert.is_true(created[2].Loaded)
+         api.write_sprites(entry, applied)
+         assert.are.equal(2, #created)
+         assert.are.equal(1, created[1].removals)
+         api.write_sprites(entry, original)
+         api.write_sprites(entry, original)
+         assert.is_nil(entry.reference.InventoryIcon)
+         assert.are.equal(1, created[1].removals)
+         assert.are.equal(1, created[2].removals)
+      end
+   )
+
+   busted.it(
+      "removed snapshot не затрагивает чужую иконку, занявшую слот",
+      function()
+         local api, entry, created, original, applied = absent_icon_fixture()
+         api.write_sprites(entry, original)
+         local _, _, foreign = fixture()
+         foreign.FullPath = "foreign.png"
+         entry.reference.InventoryIcon = foreign
+         local restored, cause = pcall(api.write_sprites, entry, applied)
+         assert.is_true(restored, tostring(cause))
+         assert.are.equal(foreign, entry.reference.InventoryIcon)
+         assert.are.equal("foreign.png", foreign.FullPath)
+         assert.are.equal(0, foreign.removals)
+         assert.are.equal(1, created[1].removals)
+         assert.are.equal(1, #created)
+      end
+   )
+end)
+
+busted.describe("Транзакция application с собственной иконкой адаптера", function()
+   busted.it(
+      "Apply B возвращает Apply A после удаления A-only icon и ошибки следующего prefab",
+      function()
+         local created = {}
+         local api, first = fixture(function()
+            local _, _, sprite = fixture()
+            created[#created + 1] = sprite
+            return sprite
+         end)
+         first.reference.InventoryIcon = nil
+         local _, second = fixture()
+         second.id = "b"
+         api.list_prefabs = function()
+            return { first, second }
+         end
+         api.list_items = function()
+            return {}
+         end
+         local function metadata(id)
+            return {
+               item = id,
+               texture = "plain",
+               icon_x = 0,
+               icon_y = 0,
+               icon_width = 16,
+               icon_height = 16,
+               sprite_x = 0,
+               sprite_y = 0,
+               sprite_width = 16,
+               sprite_height = 16,
+            }
+         end
+         local app = require("limanchel.medical_icons.application.application").new({
+            registry = {
+               texturepacks = {
+                  first = { sprites_path = "first-world.png", item_atlas = { metadata("a") } },
+                  second = { sprites_path = "missing.png", item_atlas = { metadata("b") } },
+               },
+            },
+            game = api,
+            appearance = { get = function() end },
+         })
+         assert.is_true(app:apply({ texturepack = "first", icon_atlas_path = "first-icons.png" }))
+         assert.are.equal(1, #created)
+         local applied, err = app:apply({ texturepack = "second", icon_atlas_path = "second-icons.png" })
+         assert.is_nil(applied)
+         assert.matches("missing.png", err:error(), 1, true)
+         assert.are.equal(2, #created)
+         assert.are.equal(created[2], first.reference.InventoryIcon)
+         assert.are.equal("first-icons.png", first.reference.InventoryIcon.FullPath)
+         assert.is_true(first.reference.InventoryIcon.Loaded)
+         assert.are.equal("first-world.png", first.reference.Sprite.FullPath)
+         assert.are.equal("original.png", second.reference.InventoryIcon.FullPath)
+         assert.are.equal(1, created[1].removals)
+         assert.is_true(app:stop())
+         assert.is_nil(first.reference.InventoryIcon)
+         assert.are.equal(1, created[1].removals)
+         assert.are.equal(1, created[2].removals)
       end
    )
 end)

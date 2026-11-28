@@ -3,7 +3,7 @@
 ---@field gui table Нативный GUI клиента.
 ---@field vector fun(x: number, y: number): any
 ---@field is_type fun(value: any, type_name: string): boolean
----@field text_equals fun(left:string,right:string):boolean Нативный OrdinalIgnoreCase, поддерживающий кириллицу.
+---@field text_equals fun(left:string,right:string):boolean Нативный компаратор Identifier, поддерживающий кириллицу.
 ---@field resume_text fun(): string Локализованная подпись штатной кнопки продолжения.
 ---@class medical_icons.ui.PauseEntry
 ---@field api medical_icons.ui.PauseEntryAPI

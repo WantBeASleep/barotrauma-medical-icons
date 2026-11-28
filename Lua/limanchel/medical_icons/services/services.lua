@@ -11,22 +11,19 @@ local game_adapter = require("limanchel.medical_icons.game_adapter.game_adapter"
 local appearance = require("limanchel.medical_icons.appearance.appearance")
 local controller = require("limanchel.medical_icons.controller.controller")
 
-local function static(name)
-   LuaUserData.RegisterType(name)
-   return LuaUserData.CreateStatic(name)
-end
+local native = require("limanchel.medical_icons.csharp.native.native")
 
 function services.new(mod_path, menu)
    menu = menu or menu_adapter.new()
    local instance = { log = menu.log, notify = menu.notify, open_url = menu.open_url, text = menu.text }
-   local save_util = static("Barotrauma.SaveUtil")
+   local save_util = native.get("MedicalIcons.V21.Platform.ClientPlatform")
    local function decode_json(content)
       return json.parse(content)
    end
    local function encode_json(value)
       return json.serialize(value)
    end
-   local image_api = static("MedicalIcons.V21.Images.ImageBackend")
+   local image_api = native.get("MedicalIcons.V21.Images.ImageBackend")
    instance.registry = catalog
       .new({
          mod_path = mod_path,
@@ -41,7 +38,7 @@ function services.new(mod_path, menu)
          end,
       })
       :load()
-   local text_files = static("MedicalIcons.V21.Files.TextFiles")
+   local text_files = native.get("MedicalIcons.V21.Files.TextFiles")
    local paths = {
       save_path = text_files.GetFullPath(Game.SaveFolder),
       default_save_path = text_files.GetFullPath(save_util.DefaultSaveFolder),
