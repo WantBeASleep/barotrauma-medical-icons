@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>MedicalIconsDevHook</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="DevStartupHook.cs" />
+    <Reference Include="0Harmony"><HintPath>$(GameRoot)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoGame.Framework.Windows.NetStandard"><HintPath>$(GameRoot)/MonoGame.Framework.Windows.NetStandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="XNATypes"><HintPath>$(GameRoot)/XNATypes.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

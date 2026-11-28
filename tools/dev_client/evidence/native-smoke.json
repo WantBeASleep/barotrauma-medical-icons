@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-28",
+  "gameVersion": "1.15.33.2",
+  "luaCsVersion": "1.0.121",
+  "luaCsCommit": "9a0a459131",
+  "originalGameSha256": "1F84417676AFCD4092902AA8E120A6C6306B2BD52812B1F1A85739F262549ACB",
+  "resolution": [1280, 720],
+  "language": "Russian",
+  "isolation": {
+    "screen": "GameScreen",
+    "luaCsState": "Running",
+    "saveFolder": "<runtime>/Profile/Daedalic Entertainment GmbH/Barotrauma",
+    "defaultSaveFolder": "<runtime>/Profile/Daedalic Entertainment GmbH/Barotrauma",
+    "patchedSaveUtilCalls": 1
+  },
+  "imageBackend": {
+    "nativeCompose": true,
+    "rgbaMatched": 8,
+    "rgbaExpected": 8,
+    "size": [4, 2],
+    "fingerprint": "38c4e0aeccc39167ff17567e2e9698529b1e718cef2a6bf58cadeb4d92bb8f73"
+  },
+  "guiView": {
+    "layers": 6,
+    "scroll": 1,
+    "callbacks": {"apply": 1, "cancel": 1, "reset": 1, "select_item": 1},
+    "scaleOnMoved": true,
+    "positionSelectItem": true
+  },
+  "controller": {
+    "startupWarning": null,
+    "cancel": true,
+    "resetDraftOnly": true,
+    "apply": true,
+    "persistedTexturepack": "vanilla",
+    "persistedScale": 1.5,
+    "repeatedApplySignature": "934e74d65eb0d2c693f14b45e89a0ce3efaf0e88db909d3e46bfa717b6b45f16",
+    "fullProcessRestartRestored": true
+  },
+  "stopRestore": {"prefabs": 36, "liveHoldables": 16, "objectsPreserved": true, "subscriptionRemoved": true},
+  "holdables": {
+    "existingAndVanillaRestore": true,
+    "futureItemCreatedHook": true,
+    "groups": {
+      "ampoule": {"item": "adrenaline", "angle": 7, "handle1": [-3, -7], "handle2": [-3, -7]},
+      "pocket_injector": {"item": "combatstimulantsyringe", "angle": 7, "handle1": [-2, -8], "handle2": [-2, -8]},
+      "vial": {"item": "antinarc", "angle": 7, "handle1": [-2, -9], "handle2": [-2, -9]}
+    }
+  },
+  "customSavePath": {"utf8": true, "replaced": true, "legacyUnchanged": true, "temporaryFiles": 0},
+  "saveFailure": {"acceptedPreserved": true, "artifactPreserved": true, "filePreserved": true, "nativePrefabsRolledBack": 36},
+  "screenshots": [
+    "DevIpc/92a7952f431f4f75a2909fa76c35c5ed.png",
+    "DevIpc/504417d2a32f4ac9b11e67f4f88f4a10.png",
+    "DevIpc/7c58913b2baa4f41ac9d18961d138c24.png",
+    "DevIpc/06daea0129c7424aad75980e8b610520.png"
+  ],
+  "limitations": ["Промежуточный UI до итоговых размеров кнопок и composited preview", "Матрица RU/EN и 1920×1080 ещё не выполнена этим smoke", "Сравнивались RelativeOrigin и size; отдельный искусственный XML edge case не создавался"]
+}

@@ -1,0 +1,19 @@
+---
+# Только тестовая VM стенда; в поставляемом autorun этих глобальных переменных нет.
+globals:
+  MEDICAL_ICONS_DEV_APP:
+    any: true
+  MEDICAL_ICONS_DEV_VIEW:
+    any: true
+  MEDICAL_ICONS_DEV_RUNTIME:
+    any: true
+  MEDICAL_ICONS_DEV_CONTROLLER_MODE:
+    any: true
+  MEDICAL_ICONS_DEV_HOLDABLES:
+    any: true
+  MEDICAL_ICONS_DEV_HOLDABLES_MODE:
+    any: true
+  MEDICAL_ICONS_DEV_LONG_LABELS:
+    any: true
+  MEDICAL_ICONS_DEV_WORLD_ITEMS:
+    any: true
