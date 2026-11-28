@@ -42,10 +42,10 @@ function menu_adapter.new()
    function instance.show_error(detail)
       instance.log("error", detail)
       close_error()
-      error_box = GUI.MessageBox("Medical Icons", instance.text:get("startup_failed", { error = detail }))
-      if GUI.PauseMenu then
-         error_box.RectTransform.Parent = GUI.PauseMenu.RectTransform
+      if GUI.PauseMenuOpen then
+         GUI.TogglePauseMenu()
       end
+      error_box = GUI.MessageBox("Medical Icons", instance.text:get("startup_failed", { error = detail }))
    end
    local identifier = static("Barotrauma.Identifier")
    local entry = pause_entry.new({
