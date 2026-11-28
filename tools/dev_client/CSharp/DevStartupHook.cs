@@ -85,6 +85,13 @@ public static class StartupHook
         // Instance — ленивый конструктор платформы; наблюдение не должно запускать его раньше штатного loader.
         var lua = luaSetup?.GetField("_luaCsSetup", Flags)?.GetValue(null);
         result["luaCsState"] = lua == null ? null : Read(luaSetup, lua, "CurrentRunState")?.ToString();
+        if (lua != null)
+        {
+            result["csRunPolicy"] = Read(luaSetup, lua, "CsRunPolicyValue")?.ToString();
+            result["isCsEnabledForSession"] = Read(luaSetup, lua, "IsCsEnabledForSession");
+            result["isCsEnabled"] = Read(luaSetup, lua, "IsCsEnabled");
+            result["isLuaSandboxDisabled"] = Read(luaSetup, lua, "IsLuaSandboxDisabled");
+        }
         // Game.SaveFolder — экспорт LuaCs из фактически загруженной сборки, без второй ALC.
         var game = lua == null ? null : Read(luaSetup, lua, "Game");
         if (game != null && Read(game.GetType(), game, "SaveFolder") is string folder) result["saveFolder"] = RuntimePath(folder);

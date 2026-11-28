@@ -1,7 +1,10 @@
 -- Холодный запуск с config savepath="RelativeSave"; реальные Apply и C# I/O.
 local app = assert(MEDICAL_ICONS_DEV_APP, "Нужен --capture-app")
 assert(app.started and not app.startup_warning, "Startup относительного SavePath не завершён")
-LuaUserData.RegisterType("MedicalIcons.V21.Files.TextFiles")
+assert(
+   LuaUserData.IsRegistered("MedicalIcons.V21.Files.TextFiles"),
+   "C# bridge не экспортировал TextFiles"
+)
 local files = LuaUserData.CreateStatic("MedicalIcons.V21.Files.TextFiles")
 local root = assert(MEDICAL_ICONS_DEV_RUNTIME, "Нужен request probe")
 local folder = files.GetFullPath(Game.SaveFolder)

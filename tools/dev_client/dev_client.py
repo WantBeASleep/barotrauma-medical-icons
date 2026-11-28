@@ -122,6 +122,29 @@ def reset_save_path(root: ET.Element) -> None:
     root.set("savepath", "")
 
 
+def configure_luacs(runtime: Path) -> None:
+    """Нормализует defaults и сохранённые overrides только изолированной копии."""
+    values = {"CsRunPolicy": "Enabled", "DisableLuaSandbox": "False", "IsCsEnabledForSession": "True"}
+    defaults = runtime / "LocalMods/2559634234/Config/SettingsShared.xml"
+    xml = ET.parse(defaults)
+    for setting in xml.findall("./Settings/Setting"):
+        if setting.get("Name") in values:
+            setting.set("Value", values[setting.get("Name")])
+    xml.write(defaults, encoding="utf-8", xml_declaration=True)
+    persisted = runtime / "Data/Mods/LuaCsForBarotrauma/SettingsData.xml"
+    xml = ET.parse(persisted) if persisted.is_file() else ET.ElementTree(ET.Element("Configuration"))
+    group = xml.getroot().find("LuaCsForBarotrauma")
+    if group is None:
+        group = ET.SubElement(xml.getroot(), "LuaCsForBarotrauma")
+    for name, value in values.items():
+        setting = group.find(name)
+        if setting is None:
+            setting = ET.SubElement(group, name)
+        setting.set("Value", value)
+    persisted.parent.mkdir(parents=True, exist_ok=True)
+    xml.write(persisted, encoding="utf-8", xml_declaration=True)
+
+
 def setup(args: argparse.Namespace, game: Path, runtime: Path, project: Path) -> None:
     if not (320 <= args.width <= 16384 and 200 <= args.height <= 16384):
         raise UserError("Размер окна должен быть в пределах 320..16384 × 200..16384.")
@@ -152,12 +175,7 @@ def setup(args: argparse.Namespace, game: Path, runtime: Path, project: Path) ->
     for name in ("Saves", "Profile", "LocalMods", "DevTools", "DevIpc", "DevProbes"):
         (runtime / name).mkdir(exist_ok=True)
     shutil.copytree(workshop, runtime / "LocalMods/2559634234", dirs_exist_ok=True)
-    lua_settings = runtime / "LocalMods/2559634234/Config/SettingsShared.xml"
-    xml = ET.parse(lua_settings)
-    for setting in xml.findall("./Settings/Setting"):
-        if setting.get("Name") == "CsRunPolicy":
-            setting.set("Value", "Enabled")
-    xml.write(lua_settings, encoding="utf-8", xml_declaration=True)
+    configure_luacs(runtime)
     # Реестр только этой копии; ключи совпадают с PluginAssemblyInfo: полный путь + MD5 байтов.
     approvals = ET.Element("ApprovedAssemblies")
     for side in ("Client", "Server"):

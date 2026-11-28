@@ -2,7 +2,21 @@
 local app = assert(MEDICAL_ICONS_DEV_APP, "Нужен --capture-app")
 local applicator = app.services.controller.applicator
 local game = applicator.game
-local saved = applicator.original_sprites
+-- Stop освобождает собственную таблицу; снимки и native-объекты сохраняем отдельно.
+local function copy(value)
+   if type(value) ~= "table" then
+      return value
+   end
+   local result = {}
+   for key, field in pairs(value) do
+      result[key] = copy(field)
+   end
+   return result
+end
+local saved = {}
+for name, snapshot in pairs(applicator.original_sprites) do
+   saved[name] = { prefab = snapshot.prefab, value = copy(snapshot.value) }
+end
 local saved_holdables = {}
 for item, snapshot in pairs(applicator.original_holdables) do
    if game.read_holdable(item) then

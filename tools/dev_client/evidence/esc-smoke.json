@@ -1,0 +1,437 @@
+{
+  "date": "2026-11-28",
+  "production_enabled": "05a1f05",
+  "production_error_dialog": "9aa90ef",
+  "game_version": "1.15.33.2",
+  "game_commit": "9a0a459131",
+  "luacs_manifest": "1.0.121",
+  "runtime": "<игра>/Temp/medical-icons-dev21",
+  "resolution": [
+    1280,
+    720
+  ],
+  "entry_method": "GUI.TogglePauseMenu -> MedicalIconsMenuButton.OnClicked.Invoke; без app:open/medical_icons/manual sync",
+  "baseline": {
+    "resume_display": "ПРОДОЛЖИТЬ",
+    "resume_localization": "Продолжить",
+    "menu_buttons": 0,
+    "named_pause_list_present": false,
+    "unsafe_diagnostics_only": true
+  },
+  "user_persisted_settings_readonly": {
+    "csRunPolicy": "Enabled",
+    "isCsEnabledForSession": true,
+    "disableLuaSandbox": true,
+    "package_defaults_do_not_determine_actual_policy": true
+  },
+  "safe_enabled_en": {
+    "entry": {
+      "before": {
+        "pause_open": false,
+        "app_started": true,
+        "count": 0,
+        "nodes": {}
+      },
+      "after": {
+        "pause_open": true,
+        "app_started": true,
+        "count": 1,
+        "nodes": [
+          {
+            "button": false,
+            "group": true,
+            "user_data": "nil"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": ""
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "RESUME"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "SETTINGS"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "MAIN MENU"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "MedicalIconsMenuButton",
+            "text": "MEDICAL ICONS"
+          }
+        ]
+      }
+    },
+    "click": {
+      "count": 1,
+      "started": true,
+      "ready": true,
+      "is_open": true,
+      "message_boxes_before": 0,
+      "message_boxes_after": 0
+    },
+    "reopen": {
+      "count": 1,
+      "started": true,
+      "ready": true,
+      "is_open": false
+    }
+  },
+  "safe_enabled_ru": {
+    "entry": {
+      "before": {
+        "pause_open": false,
+        "app_started": true,
+        "count": 0,
+        "nodes": {}
+      },
+      "after": {
+        "pause_open": true,
+        "app_started": true,
+        "count": 1,
+        "nodes": [
+          {
+            "button": false,
+            "group": true,
+            "user_data": "nil"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": ""
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "ПРОДОЛЖИТЬ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "НАСТРОЙКИ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "ГЛАВНОЕ МЕНЮ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "MedicalIconsMenuButton",
+            "text": "MEDICAL ICONS"
+          }
+        ]
+      }
+    },
+    "click": {
+      "count": 1,
+      "started": true,
+      "ready": true,
+      "is_open": true,
+      "message_boxes_before": 0,
+      "message_boxes_after": 0
+    },
+    "reopen": {
+      "count": 1,
+      "started": true,
+      "ready": true,
+      "is_open": false
+    }
+  },
+  "safe_enabled_after_reload": {
+    "entry": {
+      "before": {
+        "pause_open": false,
+        "app_started": true,
+        "count": 0,
+        "nodes": {}
+      },
+      "after": {
+        "pause_open": true,
+        "app_started": true,
+        "count": 1,
+        "nodes": [
+          {
+            "button": false,
+            "group": true,
+            "user_data": "nil"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": ""
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "ПРОДОЛЖИТЬ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "НАСТРОЙКИ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "ГЛАВНОЕ МЕНЮ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "MedicalIconsMenuButton",
+            "text": "MEDICAL ICONS"
+          }
+        ]
+      }
+    },
+    "click": {
+      "count": 1,
+      "started": true,
+      "ready": true,
+      "is_open": true,
+      "message_boxes_before": 0,
+      "message_boxes_after": 0
+    },
+    "reopen": {
+      "count": 1,
+      "started": true,
+      "ready": true,
+      "is_open": false
+    }
+  },
+  "safe_platform": {
+    "identifier_ru": true,
+    "identifier_en": true,
+    "identifier_different": false,
+    "MedicalIcons.V21.Images.ImageBackend": {
+      "ok": true,
+      "value": {
+        "exists": true,
+        "dimensions": "{\"width\":4,\"height\":2}"
+      }
+    },
+    "MedicalIcons.V21.Files.TextFiles": {
+      "ok": true,
+      "value": "<runtime>\\LocalMods\\medical-icons"
+    },
+    "Barotrauma.SaveUtil": {
+      "ok": false,
+      "value": "LocalMods/medical-icons/Lua/dev_probes/safe_platform.02441DDBC19F1371.lua:(26,3-32): attempt to index a nil value"
+    },
+    "MedicalIcons.V21.Platform.ClientPlatform": {
+      "ok": true,
+      "value": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma"
+    },
+    "registered": {
+      "MedicalIcons.V21.Images.ImageBackend": true,
+      "MedicalIcons.V21.Images.PreviewRenderer": true,
+      "MedicalIcons.V21.Images.PreviewSurface": true,
+      "MedicalIcons.V21.Files.TextFiles": true,
+      "MedicalIcons.V21.Platform.ClientPlatform": true
+    },
+    "toolbox_open_member": {
+      "ok": false,
+      "value": "LocalMods/medical-icons/Lua/dev_probes/safe_platform.02441DDBC19F1371.lua:(42,3-41): cannot access field OpenFileWithShell of userdata<Barotrauma.ToolBox>"
+    }
+  },
+  "controller": {
+    "mode": "cycle",
+    "texturepack": "vanilla",
+    "signature": "934e74d65eb0d2c693f14b45e89a0ce3efaf0e88db909d3e46bfa717b6b45f16",
+    "settings_path": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma/ModFiles/medical-icons/settings.json",
+    "cancel": true,
+    "reset": true,
+    "apply": true,
+    "repeated_apply": true
+  },
+  "bad_catalog": {
+    "rejected": true,
+    "reason": "LocalMods\\medical-icons/Lua/limanchel/medical_icons/catalog/catalog.lua:(129,18-132,13): неизвестный оверлей привязки: __missing_fixture_overlay__",
+    "no_false_apply": true,
+    "metadata_restored": true,
+    "shell_button": true,
+    "shell_message": true,
+    "recovery_ready": true,
+    "recovery_error_cleared": true
+  },
+  "stop_restore": {
+    "restored_prefabs": 36,
+    "restored_holdables": 23,
+    "objects_preserved": true,
+    "expected_holdables": 23,
+    "subscribed_created": false,
+    "subscribed_removed": false
+  },
+  "safe_prompt": {
+    "entry": {
+      "before": {
+        "pause_open": false,
+        "app_started": true,
+        "count": 0,
+        "nodes": {}
+      },
+      "after": {
+        "pause_open": true,
+        "app_started": true,
+        "count": 1,
+        "nodes": [
+          {
+            "button": false,
+            "group": true,
+            "user_data": "nil"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": ""
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "ПРОДОЛЖИТЬ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "НАСТРОЙКИ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "nil",
+            "text": "ГЛАВНОЕ МЕНЮ"
+          },
+          {
+            "button": true,
+            "group": false,
+            "user_data": "MedicalIconsMenuButton",
+            "text": "MEDICAL ICONS"
+          }
+        ]
+      }
+    },
+    "click": {
+      "count": 1,
+      "started": true,
+      "ready": false,
+      "startup_error": "LocalMods\\medical-icons/Lua/limanchel/medical_icons/csharp/native/native.lua:(4,9-90): Не загружена C#-часть Medical Icons: MedicalIcons.V21.Platform.ClientPlatform",
+      "is_open": false,
+      "pause_open": false,
+      "message_boxes_before": 0,
+      "message_boxes_after": 1
+    },
+    "reopen": {
+      "count": 1,
+      "started": true,
+      "ready": false,
+      "is_open": false
+    },
+    "error-lifetime": {
+      "repeated_click_boxes": 1,
+      "boxes_after_stop": 0,
+      "buttons_after_stop": 0,
+      "started": false,
+      "pause_open": false
+    }
+  },
+  "status_requests": {
+    "enabled_en": "3cf2b288f08d4ea49ec19fde949a9fa9",
+    "enabled_reload": "2582a16c2a294b3b8cdc93365b83f641",
+    "prompt": "85559b9cba7041f3aa52cbf0a53c789c"
+  },
+  "screenshots": {
+    "ru_esc": {
+      "path": "DevIpc/10b88158b7bb437c87fef8d5fb1cd5b9.png",
+      "sha256": "2C5787A5193748F641B89A34AFFF368523A973D7CCB68F8CEB5249AF823DA7AE"
+    },
+    "ru_window": {
+      "path": "DevIpc/d5404b59338d4c7eaf9c4a91a24444e8.png",
+      "sha256": "4FE9586D5E48C350C36657F801CF3857C33B0F56AE4EEC7FE2D95BD08A0BAB89"
+    },
+    "en_esc": {
+      "path": "DevIpc/8f7cb88623ae43788633a95a4afebdf0.png",
+      "sha256": "12DC68987B33FA280C0A9E62EAE240F102EFBDE95739D7B2C2D9D4597D50FB93"
+    },
+    "en_window": {
+      "path": "DevIpc/7c2a9406f86044e1ac78629405401a86.png",
+      "sha256": "92CFF1CD74ABBCBDAF6779667D14CCFF79A3CE0D69418FB95FB916FEAB4CB6C3"
+    },
+    "prompt_error": {
+      "path": "DevIpc/4a0013be2d8f424cb56447d682033005.png",
+      "sha256": "F0B3F55BE08E92B9986028394DF9E70082F9F9BE5CAF88347DFA9C9E9FE9644A"
+    }
+  },
+  "owned_stop_response": "b89409b04dc84df2aa88f147dce83c33",
+  "final_runtime": {
+    "process_active": false,
+    "csRunPolicy": "Enabled",
+    "isCsEnabledForSession": true,
+    "disableLuaSandbox": false,
+    "savepath": ""
+  },
+  "original_game_dll_sha256": "1F84417676AFCD4092902AA8E120A6C6306B2BD52812B1F1A85739F262549ACB",
+  "native_status": {
+    "enabled_en": {
+      "screen": "GameScreen",
+      "loading": false,
+      "defaultSaveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+      "luaCsState": "Running",
+      "csRunPolicy": "Enabled",
+      "isCsEnabledForSession": true,
+      "isCsEnabled": true,
+      "isLuaSandboxDisabled": false,
+      "saveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+      "phase": "Running"
+    },
+    "enabled_reload": {
+      "screen": "GameScreen",
+      "loading": false,
+      "defaultSaveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+      "luaCsState": "Running",
+      "csRunPolicy": "Enabled",
+      "isCsEnabledForSession": true,
+      "isCsEnabled": true,
+      "isLuaSandboxDisabled": false,
+      "saveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+      "phase": "Running"
+    },
+    "prompt": {
+      "screen": "GameScreen",
+      "loading": false,
+      "defaultSaveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+      "luaCsState": "Running",
+      "csRunPolicy": "Prompt",
+      "isCsEnabledForSession": false,
+      "isCsEnabled": false,
+      "isLuaSandboxDisabled": false,
+      "saveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+      "phase": "Running"
+    }
+  }
+}

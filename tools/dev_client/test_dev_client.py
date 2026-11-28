@@ -14,6 +14,23 @@ import dev_client
 
 
 class IsolationTests(unittest.TestCase):
+    def test_setup_overrides_copied_luacs_policy_and_keeps_sandbox_enabled(self):
+        defaults = self.runtime / "LocalMods/2559634234/Config/SettingsShared.xml"
+        defaults.parent.mkdir(parents=True)
+        defaults.write_text('<Configuration><Settings><Setting Name="CsRunPolicy" Value="Prompt"/><Setting Name="DisableLuaSandbox" Value="True"/></Settings></Configuration>', encoding="utf-8")
+        persisted = self.runtime / "Data/Mods/LuaCsForBarotrauma/SettingsData.xml"
+        persisted.parent.mkdir(parents=True)
+        persisted.write_text('<Configuration><LuaCsForBarotrauma><DisableLuaSandbox Value="True"/><CsRunPolicy Value="Prompt"/><Unrelated Value="preserve"/></LuaCsForBarotrauma></Configuration>', encoding="utf-8")
+        dev_client.configure_luacs(self.runtime)
+        values = {item.get("Name"): item.get("Value") for item in ET.parse(defaults).findall("./Settings/Setting")}
+        self.assertEqual(values, {"CsRunPolicy": "Enabled", "DisableLuaSandbox": "False"})
+        values = {item.tag: item.get("Value") for item in ET.parse(persisted).find("LuaCsForBarotrauma")}
+        self.assertEqual(values, {"CsRunPolicy": "Enabled", "DisableLuaSandbox": "False", "IsCsEnabledForSession": "True", "Unrelated": "preserve"})
+        persisted.unlink()
+        dev_client.configure_luacs(self.runtime)
+        values = {item.tag: item.get("Value") for item in ET.parse(persisted).find("LuaCsForBarotrauma")}
+        self.assertEqual(values, {"CsRunPolicy": "Enabled", "DisableLuaSandbox": "False", "IsCsEnabledForSession": "True"})
+
     def test_setup_normalizes_all_savepath_spellings(self):
         root = ET.fromstring('<config SavePath="outside" sAvEpAtH="other" language="Russian"/>')
         dev_client.reset_save_path(root)

@@ -6,7 +6,7 @@ end
 if not GUI.PauseMenuOpen then
    GUI.TogglePauseMenu()
 end
-local registry = require("limanchel.medical_icons.ui.catalog.catalog")
+local registry = require("limanchel.medical_icons.catalog.catalog")
    .new({
       mod_path = mod_path,
       read_text = function(path)

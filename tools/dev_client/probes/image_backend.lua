@@ -1,6 +1,9 @@
 -- Прямой вызов C# через действующую MoonSharp VM и настоящий GraphicsDevice.
 local mod_path = "LocalMods/medical-icons"
-LuaUserData.RegisterType("MedicalIcons.V21.Images.ImageBackend")
+assert(
+   LuaUserData.IsRegistered("MedicalIcons.V21.Images.ImageBackend"),
+   "C# bridge не экспортировал ImageBackend"
+)
 local backend = LuaUserData.CreateStatic("MedicalIcons.V21.Images.ImageBackend")
 local fixtures = mod_path .. "/CSharp/Client/Images/fixtures/"
 local plan = json.parse(File.Read(fixtures .. "plan.json"))

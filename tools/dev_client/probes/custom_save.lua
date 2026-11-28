@@ -11,7 +11,10 @@ assert(store.save(key, first))
 assert(store.load(key) == first, "Первое чтение UTF-8 отличается")
 assert(store.save(key, second))
 assert(store.load(key) == second, "Замена UTF-8 отличается")
-LuaUserData.RegisterType("MedicalIcons.V21.Files.TextFiles")
+assert(
+   LuaUserData.IsRegistered("MedicalIcons.V21.Files.TextFiles"),
+   "C# bridge не экспортировал TextFiles"
+)
 local files = LuaUserData.CreateStatic("MedicalIcons.V21.Files.TextFiles")
 local legacy_path = options.save_path .. "/ModConfigs/medical-icons/settings.json"
 local legacy =
