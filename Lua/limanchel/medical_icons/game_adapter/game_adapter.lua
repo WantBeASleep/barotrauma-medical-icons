@@ -1,0 +1,169 @@
+local game_adapter = {}
+
+---@param value any
+---@return table
+local function point(value)
+   return { x = value.X, y = value.Y }
+end
+
+---@param sprite any
+---@return table?
+local function snapshot(sprite)
+   if not sprite then
+      return
+   end
+   local rect = sprite.SourceRect
+   return {
+      object = sprite,
+      path = sprite.FullPath,
+      rect = { x = rect.X, y = rect.Y, width = rect.Width, height = rect.Height },
+      origin = point(sprite.RelativeOrigin),
+      offset = point(sprite.offset),
+      rotation = sprite.rotation,
+      depth = sprite.Depth,
+      size = point(sprite.size),
+   }
+end
+
+---@param current table
+---@param desired table
+---@return boolean
+local function unchanged(current, desired)
+   if current.path ~= desired.path or current.rotation ~= desired.rotation then
+      return false
+   end
+   for _, key in ipairs({ "x", "y", "width", "height" }) do
+      if current.rect[key] ~= desired.rect[key] then
+         return false
+      end
+   end
+   return current.origin.x == desired.origin.x
+      and current.origin.y == desired.origin.y
+      and current.offset.x == desired.offset.x
+      and current.offset.y == desired.offset.y
+end
+
+---@param sprite any
+---@param desired table
+local function replace(environment, sprite, desired)
+   if not unchanged(snapshot(sprite), desired) then
+      sprite.DisposeTexture()
+      local rect = desired.rect
+      sprite.Init(
+         desired.path,
+         environment.rectangle(rect.x, rect.y, rect.width, rect.height),
+         environment.vector(desired.origin.x, desired.origin.y),
+         environment.vector(desired.offset.x, desired.offset.y),
+         desired.rotation
+      )
+   end
+   assert(sprite.Loaded, "Текстура не загружена: " .. desired.path)
+   if desired.size then
+      sprite.size = environment.vector(desired.size.x, desired.size.y)
+   end
+   sprite.Depth = desired.depth
+end
+
+function game_adapter.new(report_error, environment)
+   environment = environment
+      or { lua = LuaUserData, vector = Vector2, rectangle = Rectangle, sprite = Sprite, game = Game, hook = Hook }
+   local lua_api = environment.lua
+   for _, name in ipairs({ "Barotrauma.Sprite", "Barotrauma.ItemPrefab" }) do
+      if not lua_api.IsRegistered(name) then
+         lua_api.RegisterType(name)
+      end
+   end
+   local sprite_type = lua_api["Barotrauma.Sprite"]
+   lua_api.MakeMethodAccessible(sprite_type, "Init")
+   lua_api.MakeMethodAccessible(sprite_type, "DisposeTexture")
+   lua_api.MakeFieldAccessible(sprite_type, "offset")
+   lua_api.MakeMethodAccessible(lua_api["Barotrauma.ItemPrefab"], "set_InventoryIcon")
+   local prefabs = lua_api.CreateStatic("Barotrauma.ItemPrefab")
+   local items = lua_api.CreateStatic("Barotrauma.Item")
+   local created_icons = {}
+   local api = { report_error = report_error }
+   function api.list_prefabs()
+      local result = {}
+      for prefab in prefabs.Prefabs do
+         result[#result + 1] = {
+            id = tostring(prefab.Identifier.Value),
+            variant_of = tostring(prefab.VariantOf.Value),
+            reference = prefab,
+         }
+      end
+      return result
+   end
+   function api.list_items()
+      local result = {}
+      for item in items.ItemList do
+         result[#result + 1] = item
+      end
+      return result
+   end
+   function api.read_sprites(entry)
+      return { icon = snapshot(entry.reference.InventoryIcon), world = snapshot(entry.reference.Sprite) }
+   end
+   function api.write_sprites(entry, spec)
+      local prefab = entry.reference
+      if spec.icon then
+         if not prefab.InventoryIcon then
+            local rect = spec.icon.rect
+            local sprite = environment.sprite(
+               spec.icon.path,
+               environment.rectangle(rect.x, rect.y, rect.width, rect.height),
+               environment.vector(spec.icon.origin.x, spec.icon.origin.y),
+               spec.icon.rotation
+            )
+            prefab.set_InventoryIcon(sprite)
+            created_icons[prefab] = sprite
+         end
+         replace(environment, prefab.InventoryIcon, spec.icon)
+      elseif created_icons[prefab] then
+         created_icons[prefab].Remove()
+         created_icons[prefab] = nil
+         prefab.set_InventoryIcon(nil)
+      end
+      if spec.world then
+         assert(prefab.Sprite, "У предмета отсутствует мировой спрайт: " .. entry.id)
+         replace(environment, prefab.Sprite, spec.world)
+      end
+   end
+   function api.item_id(item)
+      return tostring(item.Prefab.Identifier.Value)
+   end
+   function api.read_holdable(item)
+      if item.Removed then
+         return
+      end
+      local holdable = environment.game.GetHoldableComponent(item)
+      if not holdable then
+         return
+      end
+      local first, second = point(holdable.Handle1), point(holdable.Handle2)
+      if item.FlippedX then
+         first.x, second.x = -first.x, -second.x
+      end
+      return { hold_angle = holdable.HoldAngle, handle1 = first, handle2 = second }
+   end
+   function api.write_holdable(item, value)
+      if item.Removed then
+         return
+      end
+      local holdable = environment.game.GetHoldableComponent(item)
+      if not holdable then
+         return
+      end
+      holdable.HoldAngle = value.hold_angle
+      holdable.Handle1 = environment.vector(value.handle1.x, value.handle1.y)
+      holdable.Handle2 = environment.vector(value.handle2.x, value.handle2.y)
+   end
+   function api.subscribe_created(id, callback)
+      environment.hook.Add("item.created", id, callback)
+   end
+   function api.unsubscribe_created(id)
+      environment.hook.Remove("item.created", id)
+   end
+   return api
+end
+
+return game_adapter

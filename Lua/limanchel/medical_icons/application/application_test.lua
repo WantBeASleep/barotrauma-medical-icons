@@ -1,0 +1,185 @@
+local busted = require("busted")
+local assert = require("luassert")
+
+local function copy(value)
+   if type(value) ~= "table" then
+      return value
+   end
+   local result = {}
+   for key, item in pairs(value) do
+      result[key] = copy(item)
+   end
+   return result
+end
+
+local function fixture()
+   local loaded, module = pcall(require, "limanchel.medical_icons.application.application")
+   assert.is_true(loaded, tostring(module))
+   local prefabs =
+      { { id = "a", variant_of = "" }, { id = "variant", variant_of = "a" }, { id = "b", variant_of = "" } }
+   for _, prefab in ipairs(prefabs) do
+      prefab.visual = { original = prefab.id }
+   end
+   local items = { { id = "a", hold = { hold_angle = 1 } }, { id = "variant", hold = { hold_angle = 2 } } }
+   local world = { hook = nil, fail_at = nil, writes = 0 }
+   local game = {
+      list_prefabs = function()
+         if world.fail_enum then
+            error("registry unavailable")
+         end
+         return prefabs
+      end,
+      list_items = function()
+         return items
+      end,
+      read_sprites = function(prefab)
+         return copy(prefab.visual)
+      end,
+      write_sprites = function(prefab, spec)
+         world.writes = world.writes + 1
+         if world.writes == world.fail_at then
+            error("texture failed")
+         end
+         prefab.visual = copy(spec)
+      end,
+      item_id = function(item)
+         return item.id
+      end,
+      read_holdable = function(item)
+         return copy(item.hold)
+      end,
+      write_holdable = function(item, value)
+         item.hold = copy(value)
+      end,
+      subscribe_created = function(_, callback)
+         world.hook = callback
+      end,
+      unsubscribe_created = function()
+         world.hook = nil
+      end,
+      report_error = function(err)
+         world.error = err
+      end,
+   }
+   local registry = {
+      texturepacks = {
+         default = {
+            sprites_path = "default/world.png",
+            item_atlas = {
+               {
+                  item = "a",
+                  texture = "ampoule",
+                  icon_x = 0,
+                  icon_y = 0,
+                  icon_width = 64,
+                  icon_height = 64,
+                  sprite_x = 0,
+                  sprite_y = 0,
+                  sprite_width = 32,
+                  sprite_height = 40,
+               },
+            },
+         },
+         other = {
+            sprites_path = "other/world.png",
+            item_atlas = {
+               {
+                  item = "b",
+                  texture = "plain",
+                  icon_x = 0,
+                  icon_y = 0,
+                  icon_width = 64,
+                  icon_height = 64,
+                  sprite_x = 0,
+                  sprite_y = 0,
+                  sprite_width = 20,
+                  sprite_height = 20,
+               },
+            },
+         },
+      },
+   }
+   local appearance = {
+      get = function(pack, metadata)
+         if pack == "default" and metadata.texture == "ampoule" then
+            return { hold_angle = 7, handle1 = { x = -3, y = -7 }, handle2 = { x = -3, y = -7 } }
+         end
+      end,
+   }
+   local app = module.new({ registry = registry, game = game, appearance = appearance })
+   return app, world, prefabs, items
+end
+
+busted.describe("Применение атласа и удержания", function()
+   busted.it(
+      "ошибка чтения prefab возвращается как goerrors до изменений",
+      function()
+         local app, world = fixture()
+         world.fail_enum = true
+         local ok, err = app:apply({ texturepack = "default", icon_atlas_path = "result.png" })
+         assert.is_nil(ok)
+         assert.is_string(err:error())
+         assert.are.equal(0, world.writes)
+      end
+   )
+   busted.it("снимает все оригиналы до изменения общих Sprite", function()
+      local app, _, prefabs = fixture()
+      prefabs[2].visual = prefabs[1].visual
+      app.game.write_sprites = function(prefab, value)
+         for key in pairs(prefab.visual) do
+            prefab.visual[key] = nil
+         end
+         for key, item in pairs(copy(value)) do
+            prefab.visual[key] = item
+         end
+      end
+      assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "result.png" }))
+      assert.is_true(app:stop())
+      assert.are.same({ original = "a" }, prefabs[1].visual)
+      assert.are.same({ original = "a" }, prefabs[2].visual)
+   end)
+   busted.it(
+      "обновляет базовый prefab, вариант и живые/будущие предметы",
+      function()
+         local app, world, prefabs, items = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "composed.png" }))
+         assert.are.equal("composed.png", prefabs[1].visual.icon.path)
+         assert.are.equal("composed.png", prefabs[2].visual.icon.path)
+         assert.are.equal("default/world.png", prefabs[1].visual.world.path)
+         assert.are.equal(7, items[1].hold.hold_angle)
+         local future = { id = "variant", hold = { hold_angle = 3 } }
+         world.hook(future)
+         assert.are.equal(7, future.hold.hold_angle)
+         app:stop()
+         assert.are.same({ original = "a" }, prefabs[1].visual)
+         assert.are.equal(1, items[1].hold.hold_angle)
+         assert.are.equal(3, future.hold.hold_angle)
+         assert.is_nil(world.hook)
+      end
+   )
+   busted.it("восстанавливает A-only prefab и holdable при смене набора", function()
+      local app, _, prefabs, items = fixture()
+      app:apply({ texturepack = "default", icon_atlas_path = "a.png" })
+      assert.is_true(app:apply({ texturepack = "other", icon_atlas_path = "b.png" }))
+      assert.are.same({ original = "a" }, prefabs[1].visual)
+      assert.are.same({ original = "variant" }, prefabs[2].visual)
+      assert.are.equal("b.png", prefabs[3].visual.icon.path)
+      assert.are.equal(1, items[1].hold.hold_angle)
+      app:stop()
+   end)
+   busted.it(
+      "откатывает частичный отказ к предыдущему применённому виду",
+      function()
+         local app, world, prefabs, items = fixture()
+         app:apply({ texturepack = "default", icon_atlas_path = "a.png" })
+         local before = copy(prefabs)
+         world.fail_at = world.writes + 2
+         local ok, err = app:apply({ texturepack = "other", icon_atlas_path = "b.png" })
+         assert.is_nil(ok)
+         assert.is_string(err:error())
+         assert.are.same(before, prefabs)
+         assert.are.equal(7, items[1].hold.hold_angle)
+         app:stop()
+      end
+   )
+end)
