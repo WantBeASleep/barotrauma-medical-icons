@@ -8,11 +8,21 @@ $meta=Get-Content -LiteralPath (Join-Path $Runtime 'instance.json') -Raw|Convert
 $runtimeFull=[IO.Path]::GetFullPath($Runtime).TrimEnd('\')
 $expected=[IO.Path]::GetFullPath((Join-Path $meta.profile.game ('Temp/barotrauma-harness/'+$meta.id))).TrimEnd('\')
 if($runtimeFull -ne $expected -or $meta.schema -ne 1){throw 'Некорректный маркер runtime.'}
+function Assert-NoReparse([string]$Path){
+    $current=[IO.Path]::GetFullPath($Path)
+    while($current){
+        if(Test-Path -LiteralPath $current){if((Get-Item -LiteralPath $current -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw "Junction/symlink запрещён: $current"}}
+        $current=[IO.Path]::GetDirectoryName($current)
+    }
+}
+foreach($relative in 'instance.json','process.json','Profile','Data','Tools/BarotraumaHarnessHook.dll','Tools/BarotraumaHarnessHook.dll.tmp','Ipc','isolation.json','stdout.log','stderr.log','Barotrauma.dll','DedicatedServer.dll'){
+    Assert-NoReparse (Join-Path $runtimeFull $relative)
+}
 if($GameRoot -and [IO.Path]::GetFullPath($GameRoot) -ne [IO.Path]::GetFullPath($meta.profile.game)){throw 'Игра не совпадает с маркером.'}
 $GameRoot=$meta.profile.game
 $exeName=if($meta.profile.kind -eq 'server'){'DedicatedServer.exe'}else{'Barotrauma.exe'}
 
-function Get-OwnedProcess {
+function Get-OwnedProcess([switch]$Strict) {
     $recordPath=Join-Path $Runtime 'process.json'
     if(!(Test-Path -LiteralPath $recordPath)){return $null}
     $record=Get-Content -LiteralPath $recordPath -Raw|ConvertFrom-Json
@@ -23,7 +33,10 @@ function Get-OwnedProcess {
     # PowerShell 7.5+ может разобрать ISO-строку JSON как DateTime.
     $recordStarted=if($record.started -is [DateTime]){$record.started.ToUniversalTime().ToString('O')}else{[string]$record.started}
     $expectedExe=Join-Path $runtimeFull $exeName
-    if($owned.Path -ne $expectedExe -or $actualStarted -ne $recordStarted -or $record.executable -ne $expectedExe){throw 'PID принадлежит другому процессу; действие отменено.'}
+    if($owned.Path -ne $expectedExe -or $actualStarted -ne $recordStarted -or $record.executable -ne $expectedExe){
+        if($Strict){throw 'PID принадлежит другому процессу; действие отменено.'}
+        return $null
+    }
     return $owned
 }
 
@@ -33,7 +46,7 @@ switch($Action){
         if($owned){[ordered]@{pid=$owned.Id;started=$owned.StartTime.ToUniversalTime().ToString('O');executable=$owned.Path;memoryMB=[math]::Round($owned.WorkingSet64/1MB)}|ConvertTo-Json -Compress}else{'null'}
     }
     'Kill' {
-        $owned=Get-OwnedProcess
+        $owned=Get-OwnedProcess -Strict
         if($owned){$owned.Kill();$owned.WaitForExit(15000)|Out-Null}
         '{"stopped":true}'
     }

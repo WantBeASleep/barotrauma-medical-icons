@@ -15,11 +15,20 @@ from model import UserError, identifier, read_json
 
 
 def atomic_json(path: Path, value):
+    no_links(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
     try:
         temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding='utf-8')
-        os.replace(temporary, path)
+        deadline = time.monotonic() + 2
+        while True:
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(.01)
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -47,6 +56,8 @@ def no_links(path: Path):
 
 def tree_files(root: Path, development=True):
     no_links(root)
+    if not root.is_dir():
+        raise UserError(f'Каталог источника отсутствует: {root}')
     for parent, directories, files in os.walk(root, followlinks=False):
         excluded = {'.git', '.vscode', '.codex', '__pycache__', '.superpowers'} if development else set()
         directories[:] = sorted(name for name in directories if name not in excluded)
@@ -81,7 +92,7 @@ class Store:
 
     def read(self, name, owner=None):
         path = self.instance(name)
-        data = read_json(path / 'instance.json')
+        data = read_json(no_links(path / 'instance.json'))
         if not isinstance(data, dict) or type(data.get('schema')) is not int or data.get('schema') != 1 or data.get('id') != name.lower() or not data.get('uuid'):
             raise UserError('Повреждён маркер стенда.')
         if owner is not None and data.get('owner') != owner:

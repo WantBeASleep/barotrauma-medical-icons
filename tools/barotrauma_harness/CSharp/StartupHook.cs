@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using HarmonyLib;
 #if CLIENT
@@ -29,22 +30,53 @@ public static class StartupHook
     static DateTime deadline, nextLive, flushAt = DateTime.MaxValue;
     static int frames, ticks;
     static bool workshopBlocked;
+    static bool pendingResponse, pendingOk, exitAfterResponse;
+    static object pendingValue;
 
     static object Read(Type type, object target, string name) => type?.GetProperty(name, Flags)?.GetValue(target) ?? type?.GetField(name, Flags)?.GetValue(target);
     static object Read(object target, string name) => target == null ? null : Read(target.GetType(), target, name);
-    static void Log(string text) => File.AppendAllText(Path.Combine(Root, "hook.log"), DateTime.UtcNow.ToString("O") + " " + text + Environment.NewLine);
+    static void ValidatePath(string path)
+    {
+        string current = Path.GetFullPath(path);
+        while (current != null)
+        {
+            if ((File.Exists(current) || Directory.Exists(current)) && (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+                throw new InvalidOperationException("Junction/symlink запрещён: " + current);
+            current = Path.GetDirectoryName(current);
+        }
+    }
+
+    static void Log(string text)
+    {
+        string path = Path.Combine(Root, "hook.log");
+        ValidatePath(path);
+        try { File.AppendAllText(path, DateTime.UtcNow.ToString("O") + " " + text + Environment.NewLine); }
+        catch (IOException) { /* Диагностический файл не должен останавливать игру. */ }
+    }
 
     static void Write(string path, object value)
     {
+        ValidatePath(path);
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(value));
-        File.Move(temporary, path, true);
+        try
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try { File.Move(temporary, path, true); break; }
+                catch (IOException) when (attempt < 100) { Thread.Sleep(5); }
+                catch (UnauthorizedAccessException) when (attempt < 100) { Thread.Sleep(5); }
+            }
+        }
+        finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
     public static void Initialize()
     {
         // Встроенный запуск дочерних программ не должен наследовать наш драйвер.
         Environment.SetEnvironmentVariable("DOTNET_STARTUP_HOOKS", null);
+        ValidatePath(Path.Combine(Root, "instance.json"));
+        ValidatePath(Ipc);
         using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "instance.json")));
         var meta = document.RootElement;
         instance = meta.GetProperty("uuid").GetString(); session = meta.GetProperty("session").GetString(); owner = meta.GetProperty("owner").GetString();
@@ -116,6 +148,7 @@ public static class StartupHook
     static string AssertPath(string path)
     {
         string absolute = Path.GetFullPath(path);
+        ValidatePath(absolute);
         if (!absolute.StartsWith(Path.GetFullPath(Root).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Игровой профиль вышел за пределы runtime: " + absolute);
         return absolute;
@@ -162,10 +195,30 @@ public static class StartupHook
 
     static void Finish(bool ok, object value)
     {
-        string id = activeId;
+        if (!pendingResponse)
+        {
+            pendingResponse = true;
+            pendingOk = ok;
+            pendingValue = value;
+        }
+        FlushResponse();
+    }
+
+    static void FlushResponse()
+    {
+        try { State(activeId, pendingOk ? "succeeded" : "failed", pendingValue); }
+        catch (IOException) { return; }
+        catch (UnauthorizedAccessException) { return; }
         activeId = null;
-        State(id, ok ? "succeeded" : "failed", value);
+        pendingResponse = false;
+        pendingValue = null;
         flushAt = DateTime.UtcNow.AddMilliseconds(500);
+        if (exitAfterResponse)
+        {
+            exitAfterResponse = false;
+            var game = Read(main, null, "Instance");
+            game.GetType().GetMethod("Exit", Flags, null, Type.EmptyTypes, null).Invoke(game, null);
+        }
     }
 
     static void ExecuteConsole(string text)
@@ -181,16 +234,21 @@ public static class StartupHook
 
     static void ExitGame()
     {
-        var game = Read(main, null, "Instance");
+        exitAfterResponse = true;
         Finish(true, "Запрошен штатный выход.");
-        game.GetType().GetMethod("Exit", Flags, null, Type.EmptyTypes, null).Invoke(game, null);
     }
 
     public static void Update()
     {
         ticks++;
+        string queuedPath = null;
         try
         {
+            if (pendingResponse)
+            {
+                FlushResponse();
+                if (pendingResponse) return;
+            }
             if (kind == "client")
             {
                 var title = Read(main, null, "TitleScreen");
@@ -237,11 +295,13 @@ public static class StartupHook
             if (activeId != null) return;
             string queued = Directory.GetFiles(Ipc, "*.request.json").OrderBy(p => p, StringComparer.Ordinal).FirstOrDefault();
             if (queued == null) return;
+            queuedPath = queued;
             using var request = JsonDocument.Parse(File.ReadAllText(queued));
             active = request.RootElement.Clone();
             string id = active.GetProperty("id").GetString();
             if (!RequestId.IsMatch(id) || Path.GetFileName(queued) != id + ".request.json")
                 throw new InvalidDataException("Некорректный ID запроса.");
+            if (active.GetProperty("schema").GetInt32() != 1) throw new InvalidDataException("Неизвестная версия IPC.");
             if (active.GetProperty("instance").GetString() != instance || active.GetProperty("session").GetString() != session || active.GetProperty("owner").GetString() != owner)
             {
                 State(id, "abandoned", "Запрос принадлежит другому стенду, владельцу или запуску."); File.Delete(queued); return;
@@ -251,8 +311,8 @@ public static class StartupHook
                 State(id, "expired", "Срок начала запроса истёк."); File.Delete(queued); return;
             }
             activeId = id;
-            State(id, "running");
             File.Delete(queued);
+            State(id, "running");
             deadline = DateTime.UtcNow.AddSeconds(active.GetProperty("timeout").GetDouble());
             string valueText = active.GetProperty("value").GetString();
             switch (active.GetProperty("command").GetString())
@@ -279,6 +339,12 @@ public static class StartupHook
         {
             Log(ex.ToString());
             if (activeId != null) Finish(false, ex.ToString());
+            else if (queuedPath != null && File.Exists(queuedPath))
+            {
+                string id = Path.GetFileName(queuedPath).Replace(".request.json", "");
+                File.Move(queuedPath, queuedPath + ".rejected", true);
+                if (RequestId.IsMatch(id)) State(id, "failed", ex.ToString());
+            }
             else Write(Path.Combine(Root, "live.json"), new { session, fatal = ex.ToString() });
         }
     }
@@ -286,7 +352,7 @@ public static class StartupHook
 #if CLIENT
     public static void Draw(object __instance)
     {
-        if (activeId == null || active.GetProperty("command").GetString() != "screenshot" || frames-- > 0) return;
+        if (pendingResponse || activeId == null || active.GetProperty("command").GetString() != "screenshot" || frames-- > 0) return;
         try
         {
             var device = ((Game)__instance).GraphicsDevice;

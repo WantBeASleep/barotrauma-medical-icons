@@ -58,7 +58,7 @@ def xml_value(value):
     return str(value).lower() if isinstance(value, bool) else str(value)
 
 
-def configure(path, profile):
+def configure(path, profile, approval_root=None):
     root = ET.Element('config', {'language': profile['language'], 'savepath': '',
         'savedebugconsolelogs': 'true', 'verboselogging': 'false', 'enablesplashscreen': 'false',
         'enablesubmarineautosave': 'false', 'pauseonfocuslost': 'false',
@@ -111,7 +111,8 @@ def configure(path, profile):
                     binaries = path / 'LocalMods' / mod['name'] / 'Windows' / side
                     if binaries.exists():
                         for binary in binaries.glob('*.dll'):
-                            ET.SubElement(approvals, 'ApprovedAssembly', filePath=binary.as_posix(), hash=sha(binary, 'md5'))
+                            final_path = (approval_root or path) / binary.relative_to(path)
+                            ET.SubElement(approvals, 'ApprovedAssembly', filePath=final_path.as_posix(), hash=sha(binary, 'md5'))
     (path / 'Data').mkdir(exist_ok=True)
     ET.ElementTree(approvals).write(path / 'Data/approvedassemblies.xml', encoding='utf-8', xml_declaration=True)
 
@@ -120,11 +121,15 @@ class Runtime:
     def __init__(self, store: Store, name: str, owner: str | None):
         self.store, self.name, self.owner = store, name.lower(), owner
         self.path = store.instance(name)
+        self.created_uuid = None
 
     def meta(self, write=False):
         if write and (not isinstance(self.owner, str) or not self.owner.strip()):
             raise UserError('Для изменения стенда требуется непустой --owner.')
-        return self.store.read(self.name, self.owner if write else None)
+        result = self.store.read(self.name, self.owner if write else None)
+        if write:
+            list(tree_files(self.path, development=False))
+        return result
 
     def process(self):
         if not (self.path / 'process.json').is_file():
@@ -187,6 +192,7 @@ class Runtime:
             meta = {'schema': 1, 'id': self.name, 'uuid': uuid.uuid4().hex, 'owner': self.owner,
                     'profile': profile, 'ready': False, 'session': None, 'created': time.time()}
             atomic_json(self.path / 'instance.json', meta)
+            self.created_uuid = meta['uuid']
             self.materialize(meta)
         return {'action': 'create', 'id': self.name, 'path': str(self.path), 'ready': True}
 
@@ -257,11 +263,7 @@ class Runtime:
             finally:
                 for sock in sockets:
                     sock.close()
-        for pending in (self.path / 'Ipc').glob('*.request.json'):
-            payload = read_json(pending)
-            atomic_json(pending.with_name(payload['id'] + '.state.json'),
-                        {'id': payload['id'], 'session': payload.get('session'), 'state': 'abandoned'})
-            pending.unlink()
+        self.abandon_pending()
         for crash in ('crashreport.log', '.last_crash.xml'):
             source = self.path / crash
             if source.exists():
@@ -283,6 +285,22 @@ class Runtime:
             time.sleep(.3)
         raise UserError(f'Таймаут загрузки {self.name}; процесс сохранён для диагностики: {self.path}')
 
+    def abandon_pending(self):
+        ipc = no_links(self.path / 'Ipc')
+        for state_path in ipc.glob('*.state.json'):
+            state = read_json(no_links(state_path))
+            if state.get('state') not in TERMINAL:
+                previous = state.get('state')
+                state.update(state='abandoned', mayHaveExecuted=previous == 'running', previousState=previous)
+                atomic_json(state_path, state)
+        for pending in ipc.glob('*.request.json'):
+            payload = read_json(no_links(pending))
+            state_path = pending.with_name(payload['id'] + '.state.json')
+            if not state_path.exists():
+                atomic_json(state_path, {'id': payload['id'], 'session': payload.get('session'),
+                                        'state': 'abandoned', 'mayHaveExecuted': False})
+            pending.unlink()
+
     def request(self, command, value='', timeout=60, ttl=None, dry_run=False):
         number(timeout, .01, 3600, 'timeout')
         ttl = timeout if ttl is None else number(ttl, .01, 3600, 'ttl')
@@ -301,7 +319,7 @@ class Runtime:
         if not self.process():
             raise UserError('Собственный процесс не запущен.')
         request_id = f'{time.time_ns():020d}-{uuid.uuid4().hex}'
-        payload = {'id': request_id, 'instance': meta['uuid'], 'session': meta['session'], 'owner': self.owner,
+        payload = {'schema': 1, 'id': request_id, 'instance': meta['uuid'], 'session': meta['session'], 'owner': self.owner,
                    'command': command, 'value': str(value), 'expires': time.time() + ttl, 'timeout': timeout}
         if command in {'lua', 'lua-file'}:
             source = Path(value).read_text(encoding='utf-8-sig') if command == 'lua-file' else str(value)
@@ -343,6 +361,8 @@ class Runtime:
         with self.store.lock(self.name, timeout=60):
             self.meta(True)
             if not self.process():
+                if not terminate:
+                    self.check_exit()
                 return {'action': 'stop', 'stopped': True}
             if terminate:
                 native('Kill', self.path)
@@ -355,36 +375,80 @@ class Runtime:
                 if time.monotonic() > deadline:
                     raise UserError('Процесс не завершился; доступен stop --terminate.')
                 time.sleep(.2)
-            if not terminate and (self.path / 'fault.json').is_file():
-                fault = read_json(self.path / 'fault.json')
-                if fault.get('session') == self.meta()['session']:
-                    raise UserError(f'Процесс завершился с необработанной ошибкой: {fault.get("error")}')
+            if not terminate:
+                self.check_exit()
             return {'action': 'stop', 'stopped': True}
 
+    def check_exit(self):
+        session = self.meta().get('session')
+        if not session:
+            return
+        if (self.path / 'fault.json').is_file():
+            fault = read_json(no_links(self.path / 'fault.json'))
+            if fault.get('session') == session:
+                raise UserError(f'Процесс завершился с необработанной ошибкой: {fault.get("error")}')
+        exited = read_json(no_links(self.path / 'exited.json')) if (self.path / 'exited.json').is_file() else {}
+        if exited.get('session') != session or exited.get('code') != 0:
+            raise UserError('Не подтверждён штатный выход текущей сессии; смотрите fault/exited/stderr.')
+
     def sync(self, dry_run=False):
-        self.meta(True)
+        def prepare_sources(meta):
+            sources = [(Path(mod['path']), self.path / 'LocalMods' / mod['name']) for mod in meta['profile']['mods']]
+            if meta['profile']['core']:
+                sources.append((Path(meta['profile']['core']).parent, self.path / 'LocalMods/harness-core'))
+            for source, target in sources:
+                list(tree_files(source))
+                if not (source / ('filelist.xml' if target.name != 'harness-core' else Path(meta['profile']['core']).name)).is_file():
+                    raise UserError(f'Исчез манифест пакета: {source}')
+                if source.is_relative_to(self.path) or self.path.is_relative_to(source):
+                    raise UserError('Источник пересекается с runtime.')
+            return sources
+        meta = self.meta(True)
+        if self.process():
+            raise UserError('Перед sync остановите стенд.')
+        prepare_sources(meta)
         if dry_run:
-            if self.process():
-                raise UserError('Перед sync остановите стенд.')
             return {'action': 'sync', 'dryRun': True}
         with self.store.lock(self.name):
             meta = self.meta(True)
             if self.process():
                 raise UserError('Перед sync остановите стенд.')
-            sources = [(Path(mod['path']), self.path / 'LocalMods' / mod['name']) for mod in meta['profile']['mods']]
-            for source, target in sources:
-                list(tree_files(source))
-                if source.is_relative_to(self.path) or self.path.is_relative_to(source):
-                    raise UserError('Источник пересекается с runtime.')
-            meta['ready'] = False
-            atomic_json(self.path / 'instance.json', meta)
-            for source, target in sources:
-                safe_remove(target, self.path)
-                copy_tree(source, target)
-            configure(self.path, meta['profile'])
-            atomic_json(self.path / 'snapshot.json', self.snapshot())
-            meta['ready'] = True
-            atomic_json(self.path / 'instance.json', meta)
+            sources = prepare_sources(meta)
+            stage = self.path / ('.sync-' + uuid.uuid4().hex)
+            backup = stage / 'backup'
+            installed = []
+            previous_snapshot = read_json(self.path / 'snapshot.json')
+            try:
+                stage.mkdir()
+                for source, target in sources:
+                    copy_tree(source, stage / target.relative_to(self.path))
+                configure(stage, meta['profile'], approval_root=self.path)
+                relative_paths = [target.relative_to(self.path) for _, target in sources]
+                relative_paths += [Path(name) for name in ('config_player.xml', 'serversettings.xml', 'Data/approvedassemblies.xml')]
+                if meta['profile']['luacs']['enabled']:
+                    relative_paths.append(Path('Data/Mods/LuaCsForBarotrauma/SettingsData.xml'))
+                atomic_json(self.path / 'instance.json', {**meta, 'ready': False})
+                for relative in relative_paths:
+                    target, saved, new = self.path / relative, backup / relative, stage / relative
+                    saved.parent.mkdir(parents=True, exist_ok=True)
+                    had_target = target.exists()
+                    if had_target:
+                        target.rename(saved)
+                    installed.append((target, saved, had_target))
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    new.rename(target)
+                atomic_json(self.path / 'snapshot.json', self.snapshot())
+                atomic_json(self.path / 'instance.json', {**meta, 'ready': True})
+            except (OSError, UserError):
+                for target, saved, had_target in reversed(installed):
+                    safe_remove(target, self.path)
+                    if had_target:
+                        saved.rename(target)
+                atomic_json(self.path / 'snapshot.json', previous_snapshot)
+                atomic_json(self.path / 'instance.json', meta)
+                raise
+            finally:
+                safe_remove(stage, self.path)
             return {'action': 'sync', 'ready': True}
 
     def reset(self, dry_run=False):

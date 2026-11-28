@@ -84,11 +84,19 @@ def run_variant(store, name, owner, profile, steps, timeout, output, keep, barri
         if barrier:
             barrier.abort()
     finally:
+        reserved_uuid = getattr(runtime, 'created_uuid', None)
+        if not created and isinstance(reserved_uuid, str):
+            try:
+                reserved = runtime.meta()
+                created = reserved['uuid'] == reserved_uuid and reserved['owner'] == owner
+            except UserError:
+                pass
         if created:
             try:
                 runtime.stop()
             except UserError as error:
                 result['cleanupWarning'] = str(error)
+                result['state'] = 'failed'
                 try:
                     runtime.stop(terminate=True)
                 except UserError as terminate_error:
@@ -118,11 +126,11 @@ def run_scenario(path, owner, game_override=None, prefix=None, keep=False, dry_r
     names = [identifier(prefix + '-' + variant['variant']) for variant in variants]
     if any(store.instance(name).exists() for name in names):
         raise UserError('ID варианта уже занят; выберите другой --id.')
-    if dry_run:
-        return {'dryRun': True, 'instances': names, 'variants': variants, 'scenario': scenario}
     output = no_links(store.root / '.runs' / prefix)
     if output.exists():
         raise UserError('Каталог результатов уже существует; выберите другой --id.')
+    if dry_run:
+        return {'dryRun': True, 'instances': names, 'variants': variants, 'scenario': scenario}
     output.mkdir(parents=True)
     atomic_json(output / 'scenario.json', scenario)
     workers = parallelism or scenario['parallelism']
