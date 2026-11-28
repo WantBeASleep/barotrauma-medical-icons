@@ -20,3 +20,4 @@
 | Вызовы между Lua и C#, регистрация типов и диагностика | [luacs-interop](../../.codex/skills/luacs-interop/SKILL.md) |
 | Подготовка иконок и спрайтов по референсу | [item-art](../../.codex/skills/item-art/SKILL.md) |
 | Вспомогательные Python-утилиты | [scripts](../../.codex/skills/scripts/SKILL.md) |
+| Фоновые игровые стенды и параллельные испытания модов | [barotrauma-testing](../../.codex/skills/barotrauma-testing/SKILL.md) |
