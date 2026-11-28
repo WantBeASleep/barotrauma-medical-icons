@@ -48,10 +48,10 @@ Files: ui/runtime/view/state/catalog/localization, entrypoint, ModConfig/RunConf
 
 ## 6. Полная приёмка и перенос
 
-- [ ] Busted всего Lua, C# tests, format→lint→format --check, package hashes, asset dry-run и output сравнение.
-- [ ] Нативный isolated runtime: 1920×1080 и 1280×720 RU/EN, длинные строки, 6 fixture слоёв+scroll; startup/Apply/Cancel/Reset, all holdable groups/variants, reload и persistence после restart. Просмотреть GPU PNG. Исправлять причины, не скрывать ошибки.
-- [ ] Независимое итоговое code review; устранить Critical/Important с regression tests; никаких test-only autorun в моде.
-- [ ] Сверить source baseline, перенести готовые файлы в исходный каталог без перезаписи независимых правок. Интегрировать git, если безопасно; после merge проверить и убрать слитые worktrees/ветки по AGENTS. Финал: DEV sources, запуск/проверки/оставшиеся границы.
+- [x] Busted всего Lua, C# tests, format→lint→format --check, package hashes, asset dry-run и output сравнение.
+- [x] Нативный isolated runtime: 1920×1080 и 1280×720 RU/EN, длинные строки, 6 fixture слоёв+scroll; startup/Apply/Cancel/Reset, all holdable groups/variants, reload и persistence после restart. Просмотреть GPU PNG. Исправлять причины, не скрывать ошибки.
+- [x] Независимое итоговое code review; устранить Critical/Important с regression tests; никаких test-only autorun в моде.
+- [x] Сверить source baseline, перенести готовые файлы в исходный каталог без перезаписи независимых правок. Интегрировать git, если безопасно; после merge проверить и убрать слитые worktrees/ветки по AGENTS. Финал: DEV sources, запуск/проверки/оставшиеся границы.
 
 ## Review Focus
 

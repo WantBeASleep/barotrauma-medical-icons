@@ -2,9 +2,14 @@
   "date": "2026-11-28",
   "gameVersion": "1.15.33.2",
   "luaCsVersion": "1.0.121",
-  "luaCsCommit": "9a0a459131",
+  "gameCommit": "9a0a459131613b4285fe9f2ea829a4311826bd7e",
+  "luaCsCommit": "a6455eff7264073122a17867753b41e8187315c6",
+  "luaCsAssemblyInformationalVersion": "1.0.0-dev+a6455eff7264073122a17867753b41e8187315c6",
   "originalGameSha256": "1F84417676AFCD4092902AA8E120A6C6306B2BD52812B1F1A85739F262549ACB",
-  "resolution": [1280, 720],
+  "resolution": [
+    1280,
+    720
+  ],
   "language": "Russian",
   "isolation": {
     "screen": "GameScreen",
@@ -17,13 +22,21 @@
     "nativeCompose": true,
     "rgbaMatched": 8,
     "rgbaExpected": 8,
-    "size": [4, 2],
+    "size": [
+      4,
+      2
+    ],
     "fingerprint": "38c4e0aeccc39167ff17567e2e9698529b1e718cef2a6bf58cadeb4d92bb8f73"
   },
   "guiView": {
     "layers": 6,
     "scroll": 1,
-    "callbacks": {"apply": 1, "cancel": 1, "reset": 1, "select_item": 1},
+    "callbacks": {
+      "apply": 1,
+      "cancel": 1,
+      "reset": 1,
+      "select_item": 1
+    },
     "scaleOnMoved": true,
     "positionSelectItem": true
   },
@@ -37,23 +50,162 @@
     "repeatedApplySignature": "934e74d65eb0d2c693f14b45e89a0ce3efaf0e88db909d3e46bfa717b6b45f16",
     "fullProcessRestartRestored": true
   },
-  "stopRestore": {"prefabs": 36, "liveHoldables": 16, "objectsPreserved": true, "subscriptionRemoved": true},
+  "stopRestore": {
+    "prefabs": 36,
+    "expectedLiveHoldables": 30,
+    "liveHoldables": 30,
+    "snapshotsTakenBeforeStop": true,
+    "objectsPreserved": true,
+    "subscribedCreated": false,
+    "subscribedRemoved": false
+  },
   "holdables": {
     "existingAndVanillaRestore": true,
     "futureItemCreatedHook": true,
     "groups": {
-      "ampoule": {"item": "adrenaline", "angle": 7, "handle1": [-3, -7], "handle2": [-3, -7]},
-      "pocket_injector": {"item": "combatstimulantsyringe", "angle": 7, "handle1": [-2, -8], "handle2": [-2, -8]},
-      "vial": {"item": "antinarc", "angle": 7, "handle1": [-2, -9], "handle2": [-2, -9]}
+      "ampoule": {
+        "item": "adrenaline",
+        "angle": 7,
+        "handle1": [
+          -3,
+          -7
+        ],
+        "handle2": [
+          -3,
+          -7
+        ]
+      },
+      "pocket_injector": {
+        "item": "combatstimulantsyringe",
+        "angle": 7,
+        "handle1": [
+          -2,
+          -8
+        ],
+        "handle2": [
+          -2,
+          -8
+        ]
+      },
+      "vial": {
+        "item": "antinarc",
+        "angle": 7,
+        "handle1": [
+          -2,
+          -9
+        ],
+        "handle2": [
+          -2,
+          -9
+        ]
+      }
     }
   },
-  "customSavePath": {"utf8": true, "replaced": true, "legacyUnchanged": true, "temporaryFiles": 0},
-  "saveFailure": {"acceptedPreserved": true, "artifactPreserved": true, "filePreserved": true, "nativePrefabsRolledBack": 36},
+  "customSavePath": {
+    "utf8": true,
+    "replaced": true,
+    "legacyUnchanged": true,
+    "temporaryFiles": 0
+  },
+  "saveFailure": {
+    "acceptedPreserved": true,
+    "artifactPreserved": true,
+    "filePreserved": true,
+    "nativePrefabsRolledBack": 36
+  },
   "screenshots": [
-    "DevIpc/92a7952f431f4f75a2909fa76c35c5ed.png",
-    "DevIpc/504417d2a32f4ac9b11e67f4f88f4a10.png",
-    "DevIpc/7c58913b2baa4f41ac9d18961d138c24.png",
-    "DevIpc/06daea0129c7424aad75980e8b610520.png"
+    "DevIpc/3e2cb7b1480e4ca995672790d327cdb5.png",
+    "DevIpc/17e971732558413b8225892b8b674238.png",
+    "DevIpc/71d6308a8bce40a0a6bc82d9d74749c5.png",
+    "DevIpc/686eeda2846148598418560b65157f02.png"
   ],
-  "limitations": ["Промежуточный UI до итоговых размеров кнопок и composited preview", "Матрица RU/EN и 1920×1080 ещё не выполнена этим smoke", "Сравнивались RelativeOrigin и size; отдельный искусственный XML edge case не создавался"]
+  "limitations": [
+    "В свежем главном меню LuaCs LoadedNoExec не исполняет autorun; команда Medical Icons регистрируется после начала игры или редактора."
+  ],
+  "previewGpu": {
+    "size": [
+      12,
+      6
+    ],
+    "rawRgbaMatched": 72,
+    "gpuDrawMatched": 72,
+    "tolerance": 1,
+    "scale": 1,
+    "background": "black",
+    "response": "DevIpc/90911b9c7e244cc28a9c1a8db82d8bcf.response.json"
+  },
+  "relativeSavePath": {
+    "coldStartup": true,
+    "apply": true,
+    "absoluteSettingsAndAtlas": true,
+    "insideRuntime": true
+  },
+  "unknownFields": {
+    "warning": true,
+    "unsupportedSourceUnchanged": true,
+    "originalRestored": true
+  },
+  "badCatalog": {
+    "startupRejected": true,
+    "noFalseApply": true,
+    "metadataRestored": true
+  },
+  "removal": {
+    "spawnedRemoved": 12,
+    "before": 17,
+    "after": 17,
+    "strongRefsReleased": true,
+    "removedHookUnsubscribed": true
+  },
+  "previewLifetime": {
+    "before": 6,
+    "after": 0,
+    "maximum": 6
+  },
+  "uiMatrix": [
+    {
+      "language": "Russian",
+      "size": [
+        1280,
+        720
+      ],
+      "png": "DevIpc/3e2cb7b1480e4ca995672790d327cdb5.png"
+    },
+    {
+      "language": "English",
+      "size": [
+        1280,
+        720
+      ],
+      "png": "DevIpc/17e971732558413b8225892b8b674238.png"
+    },
+    {
+      "language": "Russian",
+      "size": [
+        1920,
+        1080
+      ],
+      "png": "DevIpc/71d6308a8bce40a0a6bc82d9d74749c5.png"
+    },
+    {
+      "language": "English",
+      "size": [
+        1920,
+        1080
+      ],
+      "png": "DevIpc/686eeda2846148598418560b65157f02.png"
+    }
+  ],
+  "portablePreviews": [
+    "preview/dev-ui-1280-ru.png",
+    "preview/dev-ui-1920-en.png"
+  ],
+  "validation": {
+    "pythonTests": 11,
+    "scopedStylua": true,
+    "scopedSeleneErrors": 0,
+    "nativeSourceMatchedProduction": true
+  },
+  "ownedProcessStopped": true,
+  "finalRuntimeSavePath": ""
 }
