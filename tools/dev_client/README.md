@@ -68,3 +68,5 @@ python tools/dev_client/dev_client.py request probe stop_restore
 Нативные результаты и границы проверки — в [native-smoke.md](native-smoke.md).
 
 Отдельная приёмка настоящего входа Esc со стандартным sandbox, включая отключённый C#, — в [evidence/esc-smoke.md](evidence/esc-smoke.md).
+
+`ui_polish` после открытия настоящего окна записывает геометрию образцов/подсказки и цвета. `MEDICAL_ICONS_DEV_POLISH.selected()` выбирает строку штатным ListBox.Select(0), `hover()` временно выставляет Hover только перед Draw нужной строки, `record("selected"/"hover")` сохраняет результат после кадра, `clear()` снимает хук и выбор. Перед PNG закройте нативную консоль через `LuaUserData.CreateStatic("Barotrauma.DebugConsole").IsOpen=false`. Это visual-фикстура без движения мыши; её результат — [evidence/ui-polish.md](evidence/ui-polish.md).

@@ -19,3 +19,5 @@ globals:
     any: true
   MEDICAL_ICONS_DEV_REMOVAL:
     any: true
+  MEDICAL_ICONS_DEV_POLISH:
+    any: true

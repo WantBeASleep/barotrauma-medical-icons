@@ -1,0 +1,679 @@
+{
+  "date": "2026-11-28",
+  "production": "42a2bf3",
+  "runtime": "<игра>/Temp/medical-icons-dev21",
+  "ru_1280_720": {
+    "default": {
+      "samples": [
+        {
+          "x": 737,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 824,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 911,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 998,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 1085,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        }
+      ],
+      "strip": {
+        "x": 737,
+        "y": 483,
+        "width": 426,
+        "height": 46,
+        "bottom": 529
+      },
+      "hint": {
+        "x": 737,
+        "y": 539,
+        "width": 426,
+        "height": 18,
+        "bottom": 557
+      },
+      "text": "Нажмите на образец, чтобы рассмотреть его крупнее.",
+      "text_position": {
+        "x": 10,
+        "y": 9
+      },
+      "text_offset": {
+        "x": 0,
+        "y": 0
+      },
+      "text_origin": {
+        "x": 0,
+        "y": 8
+      },
+      "text_size": {
+        "x": 319,
+        "y": 16.19999885559082
+      },
+      "text_scale": 0.75,
+      "text_top": 542,
+      "rect_gap": 10,
+      "text_gap": 13,
+      "row": {
+        "rect": {
+          "x": 125,
+          "y": 356,
+          "width": 523,
+          "height": 92,
+          "bottom": 448
+        },
+        "state": "None",
+        "color": [
+          54,
+          77,
+          33,
+          255
+        ],
+        "hover": [
+          67,
+          92,
+          43,
+          255
+        ],
+        "selected": [
+          81,
+          106,
+          50,
+          255
+        ]
+      },
+      "selected_matches": false,
+      "draw_prefix_calls": 0,
+      "esc_color": [
+        113,
+        145,
+        65,
+        255
+      ],
+      "esc_rect": {
+        "x": 553,
+        "y": 405,
+        "width": 175,
+        "height": 34,
+        "bottom": 439
+      },
+      "esc_text_color": [
+        235,
+        234,
+        189,
+        255
+      ],
+      "app_is_open": true,
+      "gui_scale": 0.6666666865348816
+    },
+    "hover": {
+      "samples": [
+        {
+          "x": 737,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 824,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 911,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 998,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        },
+        {
+          "x": 1085,
+          "y": 483,
+          "width": 76,
+          "height": 46,
+          "bottom": 529
+        }
+      ],
+      "strip": {
+        "x": 737,
+        "y": 483,
+        "width": 426,
+        "height": 46,
+        "bottom": 529
+      },
+      "hint": {
+        "x": 737,
+        "y": 539,
+        "width": 426,
+        "height": 18,
+        "bottom": 557
+      },
+      "text": "Нажмите на образец, чтобы рассмотреть его крупнее.",
+      "text_position": {
+        "x": 10,
+        "y": 9
+      },
+      "text_offset": {
+        "x": 0,
+        "y": 0
+      },
+      "text_origin": {
+        "x": 0,
+        "y": 8
+      },
+      "text_size": {
+        "x": 319,
+        "y": 16.19999885559082
+      },
+      "text_scale": 0.75,
+      "text_top": 542,
+      "rect_gap": 10,
+      "text_gap": 13,
+      "row": {
+        "rect": {
+          "x": 125,
+          "y": 356,
+          "width": 523,
+          "height": 92,
+          "bottom": 448
+        },
+        "state": "None",
+        "color": [
+          54,
+          77,
+          33,
+          255
+        ],
+        "hover": [
+          67,
+          92,
+          43,
+          255
+        ],
+        "selected": [
+          81,
+          106,
+          50,
+          255
+        ]
+      },
+      "selected_matches": false,
+      "draw_prefix_calls": 131,
+      "draw_state": "Hover",
+      "esc_color": [
+        113,
+        145,
+        65,
+        255
+      ],
+      "esc_rect": {
+        "x": 553,
+        "y": 405,
+        "width": 175,
+        "height": 34,
+        "bottom": 439
+      },
+      "esc_text_color": [
+        235,
+        234,
+        189,
+        255
+      ],
+      "app_is_open": true,
+      "gui_scale": 0.6666666865348816
+    }
+  },
+  "en_1920_1080": {
+    "default": {
+      "samples": [
+        {
+          "x": 1064,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1158,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1252,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1346,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1440,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        }
+      ],
+      "strip": {
+        "x": 1064,
+        "y": 683,
+        "width": 460,
+        "height": 64,
+        "bottom": 747
+      },
+      "hint": {
+        "x": 1064,
+        "y": 759,
+        "width": 460,
+        "height": 22,
+        "bottom": 781
+      },
+      "text": "Click a sample to preview it.",
+      "text_position": {
+        "x": 10,
+        "y": 11
+      },
+      "text_offset": {
+        "x": 0,
+        "y": 0
+      },
+      "text_origin": {
+        "x": 0,
+        "y": 9
+      },
+      "text_size": {
+        "x": 181,
+        "y": 18
+      },
+      "text_scale": 0.75,
+      "text_top": 763.25,
+      "rect_gap": 12,
+      "text_gap": 16.25,
+      "row": {
+        "rect": {
+          "x": 406,
+          "y": 535,
+          "width": 560,
+          "height": 112,
+          "bottom": 647
+        },
+        "state": "None",
+        "color": [
+          54,
+          77,
+          33,
+          255
+        ],
+        "hover": [
+          67,
+          92,
+          43,
+          255
+        ],
+        "selected": [
+          81,
+          106,
+          50,
+          255
+        ]
+      },
+      "selected_matches": false,
+      "draw_prefix_calls": 0,
+      "esc_color": [
+        113,
+        145,
+        65,
+        255
+      ],
+      "esc_rect": {
+        "x": 873,
+        "y": 580,
+        "width": 175,
+        "height": 44,
+        "bottom": 624
+      },
+      "esc_text_color": [
+        235,
+        234,
+        189,
+        255
+      ],
+      "app_is_open": true,
+      "gui_scale": 1
+    },
+    "selected": {
+      "samples": [
+        {
+          "x": 1064,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1158,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1252,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1346,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1440,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        }
+      ],
+      "strip": {
+        "x": 1064,
+        "y": 683,
+        "width": 460,
+        "height": 64,
+        "bottom": 747
+      },
+      "hint": {
+        "x": 1064,
+        "y": 759,
+        "width": 460,
+        "height": 22,
+        "bottom": 781
+      },
+      "text": "Click a sample to preview it.",
+      "text_position": {
+        "x": 10,
+        "y": 11
+      },
+      "text_offset": {
+        "x": 0,
+        "y": 0
+      },
+      "text_origin": {
+        "x": 0,
+        "y": 9
+      },
+      "text_size": {
+        "x": 181,
+        "y": 18
+      },
+      "text_scale": 0.75,
+      "text_top": 763.25,
+      "rect_gap": 12,
+      "text_gap": 16.25,
+      "row": {
+        "rect": {
+          "x": 406,
+          "y": 535,
+          "width": 560,
+          "height": 112,
+          "bottom": 647
+        },
+        "state": "Selected",
+        "color": [
+          54,
+          77,
+          33,
+          255
+        ],
+        "hover": [
+          67,
+          92,
+          43,
+          255
+        ],
+        "selected": [
+          81,
+          106,
+          50,
+          255
+        ]
+      },
+      "selected_matches": true,
+      "draw_prefix_calls": 0,
+      "esc_color": [
+        113,
+        145,
+        65,
+        255
+      ],
+      "esc_rect": {
+        "x": 873,
+        "y": 580,
+        "width": 175,
+        "height": 44,
+        "bottom": 624
+      },
+      "esc_text_color": [
+        235,
+        234,
+        189,
+        255
+      ],
+      "app_is_open": true,
+      "gui_scale": 1
+    },
+    "hover": {
+      "samples": [
+        {
+          "x": 1064,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1158,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1252,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1346,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        },
+        {
+          "x": 1440,
+          "y": 683,
+          "width": 82,
+          "height": 64,
+          "bottom": 747
+        }
+      ],
+      "strip": {
+        "x": 1064,
+        "y": 683,
+        "width": 460,
+        "height": 64,
+        "bottom": 747
+      },
+      "hint": {
+        "x": 1064,
+        "y": 759,
+        "width": 460,
+        "height": 22,
+        "bottom": 781
+      },
+      "text": "Click a sample to preview it.",
+      "text_position": {
+        "x": 10,
+        "y": 11
+      },
+      "text_offset": {
+        "x": 0,
+        "y": 0
+      },
+      "text_origin": {
+        "x": 0,
+        "y": 9
+      },
+      "text_size": {
+        "x": 181,
+        "y": 18
+      },
+      "text_scale": 0.75,
+      "text_top": 763.25,
+      "rect_gap": 12,
+      "text_gap": 16.25,
+      "row": {
+        "rect": {
+          "x": 406,
+          "y": 535,
+          "width": 560,
+          "height": 112,
+          "bottom": 647
+        },
+        "state": "None",
+        "color": [
+          54,
+          77,
+          33,
+          255
+        ],
+        "hover": [
+          67,
+          92,
+          43,
+          255
+        ],
+        "selected": [
+          81,
+          106,
+          50,
+          255
+        ]
+      },
+      "selected_matches": false,
+      "draw_prefix_calls": 140,
+      "draw_state": "Hover",
+      "esc_color": [
+        113,
+        145,
+        65,
+        255
+      ],
+      "esc_rect": {
+        "x": 873,
+        "y": 580,
+        "width": 175,
+        "height": 44,
+        "bottom": 624
+      },
+      "esc_text_color": [
+        235,
+        234,
+        189,
+        255
+      ],
+      "app_is_open": true,
+      "gui_scale": 1
+    }
+  },
+  "hover_method": "Временный Hook.Patch Before GUIFrame.Draw(SpriteBatch), только нужный row-instance; State.Hover перед настоящим Draw. Это visual-фикстура, не pointer hit-test. Хук снят после PNG.",
+  "selected_method": "Штатный GUIListBox.Select(0), затем Native Update/Draw; SelectedComponent совпал с row.",
+  "screenshots": {
+    "ru_esc": {
+      "path": "DevIpc/5a761f5a472e43918f2eab927fc1dd2f.png",
+      "sha256": "9DD42CD36E65759FBD560655B60A1B0282600BD38F5088D3C7B31774B1373A9F"
+    },
+    "ru_hover": {
+      "path": "DevIpc/95e76437007544bc94b52fe35df27b98.png",
+      "sha256": "F3E2C5DFEB19424AD3BC077151C7398C14547EC3AE3F16C6A281B73E46B4B87F"
+    },
+    "en_esc": {
+      "path": "DevIpc/e8983c4720b14872bb6bfdf2c73c6839.png",
+      "sha256": "2869FE2137319691A22A3D5CE579A4AE7B46A385C8C10705FF7056C9CFD96579"
+    },
+    "en_selected": {
+      "path": "DevIpc/ad0fe9ae082548ad8e1c5cf7147ffcc5.png",
+      "sha256": "0A6231A3C12C7BC4CFDAA30300535BD21C405AA83FEF626B70B021225FA5E5F2"
+    },
+    "en_hover": {
+      "path": "DevIpc/177a1dad94f6435294a47424c4f09c8f.png",
+      "sha256": "2CDD5E787E05706C431C303C2957E4284A4C78ED067CD0E8500F2C7E4BA215A4"
+    }
+  },
+  "native_status": {
+    "screen": "GameScreen",
+    "loading": false,
+    "defaultSaveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+    "luaCsState": "Running",
+    "csRunPolicy": "Enabled",
+    "isCsEnabledForSession": true,
+    "isCsEnabled": true,
+    "isLuaSandboxDisabled": false,
+    "saveFolder": "<runtime>\\Profile\\Daedalic Entertainment GmbH\\Barotrauma",
+    "phase": "Running"
+  },
+  "owned_stop": {
+    "id": "fc86d195fbda4072bdc0a0c587cd53e5",
+    "ok": true,
+    "result": "Завершение собственного dev-процесса."
+  },
+  "process_active": false,
+  "savepath": ""
+}
