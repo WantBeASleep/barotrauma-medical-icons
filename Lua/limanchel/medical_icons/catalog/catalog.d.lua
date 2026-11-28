@@ -1,0 +1,28 @@
+---@meta limanchel.medical_icons.catalog.catalog
+---@class medical_icons.Registry
+---@field texturepack_names string[]
+---@field overlaypack_names string[]
+---@field texturepacks table<string, medical_icons.Texturepack>
+---@field overlaypacks table<string, medical_icons.Overlaypack>
+---@class medical_icons.Texturepack
+---@field name string
+---@field icons_path string
+---@field sprites_path string
+---@field item_atlas table[] Метаданные готового атласа.
+---@class medical_icons.Overlaypack
+---@field name string
+---@field atlas_path string
+---@field overlay_atlas table[]
+---@field item_overlays table<string, table[]>
+---@class medical_icons.CatalogOptions
+---@field mod_path string
+---@field read_text fun(path: string): string? nil означает отсутствие файла.
+---@field decode_json fun(content: string): table
+---@field read_image_size? fun(path:string):{width:integer,height:integer} Проверка границ записей; production читает IHDR PNG.
+---@class medical_icons.Catalog
+---@field load fun(self: medical_icons.Catalog): medical_icons.Registry Ошибка обязательного файла прерывает загрузку; отсутствующая привязка означает отсутствие меток.
+---@class medical_icons.CatalogModule
+---@field validate fun(registry:medical_icons.Registry):true Проверяет плотность, поля, прямоугольники, уникальность и ссылки; при нарушении бросает ошибку.
+---@field new fun(options: medical_icons.CatalogOptions): medical_icons.Catalog
+local catalog = {}
+return catalog

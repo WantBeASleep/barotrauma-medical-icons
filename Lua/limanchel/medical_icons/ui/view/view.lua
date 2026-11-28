@@ -1,7 +1,7 @@
 local view = {}
 local ui_schema = require("limanchel.pkg.ui_schema.v0_1_0.ui_schema")
 local state = require("limanchel.medical_icons.ui.state.state")
-local render_data = require("limanchel.medical_icons.ui.render_data.render_data")
+local item_plan = require("limanchel.medical_icons.composition.item_plan.item_plan")
 
 local Window = {}
 local Window_mt = { __index = Window }
@@ -377,9 +377,9 @@ end
 
 function Window:refresh_draw_data()
    local settings = self.session:get_draft()
-   self.draw_data = { large = render_data.build(self.registry, settings, self.preview.item) }
+   self.draw_data = { large = item_plan.build(self.registry, settings, self.preview.item) }
    for index, item in ipairs(self.preview.samples) do
-      self.draw_data[index] = render_data.build(self.registry, settings, item)
+      self.draw_data[index] = item_plan.build(self.registry, settings, item)
    end
 end
 

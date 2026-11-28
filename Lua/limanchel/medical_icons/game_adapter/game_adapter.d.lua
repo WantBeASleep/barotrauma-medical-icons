@@ -3,7 +3,7 @@
 ---@field x number
 ---@field y number
 ---@class medical_icons.SpriteSpec
----@field object any? Исходный игровой объект, не копируется.
+---@field object any? Объект snapshot для восстановления на месте; текущая чужая ссылка prefab сохраняется. Без object меняется текущий Sprite.
 ---@field path string
 ---@field rect {x: integer,y: integer,width: integer,height: integer}
 ---@field origin medical_icons.NativePoint Относительный origin.
@@ -26,7 +26,7 @@
 ---@field list_prefabs fun(): medical_icons.PrefabEntry[]
 ---@field list_items fun(): any[]
 ---@field read_sprites fun(prefab: medical_icons.PrefabEntry): medical_icons.SpriteSet
----@field write_sprites fun(prefab: medical_icons.PrefabEntry, spec: medical_icons.SpriteSet)
+---@field write_sprites fun(prefab: medical_icons.PrefabEntry, spec: medical_icons.SpriteSet) Исходный nil освобождает только свою созданную иконку; поле обнуляется только если всё ещё указывает на неё.
 ---@field item_id fun(item: any): string
 ---@field read_holdable fun(item: any): medical_icons.HoldableSpec?
 ---@field write_holdable fun(item: any, spec: medical_icons.HoldableSpec)

@@ -10,8 +10,8 @@ local positions = {
    ["bottom-right"] = { 64, 64 },
 }
 
----@param settings medical_icons.ui.Settings
----@return medical_icons.ui.Settings
+---@param settings medical_icons.domain.Settings
+---@return medical_icons.domain.Settings
 local function copy(settings)
    local result = { version = settings.version, texturepack = settings.texturepack, overlaypacks = {} }
    for index, layer in ipairs(settings.overlaypacks) do
@@ -22,7 +22,7 @@ end
 
 ---@param self medical_icons.ui.Session
 ---@param index integer
----@return medical_icons.ui.OverlaySetting
+---@return medical_icons.domain.OverlaySetting
 local function get_layer(self, index)
    assert(type(index) == "number" and index % 1 == 0, "индекс слоя должен быть целым")
    return assert(self.draft.overlaypacks[index], "слой отсутствует")

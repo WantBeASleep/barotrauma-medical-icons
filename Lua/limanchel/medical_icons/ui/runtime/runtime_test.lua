@@ -65,6 +65,9 @@ local function create_app(fail_open, failures)
       log = function(level, message)
          world.log = { level, message }
       end,
+      show_error = function(message)
+         world.startup_error = message
+      end,
       notify = function(message)
          world.notification = message
       end,
@@ -119,13 +122,23 @@ local function create_app(fail_open, failures)
    }
    local app = runtime.new({
       mod_path = "/test",
-      services = services,
+      services = not failures.factory and services or nil,
+      menu_services = services,
+      services_factory = function()
+         if failures.factory then
+            error("missing image backend")
+         end
+         return services
+      end,
       random_index = function(low)
          world.random_calls = world.random_calls + 1
          return low
       end,
       view_factory = function(options)
          options_seen = options
+         if failures.view_new then
+            error("invalid layout")
+         end
          local active = false
          return {
             open = function()
@@ -158,6 +171,32 @@ local function create_app(fail_open, failures)
 end
 
 busted.describe("Жизненный цикл UI", function()
+   for _, failure in ipairs({ { factory = true }, { view_new = true } }) do
+      busted.it(
+         "сохраняет вход и показывает ошибку при отказе "
+            .. (failure.factory and "C#" or "разметки"),
+         function()
+            local app, world = create_app(false, failure)
+            assert.is_function(world.commands.medical_icons)
+            world.pause = true
+            world.toggles["limanchel.medical_icons.ui.pause"]()
+            assert.is_function(world.entry)
+            world.entry()
+            assert.is_string(world.startup_error)
+            assert.is_false(app.is_open)
+            assert.are.equal(0, world.live_windows)
+            if failure.view_new then
+               assert.is_true(world.restored)
+               assert.are.equal(0, world.textures)
+            end
+            app:stop()
+            assert.are.same({ foreign = true }, world.commands)
+            assert.are.same({ foreign = true }, world.stops)
+            assert.are.same({ foreign = true }, world.toggles)
+         end
+      )
+   end
+
    busted.it("отказ восстановления не мешает освобождению UI", function()
       local err = {
          error = function()

@@ -106,7 +106,8 @@ function game_adapter.new(report_error, environment)
    function api.write_sprites(entry, spec)
       local prefab = entry.reference
       if spec.icon then
-         if not prefab.InventoryIcon then
+         local icon = spec.icon.object or prefab.InventoryIcon
+         if not icon then
             local rect = spec.icon.rect
             local sprite = environment.sprite(
                spec.icon.path,
@@ -116,16 +117,21 @@ function game_adapter.new(report_error, environment)
             )
             prefab.set_InventoryIcon(sprite)
             created_icons[prefab] = sprite
+            icon = sprite
          end
-         replace(environment, prefab.InventoryIcon, spec.icon)
+         replace(environment, icon, spec.icon)
       elseif created_icons[prefab] then
-         created_icons[prefab].Remove()
+         local owned = created_icons[prefab]
+         owned.Remove()
          created_icons[prefab] = nil
-         prefab.set_InventoryIcon(nil)
+         if prefab.InventoryIcon == owned then
+            prefab.set_InventoryIcon(nil)
+         end
       end
       if spec.world then
-         assert(prefab.Sprite, "У предмета отсутствует мировой спрайт: " .. entry.id)
-         replace(environment, prefab.Sprite, spec.world)
+         local world = spec.world.object or prefab.Sprite
+         assert(world, "У предмета отсутствует мировой спрайт: " .. entry.id)
+         replace(environment, world, spec.world)
       end
    end
    function api.item_id(item)

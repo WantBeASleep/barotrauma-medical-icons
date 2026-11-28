@@ -1,0 +1,22 @@
+---@meta limanchel.medical_icons.ui.menu_adapter.menu_adapter
+---@class medical_icons.ui.MenuServices
+---@field text medical_icons.ui.Text
+---@field log fun(level:string,message:string)
+---@field notify fun(message:string)
+---@field show_error fun(detail:string) Показать локализованную ошибку запуска в MessageBox.
+---@field open_url fun(url:string)
+---@field ensure_pause fun()
+---@field is_pause_open fun():boolean
+---@field parent fun():any?
+---@field sync_entry fun(callback:fun())
+---@field remove_entry fun()
+---@field add_command fun(name:string,help:string,callback:fun())
+---@field remove_command fun(name:string)
+---@field subscribe_toggle fun(id:string,callback:fun())
+---@field remove_toggle fun(id:string)
+---@field subscribe_stop fun(id:string,callback:fun())
+---@field remove_stop fun(id:string)
+---@class medical_icons.ui.MenuAdapterModule
+---@field new fun():medical_icons.ui.MenuServices Только штатные LuaCs/GUI типы; не загружает атласы и C#-типы мода.
+local menu_adapter = {}
+return menu_adapter

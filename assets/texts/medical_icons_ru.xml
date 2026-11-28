@@ -35,5 +35,6 @@
   <medicalicons.ui.apply_failed>Не удалось применить настройки. Подробности при наведении.</medicalicons.ui.apply_failed>
   <medicalicons.ui.menu_unavailable>Откройте игру или редактор подлодок для настройки Medical Icons.</medicalicons.ui.menu_unavailable>
   <medicalicons.ui.command_help>Открывает меню настроек Medical Icons.</medicalicons.ui.command_help>
+  <medicalicons.ui.startup_failed>Не удалось запустить Medical Icons.&#10;[error]&#10;Проверьте разрешение C# в настройках LuaCs и перезагрузите Lua после исправления причины.</medicalicons.ui.startup_failed>
   <medicalicons.ui.empty />
 </infotexts>

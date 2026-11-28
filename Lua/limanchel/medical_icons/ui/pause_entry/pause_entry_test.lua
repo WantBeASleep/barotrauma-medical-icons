@@ -46,12 +46,12 @@ local function component(kind, children, tag, text)
    return item
 end
 
-local function fixture(named)
+local function fixture(named, uppercase)
    local module_ok, module = pcall(require, "limanchel.medical_icons.ui.pause_entry.pause_entry")
    assert.is_true(module_ok, tostring(module))
    local list = component(
       "GUILayoutGroup",
-      { component("GUIButton", {}, nil, "Продолжить") },
+      { component("GUIButton", {}, nil, uppercase and "ПРОДОЛЖИТЬ" or "Продолжить") },
       named and "PauseMenuList"
    )
    local foreign = component("GUILayoutGroup", { component("GUIButton", {}, nil, "Чужая кнопка") })
@@ -77,6 +77,9 @@ local function fixture(named)
       is_type = function(item, name)
          return name == "Barotrauma." .. item.kind
       end,
+      text_equals = function(left, right)
+         return left == right or (left == "ПРОДОЛЖИТЬ" and right == "Продолжить")
+      end,
       resume_text = function()
          return "Продолжить"
       end,
@@ -87,6 +90,16 @@ local function fixture(named)
 end
 
 busted.describe("Кнопка штатного меню паузы", function()
+   busted.it(
+      "находит Resume после изменения регистра игровым стилем",
+      function()
+         local entry, list, _, count = fixture(false, true)
+         entry:sync(function() end)
+         assert.are.equal(1, count())
+         assert.are.equal("MedicalIconsMenuButton", list.children[2].UserData)
+      end
+   )
+
    for _, named in ipairs({ false, true }) do
       busted.it(
          "находит вложенную группу " .. (named and "с тегом" or "без тега"),

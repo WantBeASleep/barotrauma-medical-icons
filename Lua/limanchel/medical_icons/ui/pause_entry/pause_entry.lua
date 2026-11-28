@@ -18,7 +18,10 @@ local function find_list(self)
    for child in menu.GetAllChildren() do
       if self.api.is_type(child, "Barotrauma.GUILayoutGroup") then
          for button in child.Children do
-            if self.api.is_type(button, "Barotrauma.GUIButton") and tostring(button.Text.Value) == resume then
+            if
+               self.api.is_type(button, "Barotrauma.GUIButton")
+               and self.api.text_equals(tostring(button.Text.Value), resume)
+            then
                return child
             end
          end

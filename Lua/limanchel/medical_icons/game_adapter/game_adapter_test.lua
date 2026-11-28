@@ -29,6 +29,13 @@ local function fixture()
       sprite.Loaded = path ~= "missing.png"
    end
    local prefab = { InventoryIcon = sprite, Sprite = sprite, Identifier = { Value = "a" }, VariantOf = { Value = "" } }
+   function prefab.set_InventoryIcon(value)
+      prefab.InventoryIcon = value
+   end
+   sprite.removals = 0
+   function sprite.Remove()
+      sprite.removals = sprite.removals + 1
+   end
    local native = {
       IsRegistered = function()
          return true
@@ -134,6 +141,54 @@ busted.describe("Callbacks удаления адаптера", function()
          api.unsubscribe_created("own_created")
          api.unsubscribe_removed("own_removed")
          assert.are.same({ ["item.created"] = { foreign = true }, ["item.removed"] = { foreign = true } }, hooks)
+      end
+   )
+end)
+
+busted.describe("Владение Sprite при восстановлении", function()
+   busted.it(
+      "изначальный nil: освобождает свою иконку ровно раз и сохраняет чужую замену",
+      function()
+         local api, entry, owned = fixture()
+         local desired = api.read_sprites(entry)
+         desired.icon.object, desired.world = nil, nil
+         desired.icon.path = "modded.png"
+         entry.reference.InventoryIcon, entry.reference.Sprite = nil, nil
+         local original = api.read_sprites(entry)
+         api.write_sprites(entry, desired)
+         assert.are.equal(owned, entry.reference.InventoryIcon)
+         local _, _, foreign = fixture()
+         foreign.FullPath = "foreign.png"
+         entry.reference.InventoryIcon = foreign
+         api.write_sprites(entry, original)
+         assert.are.equal(foreign, entry.reference.InventoryIcon)
+         assert.are.equal("foreign.png", foreign.FullPath)
+         assert.are.equal(1, owned.removals)
+         api.write_sprites(entry, original)
+         assert.are.equal(foreign, entry.reference.InventoryIcon)
+         assert.are.equal(1, owned.removals)
+      end
+   )
+
+   busted.it(
+      "восстанавливает сохранённый объект, оставляя чужие inventory и world ссылки неизменными",
+      function()
+         local api, entry, saved = fixture()
+         local original = api.read_sprites(entry)
+         local desired = api.read_sprites(entry)
+         desired.icon.path, desired.world.path = "modded.png", "modded.png"
+         api.write_sprites(entry, desired)
+         local _, _, foreign = fixture()
+         foreign.FullPath = "foreign.png"
+         entry.reference.InventoryIcon, entry.reference.Sprite = foreign, foreign
+         api.write_sprites(entry, original)
+         assert.are.equal(foreign, entry.reference.InventoryIcon)
+         assert.are.equal(foreign, entry.reference.Sprite)
+         assert.are.equal("foreign.png", foreign.FullPath)
+         assert.are.equal("original.png", saved.FullPath)
+         assert.are.same({ X = 32, Y = 40 }, saved.size)
+         assert.are.equal(0, saved.removals)
+         assert.are.equal(0, foreign.removals)
       end
    )
 end)

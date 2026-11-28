@@ -234,3 +234,118 @@ busted.describe("Срок жизни снимков удержания", functio
       end
    )
 end)
+
+busted.describe("Завершающая очистка application", function()
+   busted.it(
+      "сломанный Sprite не мешает вернуть здоровые prefab и живые holdable",
+      function()
+         local app, world, prefabs, items = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "modded.png" }))
+         local write_sprites = app.game.write_sprites
+         app.game.write_sprites = function(prefab, value)
+            if prefab.id == "a" then
+               error("missing original sprite a")
+            end
+            write_sprites(prefab, value)
+         end
+         local ok, err = app:stop()
+         assert.is_nil(ok)
+         assert.matches("missing original sprite a", err:error(), 1, true)
+         assert.are.same({ original = "variant" }, prefabs[2].visual)
+         assert.are.equal(1, items[1].hold.hold_angle)
+         assert.are.equal(2, items[2].hold.hold_angle)
+         assert.are.same({ foreign = true }, world.created_hooks)
+         assert.are.same({ foreign = true }, world.removed_hooks)
+      end
+   )
+
+   busted.it(
+      "ошибка одного holdable не откатывает уже возвращённые Sprite и другие holdable",
+      function()
+         local app, _, prefabs, items = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "modded.png" }))
+         local write_holdable = app.game.write_holdable
+         app.game.write_holdable = function(item, value)
+            if item == items[1] then
+               error("missing holdable a")
+            end
+            write_holdable(item, value)
+         end
+         local ok, err = app:stop()
+         assert.is_nil(ok)
+         assert.matches("missing holdable a", err:error(), 1, true)
+         assert.are.same({ original = "a" }, prefabs[1].visual)
+         assert.are.same({ original = "variant" }, prefabs[2].visual)
+         assert.are.equal(2, items[2].hold.hold_angle)
+      end
+   )
+
+   busted.it(
+      "ошибка created unsubscribe не мешает removed unsubscribe и выключает оставшийся callback",
+      function()
+         local app, world = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "modded.png" }))
+         local unsubscribe_created = app.game.unsubscribe_created
+         app.game.unsubscribe_created = function()
+            error("created unsubscribe failed")
+         end
+         local returned, ok, err = pcall(app.stop, app)
+         assert.is_true(returned)
+         assert.is_nil(ok)
+         assert.matches("created unsubscribe failed", err:error(), 1, true)
+         assert.are.same({ foreign = true }, world.removed_hooks)
+         local future = { id = "a", hold = { hold_angle = 123 } }
+         world.hook(future)
+         assert.are.equal(123, future.hold.hold_angle)
+         app.game.unsubscribe_created = unsubscribe_created
+         assert.is_true(app:stop())
+         assert.are.same({ foreign = true }, world.created_hooks)
+      end
+   )
+
+   busted.it(
+      "собирает ошибки ресурсов и обеих отписок и позволяет повторить неудачную очистку",
+      function()
+         local app, world, prefabs, items = fixture()
+         assert.is_true(app:apply({ texturepack = "default", icon_atlas_path = "modded.png" }))
+         local write_sprites, write_holdable = app.game.write_sprites, app.game.write_holdable
+         local unsubscribe_created, unsubscribe_removed = app.game.unsubscribe_created, app.game.unsubscribe_removed
+         app.game.write_sprites = function()
+            error("sprite cleanup failed")
+         end
+         app.game.write_holdable = function()
+            error("holdable cleanup failed")
+         end
+         local attempts = {}
+         app.game.unsubscribe_created = function()
+            attempts.created = true
+            error("created cleanup failed")
+         end
+         app.game.unsubscribe_removed = function()
+            attempts.removed = true
+            error("removed cleanup failed")
+         end
+         local returned, ok, err = pcall(app.stop, app)
+         assert.is_true(returned)
+         assert.is_nil(ok)
+         assert.are.same({ created = true, removed = true }, attempts)
+         for _, reason in ipairs({
+            "sprite cleanup failed",
+            "holdable cleanup failed",
+            "created cleanup failed",
+            "removed cleanup failed",
+         }) do
+            assert.matches(reason, err:error(), 1, true)
+         end
+         app.game.write_sprites, app.game.write_holdable = write_sprites, write_holdable
+         app.game.unsubscribe_created, app.game.unsubscribe_removed = unsubscribe_created, unsubscribe_removed
+         assert.is_true(app:stop())
+         assert.are.same({ original = "a" }, prefabs[1].visual)
+         assert.are.same({ original = "variant" }, prefabs[2].visual)
+         assert.are.equal(1, items[1].hold.hold_angle)
+         assert.are.equal(2, items[2].hold.hold_angle)
+         assert.are.same({ foreign = true }, world.created_hooks)
+         assert.are.same({ foreign = true }, world.removed_hooks)
+      end
+   )
+end)

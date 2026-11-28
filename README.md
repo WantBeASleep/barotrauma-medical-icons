@@ -6,7 +6,7 @@
 
 Настройки v3 сохраняются в `<Game.SaveFolder>/ModFiles/medical-icons/settings.json`; прежний файл `ModConfigs/medical-icons/settings.json` только читается для миграции. [Поведение конвейера и восстановление](docs/features/runtime/README.md).
 
-UI использует точные поставки `ui_schema`, `goerrors`, `filestore` и `logger` 0.1.0. Логика и управление находятся в Lua; C# выполняет операции с изображениями и файловый I/O при ограничениях LuaCs. Прежняя реализация сохранена в [archive/](archive/README.md) и не загружается.
+UI использует точные поставки `ui_schema`, `goerrors`, `filestore` и `logger` 0.1.0. Логика и управление находятся в Lua; C# выполняет операции с изображениями и файловый I/O при ограничениях LuaCs.
 
 - [Меню, текстуры, оверлеи и атласы](docs/features/README.md)
 - [Соглашения разработки и скиллы](docs/development/README.md)

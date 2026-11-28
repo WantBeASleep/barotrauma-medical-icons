@@ -1,6 +1,6 @@
 ---@meta limanchel.medical_icons.services.services
 ---@class medical_icons.Services
----@field registry medical_icons.ui.Registry
+---@field registry medical_icons.Registry
 ---@field settings medical_icons.domain.SettingsStore
 ---@field controller medical_icons.Controller
 ---@field painter medical_icons.ui.Painter
@@ -8,18 +8,7 @@
 ---@field log fun(level:string,message:string)
 ---@field notify fun(message:string)
 ---@field open_url fun(url:string)
----@field ensure_pause fun()
----@field is_pause_open fun():boolean
----@field parent fun():any?
----@field sync_entry fun(callback:fun())
----@field remove_entry fun()
----@field add_command fun(name:string,help:string,callback:fun())
----@field remove_command fun(name:string)
----@field subscribe_toggle fun(id:string,callback:fun())
----@field remove_toggle fun(id:string)
----@field subscribe_stop fun(id:string,callback:fun())
----@field remove_stop fun(id:string)
 ---@class medical_icons.ServicesModule
----@field new fun(mod_path:string):medical_icons.Services Создаёт клиентские адаптеры; require безопасен без игры.
+---@field new fun(mod_path:string, menu?:medical_icons.ui.MenuServices):medical_icons.Services Создаёт клиентские адаптеры; require безопасен без игры.
 local services = {}
 return services

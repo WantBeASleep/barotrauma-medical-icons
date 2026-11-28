@@ -215,20 +215,68 @@ function App:restore()
    return true
 end
 
+---@param reasons goerrors.Error[]
+---@param context string
+---@param action function
+---@vararg any
+---@return boolean
+local function cleanup(reasons, context, action, ...)
+   local ok, err = pcall(action, ...)
+   if not ok then
+      reasons[#reasons + 1] = goerrors.wrap(context, goerrors.new(tostring(err)))
+   end
+   return ok
+end
+
 function App:stop()
-   local ok, err = self:restore()
-   if self.subscribed_created then
-      self.game.unsubscribe_created(created_hook_id)
+   local reasons = {}
+   self.active_metadata, self.active_pack = {}, nil
+   for id, saved in pairs(self.original_sprites) do
+      if
+         cleanup(
+            reasons,
+            "Восстановление Sprite " .. id,
+            self.game.write_sprites,
+            saved.prefab,
+            saved.value
+         )
+      then
+         self.original_sprites[id] = nil
+      end
+   end
+   for item, saved in pairs(self.original_holdables) do
+      if
+         cleanup(
+            reasons,
+            "Восстановление удержания",
+            self.game.write_holdable,
+            item,
+            saved.value
+         )
+      then
+         self.original_holdables[item] = nil
+      end
+   end
+   if
+      self.subscribed_created
+      and cleanup(reasons, "Отписка item.created", self.game.unsubscribe_created, created_hook_id)
+   then
       self.subscribed_created = false
    end
-   if self.subscribed_removed then
-      self.game.unsubscribe_removed(removed_hook_id)
+   if
+      self.subscribed_removed
+      and cleanup(reasons, "Отписка item.removed", self.game.unsubscribe_removed, removed_hook_id)
+   then
       self.subscribed_removed = false
    end
-   if ok then
-      self.original_holdables = {}
+   if #reasons > 0 then
+      return nil,
+         goerrors.wrap(
+            "Не удалось полностью остановить внешний вид",
+            table.unpack(reasons)
+         )
    end
-   return ok, err
+   return true
 end
 
 return application

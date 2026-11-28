@@ -35,5 +35,6 @@
   <medicalicons.ui.apply_failed>Could not apply settings. Hover for details.</medicalicons.ui.apply_failed>
   <medicalicons.ui.menu_unavailable>Open a game or the submarine editor to configure Medical Icons.</medicalicons.ui.menu_unavailable>
   <medicalicons.ui.command_help>Opens the Medical Icons settings menu.</medicalicons.ui.command_help>
+  <medicalicons.ui.startup_failed>Medical Icons could not start.&#10;[error]&#10;Check C# permissions in LuaCs settings and reload Lua after resolving the cause.</medicalicons.ui.startup_failed>
   <medicalicons.ui.empty />
 </infotexts>

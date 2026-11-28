@@ -3,6 +3,7 @@ local state = require("limanchel.medical_icons.ui.state.state")
 local samples = require("limanchel.medical_icons.ui.samples.samples")
 local view = require("limanchel.medical_icons.ui.view.view")
 local services = require("limanchel.medical_icons.services.services")
+local menu_adapter = require("limanchel.medical_icons.ui.menu_adapter.menu_adapter")
 
 local App = {}
 local App_mt = { __index = App }
@@ -91,27 +92,83 @@ function runtime.new(options)
    return setmetatable({
       options = options,
       started = false,
+      ready = false,
       is_open = false,
       preview = { samples = {} },
       random_index = options.random_index or math.random,
    }, App_mt)
 end
 
+-- Оболочка меню живёт независимо от изображений, каталога и содержимого окна.
+local function release_core(self)
+   local failures = {}
+   local function cleanup(action)
+      local ok, err = pcall(action)
+      if not ok then
+         failures[#failures + 1] = tostring(err)
+      end
+   end
+   cleanup(function()
+      self:close()
+   end)
+   if self.services then
+      cleanup(function()
+         local _, err = self.services.controller:stop()
+         if err then
+            error(err:error(), 0)
+         end
+      end)
+      cleanup(function()
+         self.services.painter:dispose()
+      end)
+   end
+   self.ready = false
+   return table.concat(failures, "\n")
+end
+
 function App:start()
    if self.started then
       return
    end
-   self.services = self.options.services or services.new(self.options.mod_path)
+   self.menu = self.options.menu_services or menu_adapter.new()
    self.started = true
+   local registered, registration_error = pcall(function()
+      self.menu.subscribe_stop(stop_id, function()
+         self:stop()
+      end)
+      self.menu.add_command("medical_icons", self.menu.text:get("command_help"), function()
+         self:open()
+      end)
+      self.menu.subscribe_toggle(toggle_id, function()
+         if self.menu.is_pause_open() then
+            self.menu.sync_entry(function()
+               self:open()
+            end)
+         else
+            self:close()
+         end
+      end)
+      if self.menu.is_pause_open() then
+         self.menu.sync_entry(function()
+            self:open()
+         end)
+      end
+   end)
+   if not registered then
+      pcall(self.stop, self)
+      error(registration_error, 0)
+   end
    local ok, err = pcall(function()
+      local factory = self.options.services_factory or services.new
+      self.services = self.options.services or factory(self.options.mod_path, self.menu)
       local loaded, warning = self.services.controller:start()
       self.startup_warning = warning
       if warning then
          self.services.log("warning", warning:error())
       end
       self.session = state.new(self.services.registry, self.services.settings:defaults(), loaded)
-      local factory = self.options.view_factory or view.new
-      self.window = factory({
+      local window_factory = self.options.view_factory or view.new
+      self.window = window_factory({
          mod_path = self.options.mod_path,
          registry = self.services.registry,
          session = self.session,
@@ -120,45 +177,31 @@ function App:start()
          preview = self.preview,
          callbacks = callbacks(self),
       })
-      self.services.add_command("medical_icons", self.services.text:get("command_help"), function()
-         self:open()
-      end)
-      self.services.subscribe_stop(stop_id, function()
-         self:stop()
-      end)
-      self.services.subscribe_toggle(toggle_id, function()
-         if self.services.is_pause_open() then
-            self.services.sync_entry(function()
-               self:open()
-            end)
-         else
-            self:close()
-         end
-      end)
-      if self.services.is_pause_open() then
-         self.services.sync_entry(function()
-            self:open()
-         end)
-      end
+      self.ready = true
    end)
    if not ok then
-      local cleaned, cleanup_err = pcall(self.stop, self)
-      if not cleaned then
-         err = tostring(err) .. " / очистка: " .. tostring(cleanup_err)
+      self.startup_error = tostring(err)
+      local cleanup_error = release_core(self)
+      if cleanup_error ~= "" then
+         self.startup_error = self.startup_error .. " / очистка: " .. cleanup_error
       end
-      error(err, 0)
+      self.menu.log("error", self.startup_error)
    end
 end
 
 function App:open()
    assert(self.started, "runtime не запущен")
+   if self.startup_error then
+      self.menu.show_error(self.startup_error)
+      return
+   end
    if self.is_open then
       self:close()
    end
-   self.services.ensure_pause()
-   local parent = self.services.parent()
+   self.menu.ensure_pause()
+   local parent = self.menu.parent()
    if not parent then
-      self.services.notify(self.services.text:get("menu_unavailable"))
+      self.menu.notify(self.menu.text:get("menu_unavailable"))
       return
    end
    self.session:open()
@@ -199,33 +242,25 @@ function App:stop()
       end
    end
    cleanup(function()
-      self:close()
+      self.menu.remove_toggle(toggle_id)
    end)
    cleanup(function()
-      self.services.remove_toggle(toggle_id)
+      self.menu.remove_stop(stop_id)
    end)
    cleanup(function()
-      self.services.remove_stop(stop_id)
+      self.menu.remove_command("medical_icons")
    end)
    cleanup(function()
-      self.services.remove_command("medical_icons")
+      self.menu.remove_entry()
    end)
-   cleanup(function()
-      self.services.remove_entry()
-   end)
-   cleanup(function()
-      local _, err = self.services.controller:stop()
-      if err then
-         error(err:error(), 0)
-      end
-   end)
-   cleanup(function()
-      self.services.painter:dispose()
-   end)
+   local core_error = release_core(self)
+   if core_error ~= "" then
+      errors[#errors + 1] = core_error
+   end
    self.started = false
    if #errors > 0 then
       local message = table.concat(errors, "\n")
-      self.services.log("error", message)
+      self.menu.log("error", message)
       error(message, 0)
    end
 end

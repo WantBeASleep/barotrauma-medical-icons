@@ -12,7 +12,7 @@
 ---@field overlaypacks medical_icons.domain.OverlaySetting[] Плотный упорядоченный массив.
 
 ---@class medical_icons.domain.SettingsOptions
----@field registry medical_icons.ui.Registry
+---@field registry medical_icons.Registry
 ---@field store filestore.Lib Точечные load/save; errors.not_found распознаётся через goerrors.is.
 ---@field decode_json fun(content: string): any, goerrors.Error? Исключение JSON превращается в ожидаемую ошибку.
 ---@field encode_json fun(value: medical_icons.domain.Settings): string?, goerrors.Error? Получает независимую копию.
@@ -25,7 +25,7 @@
 
 ---@class medical_icons.domain.SettingsModule
 ---@field new fun(options: medical_icons.domain.SettingsOptions): medical_icons.domain.SettingsStore Неверные зависимости вызывают строковую ошибку Lua.
----@field validate fun(registry: medical_icons.ui.Registry, value: any): true?, goerrors.Error? Проверяет формат v3 и наличие паков.
+---@field validate fun(registry: medical_icons.Registry, value: any): true?, goerrors.Error? Проверяет формат v3 и наличие паков.
 ---@field copy fun(value: medical_icons.domain.Settings): medical_icons.domain.Settings Копирует поля v3 и каждый слой; ожидает проверенное значение.
 local settings = {}
 

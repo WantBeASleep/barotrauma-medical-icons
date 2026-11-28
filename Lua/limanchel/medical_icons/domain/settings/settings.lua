@@ -51,7 +51,7 @@ local function validate_fields(value, allowed)
    return true
 end
 
----@param registry medical_icons.ui.Registry
+---@param registry medical_icons.Registry
 ---@param layer any
 ---@return true?, goerrors.Error?
 local function validate_layer(registry, layer)

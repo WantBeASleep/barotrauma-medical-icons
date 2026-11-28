@@ -1,7 +1,7 @@
-local render_data = require("limanchel.medical_icons.ui.render_data.render_data")
+local item_plan = require("limanchel.medical_icons.composition.item_plan.item_plan")
 local errors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 local composition = {}
-local catalog = require("limanchel.medical_icons.ui.catalog.catalog")
+local catalog = require("limanchel.medical_icons.catalog.catalog")
 local Composer = {}
 local Composer_mt = { __index = Composer }
 
@@ -32,7 +32,7 @@ function Composer:plan(settings)
    -- Внешний цикл по слоям сохраняет порядок даже для перекрывающихся записей атласа.
    for layer_index in ipairs(settings.overlaypacks) do
       for _, item in ipairs(pack.item_atlas) do
-         local data = render_data.build(self.registry, {
+         local data = item_plan.build(self.registry, {
             texturepack = settings.texturepack,
             overlaypacks = { settings.overlaypacks[layer_index] },
          }, item.item)

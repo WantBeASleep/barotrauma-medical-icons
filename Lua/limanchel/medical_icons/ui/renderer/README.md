@@ -1,6 +1,6 @@
 # Предпросмотр иконок
 
-`renderer.new(registry,api?)` создаёт painter; `:draw(batch,component,draw_data,display_scale)` сохраняет контракт меню. Lua строит план одной иконки из render_data: base_source выбирает ячейку базового PNG, операции находятся в локальных координатах и ограничены этой ячейкой. C# применяет тот же pixel kernel, что и composition, увеличивает или уменьшает итог nearest-neighbor до целочисленного экранного размера и рисует одну Texture2D в масштабе 1:1. Begin/End общего GUI batch не вызываются.
+`renderer.new(registry,api?)` создаёт painter; `:draw(batch,component,draw_data,display_scale)` сохраняет контракт меню. Lua строит план одной иконки из item_plan: base_source выбирает ячейку базового PNG, операции находятся в локальных координатах и ограничены этой ячейкой. C# применяет тот же pixel kernel, что и composition, увеличивает или уменьшает итог nearest-neighbor до целочисленного экранного размера и рисует одну Texture2D в масштабе 1:1. Begin/End общего GUI batch не вызываются.
 
 Это исключает смешение соседних texel при GUI LinearSampler и количество Lua→C# вызовов, зависящее от числа пикселей/слоёв. В установленном форке MonoGame Begin с пустым BlendState использует NonPremultiplied; предпросмотр загружает straight RGBA, как PNG composition. Размер и позиция выравниваются по экранным пикселям.
 

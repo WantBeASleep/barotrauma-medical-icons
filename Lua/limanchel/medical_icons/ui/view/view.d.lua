@@ -12,7 +12,7 @@
 ---@field select_item fun(item_name: string)
 ---@class medical_icons.ui.WindowOptions
 ---@field mod_path string
----@field registry medical_icons.ui.Registry
+---@field registry medical_icons.Registry
 ---@field session medical_icons.ui.Session
 ---@field painter medical_icons.ui.Painter
 ---@field text medical_icons.ui.Text
