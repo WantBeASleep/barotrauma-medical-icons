@@ -266,6 +266,13 @@ function Window:resources()
    local sample_height = math.max(46, math.floor(64 * gui.Scale))
    resources.button_min = self.environment.point(0, button_height)
    resources.button_max = self.environment.point(100000, button_height)
+   local hint_height = math.max(18, math.floor(22 * gui.Scale))
+   local hint_gap = math.max(10, math.floor(12 * gui.Scale))
+   local hint_drop = math.max(6, math.floor(8 * gui.Scale))
+   resources.hint_min = self.environment.point(0, hint_height)
+   resources.hint_max = self.environment.point(100000, hint_height)
+   resources.sample_strip_offset = self.environment.point(0, hint_height + hint_gap - hint_drop)
+   resources.sample_hint_offset = self.environment.point(0, -hint_drop)
    resources.sample_min = self.environment.point(0, sample_height)
    resources.sample_max = self.environment.point(100000, sample_height)
    resources.dropdown_min = self.environment.point(0, math.max(26, math.floor(32 * gui.Scale)))
@@ -277,6 +284,11 @@ function Window:open(parent)
    self:close()
    self.tree = build(self, "menu", parent, self:resources())
    local tree = self.tree
+   -- После ограничений размеров образцов оставляем зазор до большого предпросмотра.
+   local well = tree:get("preview_well")
+   local strip = tree:get("sample_strip")
+   local gap = math.max(10, math.floor(12 * self.environment.gui.Scale))
+   well.RectTransform.MaxSize = self.environment.point(100000, math.max(1, strip.Rect.Y - gap - well.Rect.Y))
    for _, action in ipairs({ "apply", "cancel", "reset", "workshop", "discussion" }) do
       local action_name = action
       local identifier = (action == "workshop" or action == "discussion") and action .. "_button" or action

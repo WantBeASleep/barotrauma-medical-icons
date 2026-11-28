@@ -45,9 +45,14 @@ function Entry:sync(callback)
          gui.RectTransform(self.api.vector(1, 0.1), list.RectTransform),
          "Medical Icons",
          gui.Alignment.Center,
-         "GUIButton"
+         "GUIButtonSmallFreeScale"
       )
       self.button.UserData = button_tag
+      self.button.Color = self.api.color(113, 145, 65)
+      self.button.HoverColor = self.api.color(157, 185, 92)
+      self.button.PressedColor = self.api.color(87, 118, 51)
+      self.button.SelectedColor = self.api.color(136, 165, 78)
+      self.button.TextColor = self.api.color(235, 234, 189)
    end
    self.button.OnClicked = function()
       callback()

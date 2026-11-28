@@ -74,6 +74,9 @@ local function fixture(named, uppercase)
       vector = function(x, y)
          return { x, y }
       end,
+      color = function(r, g, b)
+         return { r, g, b }
+      end,
       is_type = function(item, name)
          return name == "Barotrauma." .. item.kind
       end,

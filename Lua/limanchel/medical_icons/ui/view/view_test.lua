@@ -20,7 +20,14 @@ local function fixture(duplicates)
    })
    local trees, active, deferred = {}, nil, {}
    local function control()
-      local object = { Content = { RectTransform = {} }, BarScroll = 0.7, clears = 0, names = {} }
+      local object = {
+         Content = { RectTransform = {} },
+         RectTransform = {},
+         Rect = { Y = 0 },
+         BarScroll = 0.7,
+         clears = 0,
+         names = {},
+      }
       function object.ClearChildren()
          assert.is_not.equal(active, object, "очистка dropdown внутри его OnSelected")
          object.clears = object.clears + 1

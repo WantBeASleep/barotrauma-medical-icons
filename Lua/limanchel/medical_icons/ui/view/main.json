@@ -1501,17 +1501,21 @@
                               "$type": "Vector2",
                               "value": [
                                 1,
-                                0.14
+                                0
                               ]
                             },
                             "props": {
-                              "RelativeOffset": {
-                                "$type": "Vector2",
-                                "value": [
-                                  0,
-                                  0.82
-                                ]
+                              "AbsoluteOffset": {
+                                "$resource": "sample_strip_offset"
                               }
+                            },
+                            "anchor": {
+                              "$enum": "Anchor",
+                              "value": "BottomLeft"
+                            },
+                            "pivot": {
+                              "$enum": "Pivot",
+                              "value": "BottomLeft"
                             }
                           },
                           "constructor": {
@@ -1519,7 +1523,13 @@
                           },
                           "props": {
                             "Stretch": false,
-                            "RelativeSpacing": 0.025
+                            "RelativeSpacing": 0.025,
+                            "RectTransform.MinSize": {
+                              "$resource": "sample_min"
+                            },
+                            "RectTransform.MaxSize": {
+                              "$resource": "sample_max"
+                            }
                           },
                           "children": [
                             {
@@ -1997,17 +2007,21 @@
                               "$type": "Vector2",
                               "value": [
                                 1,
-                                0.035
+                                0
                               ]
                             },
                             "props": {
-                              "RelativeOffset": {
-                                "$type": "Vector2",
-                                "value": [
-                                  0,
-                                  0.965
-                                ]
+                              "AbsoluteOffset": {
+                                "$resource": "sample_hint_offset"
                               }
+                            },
+                            "anchor": {
+                              "$enum": "Anchor",
+                              "value": "BottomLeft"
+                            },
+                            "pivot": {
+                              "$enum": "Pivot",
+                              "value": "BottomLeft"
                             }
                           },
                           "constructor": {
@@ -2031,7 +2045,13 @@
                             },
                             "AutoScaleHorizontal": true,
                             "AutoScaleVertical": true,
-                            "TextScale": 0.75
+                            "TextScale": 0.75,
+                            "RectTransform.MinSize": {
+                              "$resource": "hint_min"
+                            },
+                            "RectTransform.MaxSize": {
+                              "$resource": "hint_max"
+                            }
                           }
                         }
                       ]
@@ -2899,9 +2919,65 @@
                 "StepValue": 1
               }
             }
+          ],
+          "props": {
+            "CanBeFocused": false,
+            "HoverColor": {
+              "$type": "Color",
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "SelectedColor": {
+              "$type": "Color",
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "PressedColor": {
+              "$type": "Color",
+              "value": [
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      ],
+      "props": {
+        "HoverColor": {
+          "$type": "Color",
+          "value": [
+            67,
+            92,
+            43
+          ]
+        },
+        "SelectedColor": {
+          "$type": "Color",
+          "value": [
+            81,
+            106,
+            50
+          ]
+        },
+        "PressedColor": {
+          "$type": "Color",
+          "value": [
+            73,
+            98,
+            46
           ]
         }
-      ]
+      }
     }
   }
 }
