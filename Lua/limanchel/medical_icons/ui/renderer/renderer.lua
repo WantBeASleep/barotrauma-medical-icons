@@ -1,22 +1,20 @@
 local renderer = {}
-
 local Painter = {}
 local Painter_mt = { __index = Painter }
+local CACHE_LIMIT = 6
 
----@return table
 local function native_api()
+   for _, name in ipairs({ "ImageBackend", "PreviewRenderer", "PreviewSurface" }) do
+      LuaUserData.RegisterType("MedicalIcons.V21.Images." .. name)
+   end
+   local backend = LuaUserData.CreateStatic("MedicalIcons.V21.Images.ImageBackend")
    return {
-      sprite = function(path)
-         return Sprite(path, Rectangle(0, 0, 1, 1), Vector2(0, 0), 0)
+      create_renderer = function()
+         return backend.CreatePreviewRenderer()
       end,
-      vector = function(x, y)
-         return Vector2(x, y)
+      encode_json = function(value)
+         return json.serialize(value)
       end,
-      rectangle = function(x, y, width, height)
-         return Rectangle(x, y, width, height)
-      end,
-      white = Color.White,
-      zero = Vector2(0, 0),
    }
 end
 
@@ -28,67 +26,91 @@ function renderer.new(registry, api)
    for _, pack in pairs(registry.overlaypacks) do
       allowed[pack.atlas_path] = true
    end
-   return setmetatable({ api = api or native_api(), allowed = allowed, sprites = {}, disposed = false }, Painter_mt)
+   api = api or native_api()
+   return setmetatable(
+      { api = api, allowed = allowed, engine = api.create_renderer(), entries = {}, disposed = false },
+      Painter_mt
+   )
 end
 
----@param self medical_icons.ui.Painter
----@param batch any
----@param source medical_icons.ui.IconSource
----@param x number
----@param y number
----@param scale number
----@param width number
----@param height number
-local function draw_source(self, batch, source, x, y, scale, width, height)
-   if scale <= 0 or width <= 0 or height <= 0 then
-      return
-   end
-   assert(self.allowed[source.atlas_path], "атлас не принадлежит каталогу")
-   local sprite = self.sprites[source.atlas_path]
-   if not sprite then
-      sprite = self.api.sprite(source.atlas_path)
-      self.sprites[source.atlas_path] = sprite
-   end
-   sprite.SourceRect = self.api.rectangle(source.x, source.y, width, height)
-   sprite.Draw(batch, self.api.vector(x, y), self.api.white, self.api.zero, 0, scale)
-end
-
-function Painter:draw(sprite_batch, component, draw_data, display_scale)
-   assert(not self.disposed, "отрисовщик уже освобождён")
-   if not draw_data then
-      return
-   end
-   local base, rect = draw_data.base, component.Rect
-   local scale = math.min(display_scale, rect.Width / base.width, rect.Height / base.height)
-   local left = rect.X + (rect.Width - base.width * scale) / 2
-   local top = rect.Y + (rect.Height - base.height * scale) / 2
-   draw_source(self, sprite_batch, base, left, top, scale, base.width, base.height)
-   for _, layer in ipairs(draw_data.overlays) do
+local function request(self, data)
+   local base = data.base
+   assert(self.allowed[base.atlas_path], "атлас не принадлежит каталогу")
+   local plan = {
+      base_path = base.atlas_path,
+      base_source = { x = base.x, y = base.y, width = base.width, height = base.height },
+      operations = {},
+   }
+   for _, layer in ipairs(data.overlays) do
       if layer.scale > 0 then
-         local width = math.min(layer.width, math.floor((base.width - layer.offset_x) / layer.scale))
-         local height = math.min(layer.height, math.floor((base.height - layer.offset_y) / layer.scale))
-         draw_source(
-            self,
-            sprite_batch,
-            layer,
-            left + layer.offset_x * scale,
-            top + layer.offset_y * scale,
-            scale * layer.scale,
-            width,
-            height
-         )
+         assert(self.allowed[layer.atlas_path], "атлас не принадлежит каталогу")
+         plan.operations[#plan.operations + 1] = {
+            atlas_path = layer.atlas_path,
+            source = { x = layer.x, y = layer.y, width = layer.width, height = layer.height },
+            target = {
+               x = layer.offset_x,
+               y = layer.offset_y,
+               width = layer.target_width,
+               height = layer.target_height,
+            },
+            clip = { x = 0, y = 0, width = base.width, height = base.height },
+         }
       end
    end
+   return self.api.encode_json(plan)
+end
+
+local function get_surface(self, data, width, height)
+   for index, entry in ipairs(self.entries) do
+      if entry.data == data and entry.width == width and entry.height == height then
+         table.remove(self.entries, index)
+         self.entries[#self.entries + 1] = entry
+         return entry.surface
+      end
+   end
+   -- Освобождаем до создания: в каждый момент живы не более шести GPU-текстур.
+   if #self.entries == CACHE_LIMIT then
+      local oldest = table.remove(self.entries, 1)
+      oldest.surface.Dispose()
+   end
+   local surface = self.engine.Create(request(self, data), width, height)
+   self.entries[#self.entries + 1] = { data = data, width = width, height = height, surface = surface }
+   return surface
+end
+
+function Painter:draw(batch, component, data, display_scale)
+   assert(not self.disposed, "отрисовщик уже освобождён")
+   if not data then
+      return
+   end
+   local base, rect = data.base, component.Rect
+   local scale = math.min(display_scale, rect.Width / base.width, rect.Height / base.height)
+   if scale <= 0 then
+      return
+   end
+   local width = math.min(math.floor(rect.Width), math.max(1, math.floor(base.width * scale + 0.5)))
+   local height = math.min(math.floor(rect.Height), math.max(1, math.floor(base.height * scale + 0.5)))
+   if width <= 0 or height <= 0 then
+      return
+   end
+   local left = math.floor(rect.X + (rect.Width - width) / 2 + 0.5)
+   local top = math.floor(rect.Y + (rect.Height - height) / 2 + 0.5)
+   get_surface(self, data, width, height).Draw(batch, left, top)
+end
+
+function Painter:clear_cache()
+   for _, entry in ipairs(self.entries) do
+      entry.surface.Dispose()
+   end
+   self.entries = {}
 end
 
 function Painter:dispose()
    if self.disposed then
       return
    end
-   for path, sprite in pairs(self.sprites) do
-      sprite.Remove()
-      self.sprites[path] = nil
-   end
+   self:clear_cache()
+   self.engine.Dispose()
    self.disposed = true
 end
 

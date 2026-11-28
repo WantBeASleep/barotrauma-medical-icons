@@ -1,0 +1,28 @@
+---@meta limanchel.medical_icons.composition.composition
+---@class medical_icons.composition.Operation
+---@field atlas_path string
+---@field source medical_icons.geometry.Rect
+---@field target medical_icons.geometry.Rect Полный масштабированный прямоугольник, до отсечения.
+---@field clip medical_icons.geometry.Rect Граница ячейки, включительно слева/сверху, исключительно справа/снизу.
+---@class medical_icons.composition.Plan
+---@field base_path string
+---@field operations medical_icons.composition.Operation[] В порядке слоёв, затем предметов атласа.
+---@class medical_icons.composition.Artifact
+---@field icon_atlas_path string
+---@field texturepack string
+---@field signature string
+---@class medical_icons.composition.Backend
+---@field fingerprint fun(plan: medical_icons.composition.Plan): string?, goerrors.Error?
+---@field compose fun(plan: medical_icons.composition.Plan, output_path: string): boolean?, goerrors.Error?
+---@field exists? fun(path: string): boolean?, goerrors.Error?
+---@class medical_icons.composition.Composer
+---@field plan fun(self: medical_icons.composition.Composer, settings: medical_icons.ui.Settings): medical_icons.composition.Plan?, goerrors.Error?
+---@field build fun(self: medical_icons.composition.Composer, settings: medical_icons.ui.Settings): medical_icons.composition.Artifact?, goerrors.Error?
+---@class medical_icons.composition.Options
+---@field registry medical_icons.ui.Registry Проверенный каталог.
+---@field backend medical_icons.composition.Backend
+---@field cache_path string Абсолютный путь внутри Game.SaveFolder/ModFiles.
+---@class medical_icons.composition.Module
+---@field new fun(options: medical_icons.composition.Options): medical_icons.composition.Composer
+local composition = {}
+return composition

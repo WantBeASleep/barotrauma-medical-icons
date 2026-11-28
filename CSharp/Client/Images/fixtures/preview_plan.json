@@ -1,0 +1,74 @@
+{
+  "base_path": "base.png",
+  "operations": [
+    {
+      "atlas_path": "overlay.png",
+      "source": {
+        "x": 0,
+        "y": 0,
+        "width": 3,
+        "height": 2
+      },
+      "target": {
+        "x": -1,
+        "y": -1,
+        "width": 6,
+        "height": 4
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 2,
+        "height": 2
+      }
+    },
+    {
+      "atlas_path": "overlay.png",
+      "source": {
+        "x": 2,
+        "y": 1,
+        "width": 1,
+        "height": 1
+      },
+      "target": {
+        "x": 1,
+        "y": 1,
+        "width": 1,
+        "height": 1
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 2,
+        "height": 2
+      }
+    },
+    {
+      "atlas_path": "overlay.png",
+      "source": {
+        "x": 2,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "width": 1,
+        "height": 1
+      },
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 2,
+        "height": 2
+      }
+    }
+  ],
+  "base_source": {
+    "x": 0,
+    "y": 0,
+    "width": 4,
+    "height": 2
+  }
+}

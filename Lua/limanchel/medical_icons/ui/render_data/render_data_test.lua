@@ -49,6 +49,8 @@ busted.describe("План предпросмотра", function()
                offset_x = 28,
                offset_y = 28,
                scale = 1.5,
+               target_width = 36,
+               target_height = 36,
             },
          }, data.overlays)
       end

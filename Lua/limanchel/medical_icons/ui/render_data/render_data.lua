@@ -1,3 +1,4 @@
+local geometry = require("limanchel.medical_icons.geometry.geometry")
 local render_data = {}
 
 ---@param entries table[]
@@ -33,7 +34,17 @@ function render_data.build(registry, settings, item_name)
       local bindings = overlaypack and overlaypack.item_overlays[settings.texturepack]
       local binding = bindings and find(bindings, "item", item_name)
       local overlay = binding and find(overlaypack.overlay_atlas, "overlay", binding.overlay)
-      if overlay then
+      local target = overlay
+         and geometry.place(
+            item.icon_width,
+            item.icon_height,
+            overlay.width,
+            overlay.height,
+            setting.x,
+            setting.y,
+            setting.scale
+         )
+      if target then
          result.overlays[#result.overlays + 1] = {
             atlas_path = overlaypack.atlas_path,
             x = overlay.x,
@@ -41,8 +52,10 @@ function render_data.build(registry, settings, item_name)
             width = overlay.width,
             height = overlay.height,
             scale = setting.scale,
-            offset_x = math.min(setting.x, math.max(0, item.icon_width - overlay.width * setting.scale)),
-            offset_y = math.min(setting.y, math.max(0, item.icon_height - overlay.height * setting.scale)),
+            offset_x = target.x,
+            offset_y = target.y,
+            target_width = target.width,
+            target_height = target.height,
          }
       end
    end

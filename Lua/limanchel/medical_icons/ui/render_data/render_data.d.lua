@@ -9,6 +9,8 @@
 ---@field offset_x number
 ---@field offset_y number
 ---@field scale number
+---@field target_width integer
+---@field target_height integer
 ---@class medical_icons.ui.DrawData
 ---@field base medical_icons.ui.IconSource
 ---@field overlays medical_icons.ui.OverlayDraw[]

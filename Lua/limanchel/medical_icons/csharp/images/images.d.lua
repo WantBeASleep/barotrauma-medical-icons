@@ -1,0 +1,23 @@
+---@meta limanchel.medical_icons.csharp.images.images
+---@class medical_icons.images.PreviewSurface
+---@field Width integer
+---@field Height integer
+---@field Draw fun(batch: any, x: integer, y: integer) Один Draw, 1:1, текущий GUI NonPremultiplied.
+---@field Dispose fun() Повторный вызов допустим.
+---@class medical_icons.images.PreviewRenderer
+---@field LiveSurfaceCount integer
+---@field SourceImageCount integer
+---@field Create fun(request_json: string, width: integer, height: integer): medical_icons.images.PreviewSurface
+---@field Dispose fun() Освобождает все собственные поверхности и CPU-пиксели.
+---@class medical_icons.images.StaticApi
+---@field CreatePreviewRenderer fun(): medical_icons.images.PreviewRenderer
+---@field Fingerprint fun(plan_json: string): string Исключение при неверном JSON/IO.
+---@field Compose fun(plan_json: string, output_path: string): boolean Исключение при неверном плане/IO; главный поток клиента.
+---@field Exists fun(path: string): boolean
+---@class medical_icons.images.Options
+---@field encode_json fun(value: table): string
+---@field api? medical_icons.images.StaticApi Для тестов; иначе регистрация точного C# типа.
+---@class medical_icons.images.Module
+---@field new fun(options: medical_icons.images.Options): medical_icons.composition.Backend
+local images = {}
+return images
