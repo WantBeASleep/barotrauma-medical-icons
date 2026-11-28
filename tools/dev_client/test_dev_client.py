@@ -8,11 +8,35 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
+import xml.etree.ElementTree as ET
 
 import dev_client
 
 
 class IsolationTests(unittest.TestCase):
+    def test_setup_normalizes_all_savepath_spellings(self):
+        root = ET.fromstring('<config SavePath="outside" sAvEpAtH="other" language="Russian"/>')
+        dev_client.reset_save_path(root)
+        self.assertEqual(root.attrib, {"savepath": "", "language": "Russian"})
+
+    def test_start_rejects_case_insensitive_external_and_ambiguous_savepath(self):
+        (self.runtime / "DevTools").mkdir()
+        (self.runtime / "DevTools/MedicalIconsDevHook.dll").write_bytes(b"fixture")
+        (self.runtime / "Barotrauma.dll").write_bytes(b"patched fixture")
+        (self.runtime / "save-isolation.json").write_text(json.dumps({"profile": str(self.runtime / "Profile"), "count": 1, "patchedSha256": dev_client.sha(self.runtime / "Barotrauma.dll")}), encoding="utf-8")
+        config = self.runtime / "config_player.xml"
+        args = argparse.Namespace(dry_run=False, wait=False, timeout=1)
+        with mock.patch.object(dev_client, "active_process", return_value=False), mock.patch.object(dev_client, "powershell") as launch, contextlib.redirect_stdout(io.StringIO()):
+            for attributes in ('SavePath="../../outside"', 'SavePath="../../outside" savepath=""', 'savepath="" sAvEpAtH="RelativeSave"'):
+                with self.subTest(attributes=attributes):
+                    config.write_text('<config ' + attributes + '/>', encoding="utf-8")
+                    with self.assertRaises(dev_client.UserError):
+                        dev_client.start(args, self.game, self.runtime, self.project)
+            launch.assert_not_called()
+            config.write_text('<config sAvEpAtH="RelativeSave"/>', encoding="utf-8")
+            dev_client.start(args, self.game, self.runtime, self.project)
+            launch.assert_called_once()
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

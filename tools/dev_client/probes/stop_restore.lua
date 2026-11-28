@@ -3,6 +3,25 @@ local app = assert(MEDICAL_ICONS_DEV_APP, "Нужен --capture-app")
 local applicator = app.services.controller.applicator
 local game = applicator.game
 local saved = applicator.original_sprites
+local saved_holdables = {}
+for item, snapshot in pairs(applicator.original_holdables) do
+   if game.read_holdable(item) then
+      local value = snapshot.value
+      saved_holdables[#saved_holdables + 1] = {
+         item = item,
+         value = {
+            hold_angle = value.hold_angle,
+            handle1 = { x = value.handle1.x, y = value.handle1.y },
+            handle2 = { x = value.handle2.x, y = value.handle2.y },
+         },
+      }
+   end
+end
+assert(#saved_holdables > 0, "До stop не зафиксированы живые Holdable")
+assert(
+   applicator.subscribed_created == true and applicator.subscribed_removed == true,
+   "Обе подписки должны быть установлены до stop"
+)
 local function equal(left, right, path)
    if type(left) == "table" then
       assert(type(right) == "table", path .. ": отсутствует таблица")
@@ -19,7 +38,10 @@ local function equal(left, right, path)
    end
 end
 app:stop()
-assert(not app.started and not applicator.subscribed, "Stop не снял подписку")
+assert(
+   not app.started and applicator.subscribed_created == false and applicator.subscribed_removed == false,
+   "Stop не снял обе подписки"
+)
 local count = 0
 for name, snapshot in pairs(saved) do
    equal(snapshot.value, game.read_sprites(snapshot.prefab), name)
@@ -27,18 +49,22 @@ for name, snapshot in pairs(saved) do
 end
 assert(count >= 34, "Не проверены все базовые prefabs")
 local holdables = 0
-for item, snapshot in pairs(applicator.original_holdables) do
-   local current = game.read_holdable(item)
-   if current then
-      equal(snapshot.value, current, "holdable")
-      holdables = holdables + 1
-   end
+for _, snapshot in ipairs(saved_holdables) do
+   local current = assert(game.read_holdable(snapshot.item), "Holdable исчез во время stop")
+   equal(snapshot.value, current, "holdable")
+   holdables = holdables + 1
 end
+assert(
+   holdables == #saved_holdables and holdables > 0,
+   "Не проверены сохранённые до stop Holdable"
+)
 local result = {
    restored_prefabs = count,
    restored_holdables = holdables,
    objects_preserved = true,
-   subscribed = applicator.subscribed,
+   expected_holdables = #saved_holdables,
+   subscribed_created = applicator.subscribed_created,
+   subscribed_removed = applicator.subscribed_removed,
 }
 File.Write("LocalMods/medical-icons/dev-stop-restore.json", json.serialize(result))
 print("MEDICAL_ICONS_DEV_STOP_RESTORE_OK " .. json.serialize(result))

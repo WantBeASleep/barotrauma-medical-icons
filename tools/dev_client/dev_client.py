@@ -114,6 +114,14 @@ def active_process(runtime: Path) -> bool:
     return True
 
 
+def reset_save_path(root: ET.Element) -> None:
+    """Убирает варианты регистра атрибута игры перед изоляцией профиля."""
+    for key in list(root.attrib):
+        if key.casefold() == "savepath":
+            del root.attrib[key]
+    root.set("savepath", "")
+
+
 def setup(args: argparse.Namespace, game: Path, runtime: Path, project: Path) -> None:
     if not (320 <= args.width <= 16384 and 200 <= args.height <= 16384):
         raise UserError("Размер окна должен быть в пределах 320..16384 × 200..16384.")
@@ -159,7 +167,7 @@ def setup(args: argparse.Namespace, game: Path, runtime: Path, project: Path) ->
     config = ET.parse(game / "config_player.xml")
     root = config.getroot()
     # LuaCsFile разрешает запись в DefaultSaveFolder; пустой SavePath сохраняет этот контракт.
-    root.set("savepath", "")
+    reset_save_path(root)
     for key, value in {"savedebugconsolelogs": "true", "verboselogging": "true", "enablesplashscreen": "false", "enablesubmarineautosave": "false", "pauseonfocuslost": "false", "language": args.language}.items():
         root.set(key, value)
     graphics = root.find("graphicssettings")
@@ -300,7 +308,10 @@ def start(args: argparse.Namespace, game: Path, runtime: Path, project: Path) ->
         raise UserError("Сначала выполните build.")
     config_path = runtime / "config_player.xml"
     config = ET.parse(config_path)
-    configured_save = config.getroot().get("savepath", "")
+    save_values = [value for key, value in config.getroot().attrib.items() if key.casefold() == "savepath"]
+    if len(save_values) > 1:
+        raise UserError("Неоднозначные атрибуты SavePath в конфиге; повторите setup --overwrite.")
+    configured_save = save_values[0] if save_values else ""
     if configured_save:
         path = Path(configured_save)
         resolved_save = (path if path.is_absolute() else runtime / path).resolve()
