@@ -1547,7 +1547,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonSmallFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1640,7 +1640,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonSmallFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1733,7 +1733,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonSmallFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1826,7 +1826,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonSmallFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1919,7 +1919,7 @@
                                 "text": {
                                   "$resource": "empty"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonSmallFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
