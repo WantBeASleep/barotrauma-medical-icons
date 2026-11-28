@@ -161,7 +161,8 @@
     "helpCommands": 13,
     "newLuaFormatAndLint": "passed",
     "localSkillValidation": "passed",
-    "independentReview": "Ready to merge: Yes"
+    "independentReview": "Ready to merge: Yes",
+    "mergedChecks": "passed"
   },
   "sourceChecks": [
     {
@@ -310,11 +311,14 @@
     ],
     "ownedProcessesRemaining": 0,
     "artifactsRetained": true,
-    "globalSkillsInstalled": false
+    "globalSkillsInstalled": false,
+    "worktreeRemoved": true,
+    "localBranchRemoved": true
   },
   "limits": [
     "Не проверен сетевой вход клиента/Steam/P2P/интернет",
     "Не проверен физический ввод мыши/клавиатуры",
     "Не заявлена защитная изоляция C# модов"
-  ]
+  ],
+  "mergeCommit": "f4c907a"
 }
