@@ -1,5 +1,5 @@
 std = "lua52+selene_std_luacs+tools/dev_client/selene_std_dev"
-exclude = ["archive/**", "Lua/**/*.d.lua", "Lua/limanchel/pkg/**"]
+exclude = ["Lua/**/*.d.lua", "Lua/limanchel/pkg/**"]
 
 [lints]
 almost_swapped = "deny"

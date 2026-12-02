@@ -36,28 +36,35 @@ function persistence.new()
    return store
 end
 
-function persistence.legacy_reader(options)
+function persistence.migrate(options)
    local api = options.api or native_api()
    local roots = { options.save_path }
    if normalized(options.save_path) ~= normalized(options.default_save_path) then
       roots[#roots + 1] = options.default_save_path
    end
-   return function()
+   local content, err = protected(function()
       for _, root in ipairs(roots) do
-         local content, err = protected(function()
-            local path = root .. "/ModConfigs/medical-icons/settings.json"
-            if api.Exists(path) then
-               return api.Read(path)
-            end
-         end)
-         if err then
-            return nil, err
-         end
-         if content ~= nil then
-            return content
+         local path = root .. "/ModConfigs/medical-icons/settings.json"
+         if api.Exists(path) then
+            return api.Read(path)
          end
       end
+   end)
+   if err then
+      return nil, err
    end
+   if content ~= nil then
+      local saved, save_err = filestore.save(file_key("medical-icons/settings.json"), content)
+      if not saved then
+         return nil, save_err
+      end
+   end
+   return protected(function()
+      for _, root in ipairs(roots) do
+         api.Remove(root .. "/ModConfigs/medical-icons")
+      end
+      return true
+   end)
 end
 
 return persistence

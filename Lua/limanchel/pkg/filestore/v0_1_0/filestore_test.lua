@@ -131,6 +131,12 @@ busted.describe("filestore", function()
             end
             files[target], files[path] = files[path], nil
          end,
+         Remove = function(path)
+            calls[#calls + 1] = { "Remove", path }
+            if failures.Remove then
+               error(failures.Remove, 0)
+            end
+         end,
          Delete = function(path)
             calls[#calls + 1] = { "Delete", path }
             if failures.Delete then
@@ -460,6 +466,64 @@ busted.describe("filestore", function()
       }) do
          busted.it("не преобразует в текст: " .. case.name, function()
             local ok, err = pcall(filestore.save, "a", case.value)
+            assert.is_false(ok)
+            assert.are.equal("string", type(err))
+            assert.are.same({}, calls)
+         end)
+      end
+   end)
+
+   busted.describe("удаление", function()
+      busted.before_each(function()
+         filestore = require(module_name)
+      end)
+
+      busted.it("удаляет ключ относительно текущего каталога сохранений", function()
+         _G.Game.SaveFolder = "other"
+         local ok, err = filestore.remove("Мод/cache")
+         assert.is_true(ok)
+         assert.is_nil(err)
+         assert.are.same({ { "Remove", "other/Мод/cache" } }, calls)
+      end)
+
+      busted.it("считает отсутствующий путь успехом", function()
+         local ok, err = filestore.remove("missing/deep/file.txt")
+         assert.is_true(ok)
+         assert.is_nil(err)
+         assert.are.same({ { "Remove", "saves/missing/deep/file.txt" } }, calls)
+      end)
+
+      busted.it("возвращает причину и контекст отказа удаления", function()
+         failures.Remove = "нет доступа"
+         local ok, err = filestore.remove("cache")
+         assert.is_nil(ok)
+         assert.is_true(goerrors.is(err, filestore.errors.remove_failed))
+         assert.matches("cache", err:error(), 1, true)
+         assert.matches("нет доступа", err:error(), 1, true)
+      end)
+
+      busted.it("возвращает remove_failed без каталога сохранений", function()
+         _G.Game = nil
+         local ok, err = filestore.remove("cache")
+         assert.is_nil(ok)
+         assert.is_true(goerrors.is(err, filestore.errors.remove_failed))
+         assert.are.same({}, calls)
+      end)
+
+      busted.it("возвращает remove_failed без C#", function()
+         _G.LuaUserData.IsRegistered = function()
+            return false
+         end
+         local ok, err = filestore.remove("cache")
+         assert.is_nil(ok)
+         assert.is_true(goerrors.is(err, filestore.errors.remove_failed))
+         assert.matches("C#", err:error(), 1, true)
+         assert.are.same({}, calls)
+      end)
+
+      for _, case in ipairs(invalid_keys) do
+         busted.it("отклоняет ключ до удаления: " .. case.name, function()
+            local ok, err = pcall(filestore.remove, case.value)
             assert.is_false(ok)
             assert.are.equal("string", type(err))
             assert.are.same({}, calls)

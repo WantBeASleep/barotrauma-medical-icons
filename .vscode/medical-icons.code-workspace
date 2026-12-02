@@ -21,7 +21,6 @@
     "Lua.workspace.ignoreDir": [
       "/.vscode/luacs-annotations/",
       "/.codex/",
-      "/archive/",
       "**/*_test.lua"
     ],
     "Lua.diagnostics.ignoredFiles": "Disable"

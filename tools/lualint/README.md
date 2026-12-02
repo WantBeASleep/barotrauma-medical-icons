@@ -69,7 +69,7 @@ Selene обнаруживает неизвестные имена, случай�
 и `debug` добавлены отдельными полями. Правила `undefined_variable`,
 `unscoped_variables` и `incorrect_standard_library_use` включены.
 
-При обновлении LuaCs сверяйте `selene_std_luacs.yml` с клиентскими и серверными аннотациями в `.vscode/luacs-annotations/Library/`. Профиль подключается через `selene.toml`. Описания C# API прежней реализации сохранены в `archive/` и не подключаются к линтеру.
+При обновлении LuaCs сверяйте `selene_std_luacs.yml` с клиентскими и серверными аннотациями в `.vscode/luacs-annotations/Library/`. Профиль подключается через `selene.toml`.
 
 Контрольные примеры с реальным Selene:
 

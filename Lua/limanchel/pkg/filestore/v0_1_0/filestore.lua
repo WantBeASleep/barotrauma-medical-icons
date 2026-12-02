@@ -25,6 +25,7 @@ filestore.errors = {
    not_found = goerrors.new("Файл не найден"),
    read_failed = goerrors.new("Не удалось прочитать файл"),
    write_failed = goerrors.new("Не удалось сохранить файл"),
+   remove_failed = goerrors.new("Не удалось удалить файл или каталог"),
 }
 
 ---Проверяет переносимый относительный ключ до обращения к платформе.
@@ -146,6 +147,22 @@ function filestore.save(key, text)
       end
    end
    return nil, err
+end
+
+function filestore.remove(key)
+   validate_key(key)
+   local stage = "Определение каталога"
+   local ok, reason = pcall(function()
+      local path = get_path(key)
+      stage = "Подключение C#"
+      local api = native_api()
+      stage = "Удаление файла или каталога"
+      api.Remove(path)
+   end)
+   if not ok then
+      return nil, operation_error(filestore.errors.remove_failed, stage, key, reason)
+   end
+   return true
 end
 
 return filestore

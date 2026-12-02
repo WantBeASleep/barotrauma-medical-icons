@@ -44,12 +44,15 @@ function services.new(mod_path, menu)
       default_save_path = text_files.GetFullPath(save_util.DefaultSaveFolder),
       api = text_files,
    }
+   local migrated, migration_err = persistence.migrate(paths)
+   if not migrated then
+      error(migration_err:error(), 0)
+   end
    instance.settings = settings.new({
       registry = instance.registry,
       store = persistence.new(),
       decode_json = decode_json,
       encode_json = encode_json,
-      read_legacy = persistence.legacy_reader(paths),
    })
    instance.controller = controller.new({
       registry = instance.registry,

@@ -2,4 +2,4 @@
 
 Адаптер ключа `medical-icons/settings.json`: добавляет `ModFiles/` и передаёт чтение/запись пакету filestore 0.1.0. Для стандартного, абсолютного и относительного пользовательского SaveFolder используется один C# backend пакета. Контракт load/save и стабильные ошибки сохраняются.
 
-Legacy reader проверяет `ModConfigs` сначала в SaveFolder, затем в DefaultSaveFolder. Использует тот же C# backend, только читает и не перезаписывает старые данные. Для проверки без игры можно передать `api` с Exists/Read.
+`migrate(options)` вызывается перед загрузкой настроек: переносит прежний `settings.json` из `ModConfigs/medical-icons` в `ModFiles/medical-icons`, затем удаляет старые каталоги целиком. Ищет конфиг сначала в SaveFolder, затем в DefaultSaveFolder; очищает оба пути. Атласы создаёт штатный запуск. Без старых данных новый конфиг не создаётся. Для проверки без игры можно передать `api` с Exists/Read/Remove.

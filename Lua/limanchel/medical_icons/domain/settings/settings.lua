@@ -144,16 +144,11 @@ function settings.new(options)
       type(options.decode_json) == "function" and type(options.encode_json) == "function",
       "нужны JSON callbacks"
    )
-   assert(
-      options.read_legacy == nil or type(options.read_legacy) == "function",
-      "read_legacy должен быть функцией"
-   )
    return setmetatable({
       registry = options.registry,
       store = options.store,
       decode_json = options.decode_json,
       encode_json = options.encode_json,
-      read_legacy = options.read_legacy,
    }, Settings_mt)
 end
 
@@ -200,22 +195,11 @@ end
 
 function Settings:load()
    local content, err = self.store.load(storage_key)
-   local migrated = false
    if content == nil then
       if not goerrors.is(err, self.store.errors.not_found) then
          return self:defaults(), goerrors.wrap("Загрузка настроек", err)
       end
-      if not self.read_legacy then
-         return self:defaults()
-      end
-      content, err = self.read_legacy()
-      if err then
-         return self:defaults(), goerrors.wrap("Чтение прежних настроек", err)
-      end
-      if content == nil then
-         return self:defaults()
-      end
-      migrated = true
+      return self:defaults()
    end
    local value, warning = decode_settings(self, content)
    if not value then
@@ -223,12 +207,6 @@ function Settings:load()
          goerrors.wrap(
             "Настройки не загружены; используются значения по умолчанию",
             warning
-         )
-   end
-   if migrated then
-      return value,
-         goerrors.new(
-            "Загружены прежние настройки; новый файл будет создан после применения"
          )
    end
    return value

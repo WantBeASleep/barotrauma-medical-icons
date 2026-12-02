@@ -36,6 +36,21 @@ namespace Limanchel.Pkg.Filestore.V0_1_0
         public static void Move(string source, string target) => File.Move(GetFullPath(source), GetFullPath(target), true);
 
         public static void Delete(string path) => File.Delete(GetFullPath(path));
+
+        public static void Remove(string path)
+        {
+            var fullPath = GetFullPath(path);
+            try
+            {
+                var attributes = File.GetAttributes(fullPath);
+                if ((attributes & FileAttributes.Directory) != 0)
+                    Directory.Delete(fullPath, true);
+                else
+                    File.Delete(fullPath);
+            }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
     }
 
     // Экспорт до запуска Autorun позволяет использовать пакет при включённом Lua sandbox.

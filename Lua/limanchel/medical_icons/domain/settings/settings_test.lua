@@ -28,7 +28,7 @@ end
 local function fixture(options)
    options = options or {}
    local missing = goerrors.new("missing")
-   local memory = { text = options.text, writes = 0, legacy_reads = 0 }
+   local memory = { text = options.text, writes = 0 }
    local store = { errors = { not_found = missing } }
    function store.load(key)
       assert.are.equal("medical-icons/settings.json", key)
@@ -63,19 +63,11 @@ local function fixture(options)
       memory.encoded = document
       return "encoded"
    end
-   local read_legacy
-   if options.legacy ~= nil or options.legacy_error then
-      function read_legacy()
-         memory.legacy_reads = memory.legacy_reads + 1
-         return options.legacy, options.legacy_error
-      end
-   end
    return settings.new({
       registry = options.registry or registry(),
       store = store,
       decode_json = decode_json,
       encode_json = encode_json,
-      read_legacy = read_legacy,
    }),
       memory
 end
@@ -304,37 +296,9 @@ busted.describe("Настройки v3", function()
       assert.are.equal(0, memory.writes)
    end)
 
-   busted.it("читает legacy только при not_found и ничего не записывает", function()
-      local subject, memory = fixture({ legacy = "saved" })
-      local loaded, warning = subject:load()
-      assert.are.same(value(), loaded)
-      assert_warning(warning)
-      assert.are.equal(1, memory.legacy_reads)
-      assert.are.equal(0, memory.writes)
-      assert.is_nil(memory.text)
-   end)
-
-   busted.it("предпочитает новый файл legacy", function()
-      local subject, memory = fixture({ text = "saved", legacy = "invalid" })
-      local loaded, warning = subject:load()
-      assert.are.same(value(), loaded)
-      assert.is_nil(warning)
-      assert.are.equal(0, memory.legacy_reads)
-   end)
-
-   busted.it("не подменяет нечитаемый новый файл legacy", function()
+   busted.it("возвращает defaults и причину при ошибке чтения", function()
       local cause = goerrors.new("disk")
-      local subject, memory = fixture({ read_error = cause, legacy = "saved" })
-      local loaded, warning = subject:load()
-      assert.are.same(subject:defaults(), loaded)
-      assert.is_true(goerrors.is(warning, cause))
-      assert.are.equal(0, memory.legacy_reads)
-      assert.are.equal(0, memory.writes)
-   end)
-
-   busted.it("возвращает defaults и причину при ошибке legacy", function()
-      local cause = goerrors.new("legacy disk")
-      local subject, memory = fixture({ legacy_error = cause })
+      local subject, memory = fixture({ read_error = cause })
       local loaded, warning = subject:load()
       assert.are.same(subject:defaults(), loaded)
       assert.is_true(goerrors.is(warning, cause))
@@ -344,7 +308,6 @@ busted.describe("Настройки v3", function()
    busted.it("возвращает defaults при исключении JSON без перезаписи", function()
       local subject, memory = fixture({
          text = "corrupted",
-         legacy = "saved",
          decode_json = function()
             error("JSON")
          end,
@@ -353,7 +316,6 @@ busted.describe("Настройки v3", function()
       assert.are.same(subject:defaults(), loaded)
       assert_warning(warning)
       assert.are.equal("corrupted", memory.text)
-      assert.are.equal(0, memory.legacy_reads)
       assert.are.equal(0, memory.writes)
    end)
 

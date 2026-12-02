@@ -16,11 +16,10 @@
 ---@field store filestore.Lib Точечные load/save; errors.not_found распознаётся через goerrors.is.
 ---@field decode_json fun(content: string): any, goerrors.Error? Исключение JSON превращается в ожидаемую ошибку.
 ---@field encode_json fun(value: medical_icons.domain.Settings): string?, goerrors.Error? Получает независимую копию.
----@field read_legacy? fun(): string?, goerrors.Error? nil без ошибки означает отсутствие файла.
 
 ---@class medical_icons.domain.SettingsStore
 ---@field defaults fun(self: medical_icons.domain.SettingsStore): medical_icons.domain.Settings Независимые значения; пустой каталог оставляет texturepack=nil.
----@field load fun(self: medical_icons.domain.SettingsStore): medical_icons.domain.Settings, goerrors.Error? Предупреждение означает fallback или чтение legacy; никогда не пишет на диск.
+---@field load fun(self: medical_icons.domain.SettingsStore): medical_icons.domain.Settings, goerrors.Error? При ошибке возвращает defaults с предупреждением; никогда не пишет на диск.
 ---@field save fun(self: medical_icons.domain.SettingsStore, value: medical_icons.domain.Settings): true?, goerrors.Error? Только успешная запись возвращает true.
 
 ---@class medical_icons.domain.SettingsModule

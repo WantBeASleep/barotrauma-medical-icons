@@ -35,6 +35,13 @@ busted.describe("Единое C# хранилище настроек", function(
          Delete = function(path)
             files[path] = nil
          end,
+         Remove = function(path)
+            for name in pairs(files) do
+               if name == path or name:sub(1, #path + 1) == path .. "/" then
+                  files[name] = nil
+               end
+            end
+         end,
       }
       _G.LuaUserData = {
          IsRegistered = function(name)
@@ -86,23 +93,33 @@ busted.describe("Единое C# хранилище настроек", function(
       end
    )
 
-   busted.it("читает legacy из стандартного профиля без записи", function()
-      local path = "C:/Profile/ModConfigs/medical-icons/settings.json"
-      files[path] = "legacy"
-      local reader =
-         persistence.legacy_reader({ save_path = "D:/Custom", default_save_path = "C:/Profile", api = backend })
-      assert.are.equal("legacy", reader())
-      assert.are.same({ path }, paths)
-      assert.are.same({ [path] = "legacy" }, files)
-   end)
+   busted.it(
+      "переносит конфиг и удаляет всё старое дерево при запуске",
+      function()
+         _G.Game = { SaveFolder = "D:/Custom" }
+         local path = "C:/Profile/ModConfigs/medical-icons/settings.json"
+         files[path] = "legacy"
+         files["C:/Profile/ModConfigs/medical-icons/atlases/old.png"] = "atlas"
+         files["C:/Profile/ModConfigs/medical-icons/orphan.filestore-tmp"] = "temp"
+         files["C:/Profile/ModConfigs/other-mod/settings.json"] = "other"
+         assert.is_true(
+            persistence.migrate({ save_path = "D:/Custom", default_save_path = "C:/Profile", api = backend })
+         )
+         assert.are.same({ path }, paths)
+         assert.are.same({
+            ["D:/Custom/ModFiles/medical-icons/settings.json"] = "legacy",
+            ["C:/Profile/ModConfigs/other-mod/settings.json"] = "other",
+         }, files)
+         assert.is_true(
+            persistence.migrate({ save_path = "D:/Custom", default_save_path = "C:/Profile", api = backend })
+         )
+         assert.are.equal("legacy", files["D:/Custom/ModFiles/medical-icons/settings.json"])
+      end
+   )
 
-   busted.it("предпочитает legacy текущего профиля", function()
-      local path = "D:/Custom/ModConfigs/medical-icons/settings.json"
-      files[path] = "current legacy"
-      files["C:/Profile/ModConfigs/medical-icons/settings.json"] = "default legacy"
-      local reader =
-         persistence.legacy_reader({ save_path = "D:/Custom", default_save_path = "C:/Profile", api = backend })
-      assert.are.equal("current legacy", reader())
-      assert.are.same({ path }, paths)
+   busted.it("не создаёт конфиг без старой папки", function()
+      _G.Game = { SaveFolder = "D:/Custom" }
+      assert.is_true(persistence.migrate({ save_path = "D:/Custom", default_save_path = "C:/Profile", api = backend }))
+      assert.are.same({}, files)
    end)
 end)
