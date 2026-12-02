@@ -19,7 +19,7 @@ inspect("MedicalIcons.V21.Images.ImageBackend", function(backend)
    local path = "LocalMods/medical-icons/CSharp/Client/Images/fixtures/base.png"
    return { exists = backend.Exists(path), dimensions = backend.GetImageDimensions(path) }
 end)
-inspect("MedicalIcons.V21.Files.TextFiles", function(files)
+inspect("Limanchel.Pkg.Filestore.V0_1_0.FileBackend", function(files)
    return files.GetFullPath("LocalMods/medical-icons")
 end)
 inspect("Barotrauma.SaveUtil", function(save)
@@ -33,7 +33,7 @@ for _, name in ipairs({
    "MedicalIcons.V21.Images.ImageBackend",
    "MedicalIcons.V21.Images.PreviewRenderer",
    "MedicalIcons.V21.Images.PreviewSurface",
-   "MedicalIcons.V21.Files.TextFiles",
+   "Limanchel.Pkg.Filestore.V0_1_0.FileBackend",
    "MedicalIcons.V21.Platform.ClientPlatform",
 }) do
    result.registered[name] = LuaUserData.IsRegistered(name)

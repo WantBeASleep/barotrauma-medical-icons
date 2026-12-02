@@ -3,7 +3,7 @@ local app = assert(MEDICAL_ICONS_DEV_APP, "Нужен --capture-app")
 if File.Exists("LocalMods/medical-icons/dev-bad-catalog.json") then
    File.Delete("LocalMods/medical-icons/dev-bad-catalog.json")
 end
-local files = LuaUserData.CreateStatic("MedicalIcons.V21.Files.TextFiles")
+local files = LuaUserData.CreateStatic("Limanchel.Pkg.Filestore.V0_1_0.FileBackend")
 local path = "LocalMods/medical-icons/assets/overlaypacks/status_icons/item_overlays/default.json"
 local original = assert(files.Read(path), "Нет metadata fixture")
 local mappings = json.parse(original)
@@ -16,7 +16,7 @@ for _, entry in ipairs(entries) do
    local value = game.read_sprites(entry)
    snapshots[entry.id] = { icon = value.icon and value.icon.path, world = value.world and value.world.path }
 end
-assert(files.WriteAtomic(path, json.serialize(mappings)), "Не создана временная metadata")
+files.Write(path, json.serialize(mappings))
 local rejected, reason
 local shell_button, shell_message = false, false
 local checked, failure = pcall(function()
@@ -49,7 +49,7 @@ local checked, failure = pcall(function()
       assert((current.world and current.world.path) == snapshots[entry.id].world, "Bad catalog изменил world")
    end
 end)
-assert(files.WriteAtomic(path, original), "Metadata не восстановлена")
+files.Write(path, original)
 if app.started then
    app:stop()
 end

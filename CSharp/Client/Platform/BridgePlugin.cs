@@ -1,6 +1,5 @@
 using System;
 using Barotrauma.LuaCs;
-using MedicalIcons.V21.Files;
 using MedicalIcons.V21.Images;
 using MoonSharp.Interpreter;
 
@@ -12,7 +11,7 @@ namespace MedicalIcons.V21.Platform
         private static readonly Type[] ExportedTypes =
         {
             typeof(ImageBackend), typeof(PreviewRenderer), typeof(PreviewSurface),
-            typeof(TextFiles), typeof(ClientPlatform)
+            typeof(ClientPlatform)
         };
 
         public void Initialize()

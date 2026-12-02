@@ -38,7 +38,7 @@ function services.new(mod_path, menu)
          end,
       })
       :load()
-   local text_files = native.get("MedicalIcons.V21.Files.TextFiles")
+   local text_files = native.get("Limanchel.Pkg.Filestore.V0_1_0.FileBackend")
    local paths = {
       save_path = text_files.GetFullPath(Game.SaveFolder),
       default_save_path = text_files.GetFullPath(save_util.DefaultSaveFolder),
@@ -46,7 +46,7 @@ function services.new(mod_path, menu)
    }
    instance.settings = settings.new({
       registry = instance.registry,
-      store = persistence.new(paths),
+      store = persistence.new(),
       decode_json = decode_json,
       encode_json = encode_json,
       read_legacy = persistence.legacy_reader(paths),

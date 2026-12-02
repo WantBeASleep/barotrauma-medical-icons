@@ -65,17 +65,18 @@ end
 -- Подменяются только глобальные границы LuaCs; исходные значения восстанавливаются после теста.
 -- selene: allow(global_usage)
 busted.describe("filestore", function()
-   local filestore, files, directories, calls, failures
-   local previous_file, previous_game, previous_module
+   local filestore, backend, files, directories, calls, failures
+   local previous_file, previous_game, previous_userdata, previous_module
 
    busted.before_each(function()
       previous_file = rawget(_G, "File")
       previous_game = rawget(_G, "Game")
+      previous_userdata = rawget(_G, "LuaUserData")
       previous_module = package.loaded[module_name]
       package.loaded[module_name] = nil
       files, directories, calls, failures = {}, {}, {}, {}
       _G.Game = { SaveFolder = "saves" }
-      _G.File = {
+      backend = {
          Exists = function(path)
             calls[#calls + 1] = { "Exists", path }
             if failures.Exists then
@@ -138,11 +139,26 @@ busted.describe("filestore", function()
             files[path] = nil
          end,
       }
+      _G.LuaUserData = {
+         IsRegistered = function(name)
+            return name == "Limanchel.Pkg.Filestore.V0_1_0.FileBackend"
+         end,
+         CreateStatic = function(name)
+            assert.are.equal("Limanchel.Pkg.Filestore.V0_1_0.FileBackend", name)
+            return backend
+         end,
+      }
+      _G.File = setmetatable({}, {
+         __index = function()
+            error("Lua File использовать нельзя", 0)
+         end,
+      })
    end)
 
    busted.after_each(function()
       _G.File = previous_file
       _G.Game = previous_game
+      _G.LuaUserData = previous_userdata
       package.loaded[module_name] = previous_module
    end)
 
@@ -254,7 +270,7 @@ busted.describe("filestore", function()
       busted.it(
          "возвращает ошибку для файла, исчезнувшего перед чтением",
          function()
-            _G.File.Exists = function()
+            backend.Exists = function()
                return true
             end
             local text, err = filestore.load("a")
@@ -451,10 +467,37 @@ busted.describe("filestore", function()
       end
    end)
 
-   busted.it("загружает модуль без Game, File и файловых обращений", function()
-      _G.Game, _G.File = nil, nil
-      local loaded = require(module_name)
-      assert.are.equal("function", type(loaded.load))
+   busted.it("возвращает read_failed без C# и не использует Lua File", function()
+      _G.LuaUserData.IsRegistered = function()
+         return false
+      end
+      local subject = require(module_name)
+      local text, err = subject.load("a")
+      assert.is_nil(text)
+      assert.is_true(goerrors.is(err, subject.errors.read_failed))
+      assert.matches("C#", err:error(), 1, true)
       assert.are.same({}, calls)
    end)
+
+   busted.it("возвращает write_failed без C# и не использует Lua File", function()
+      _G.LuaUserData.IsRegistered = function()
+         return false
+      end
+      local subject = require(module_name)
+      local ok, err = subject.save("a", "текст")
+      assert.is_nil(ok)
+      assert.is_true(goerrors.is(err, subject.errors.write_failed))
+      assert.matches("C#", err:error(), 1, true)
+      assert.are.same({}, calls)
+   end)
+
+   busted.it(
+      "загружает модуль без Game, File, LuaUserData и файловых обращений",
+      function()
+         _G.Game, _G.File, _G.LuaUserData = nil, nil, nil
+         local loaded = require(module_name)
+         assert.are.equal("function", type(loaded.load))
+         assert.are.same({}, calls)
+      end
+   )
 end)
