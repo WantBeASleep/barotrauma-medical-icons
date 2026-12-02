@@ -32,6 +32,13 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(result['mods'][0]['path'], str(self.mod.resolve()))
         self.assertEqual(result['language'], 'Russian')
 
+    def test_audio_is_opt_in_and_requires_boolean(self):
+        self.assertFalse(model.load_profile(self.profile())['audio'])
+        self.assertTrue(model.load_profile(self.profile(audio=True))['audio'])
+        for value in ('false', 0, None):
+            with self.subTest(value=value), self.assertRaises(model.UserError):
+                model.load_profile(self.profile(audio=value))
+
     def test_rejects_unknown_fields_duplicate_names_and_external_savepath(self):
         for changes in ({'widht': 900}, {'settings': {'SavePath': '../outside'}},
                         {'mods': [{'path': 'mod', 'name': 'same'}, {'path': 'mod', 'name': 'same'}]},
