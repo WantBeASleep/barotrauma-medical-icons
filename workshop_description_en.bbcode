@@ -1,70 +1,40 @@
-[h1]Looking for artists or motivated people[/h1]
+[h1]Looking for artists or people willing to get involved[/h1]
 
 The mod supports adding any number of texturepacks and overlays. If you want to add your own texturepack, contact me in this thread:
 [url=https://steamcommunity.com/workshop/filedetails/discussion/3748775860/572668324079492274/]Texturepack and overlay discussion[/url]
 
-[h1]QoL - Medical Icons V2.1 DEV[/h1]
+[h1]QoL - Medical Icons V2.1[/h1]
 
 [url=https://steamcommunity.com/sharedfiles/filedetails/?id=1613801101][img]https://images.steamusercontent.com/ugc/954100682820925937/C1D08888DCBD701065A56493554E3A28FAAA490A/?ima=fit&imcolor=%23000000&imh=5000&impolicy=Letterbox&imw=5000&letterbox=false[/img][/url]
 
 [h2]Why[/h2]
 
-The game has more than 30 identical medical syringes. Absolutely f*cking brilliant decision. I always dreamed of scanning 30 identical icons with my eyes. Icon replacement is the most obvious mod imaginable, and I am honestly surprised nobody has done it properly yet.
+The game has more than 30 identical medical syringes - a fuсking brilliant decision, a total clusterfuсk. Fixed this shіtshow.
 
-[h2]About the Mod[/h2]
+[h2]About the mod[/h2]
 
-In v1 this was a static icon replacement, but since I wanted configurability, it eventually turned into this:
+The icons are [b]configurable[/b], put together whatever preset you want.
 
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3757591802][img]https://images.steamusercontent.com/ugc/9839014352266715789/132C7C8A1C6CB4B2D72ED5329B6636E4D8FBFE31/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false[/img][/url]
-
-Default preset - [b]default[/b]: texturepack with [b]status_icons[/b] from v1.
-
-[h2]About the Mod: TECH[/h2]
+[img]https://images.steamusercontent.com/ugc/10145110125457279079/429B9AEDBE204B5E31B4852F18238A049DEE1D66/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false[/img]
 
 [list]
 [*]The mod is fully [b]CLIENT-SIDE[/b].
-[*]No compatibility problems have been found.
 [*]The mod will override icons and sprites from all mods [b]ABOVE[/b] it in the list. Mods [b]BELOW[/b] it can override the icons if they do it through Lua/C#. XML icon overrides will be ignored.
+[*]All icons and content are AI-generated. The icons are [b]NOT handmade[/b].
 [/list]
 
 Final icon atlases are compiled right in runtime and stored in your AppData folder. On Windows, that is:
 [code]C:\Users\<your user>\AppData\Local\Daedalic Entertainment GmbH\Barotrauma\ModFiles\medical-icons\atlases[/code]
-With a custom save path, ModFiles is stored inside that folder. Settings use ModFiles/medical-icons/settings.json; the legacy ModConfigs file is only read for migration.
+With a custom save path, the [b]ModFiles[/b] folder is inside it. Settings are stored in:
+[code]ModFiles/medical-icons/settings.json[/code]
 
-[h2]FAQ[/h2]
-
-[quote]Author, why the hell do you need C#? Are you trying to steal all my bitcoins?[/quote]
-No. The mod follows a Lua first concept, but some functions are either unavailable or just a pain in the a*s to use from Lua. In those cases, C# plugins are used. There are no compiled dll files in the mod - the source code is open to anyone who wants to look at it.
-
-[quote]Is the mod fully finished?[/quote]
-This is the 2.1 DEV branch for final manual acceptance before release. The code uses the new packages, the menu is localized, and holding settings update existing and newly created items. Applying and saving include error rollback. No release archive has been built and nothing has been published.
-
-[quote]Only Medical Icons? Can overlays and texturepacks be applied to other items?[/quote]
-Yes, technically this can be done. More than that, it would not require any extra work right now. For example, all items from [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3539579595]QoL - More Distinguishable Textures[/url] could be added to the mod, and overlays could be custom-drawn on top of them as well. If the mod gets enough reach, I will think in that direction, improve the UI, and that will probably become v3 under the name QoL - Item Texture Customizer or something like that.
-
-[quote]Can overlay settings be adjusted by dragging with the mouse instead of using sliders?[/quote]
-Technically, I think yes. If there is clear demand and enough reach, I will do it.
-
-[h2]How It Was Made[/h2]
-
-Something like this:
-[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3757599604][img]https://images.steamusercontent.com/ugc/17506999860687444660/CA4DCACA6DD4FCC677E6823205D3037FEFAB8055/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false[/img][/url]
-
-The mod went through every stage of madness: XML v0 -> Lua v1 -> Lua && C# v2.
-
-During development, the thing that f*cked me up the most was the UI. In the end, I wrote a small library that renders the whole menu in runtime from a .json UI layout description. That was easier than trying to build it by hand. Words cannot describe how much this sh*t exhausted me.
-
-Sources with all scripts are available on GitHub:
+[b]DEV sources on GitHub:[/b]
 [url=https://github.com/WantBeASleep/barotrauma-medical-icons]barotrauma-medical-icons[/url]
 
-The mod contains a lot of reusable libraries, both in Lua and C#. Most of them are already in pretty good shape, and you can reuse them in your own mods. I will gradually update the GitHub repo and clean everything up for my future projects.
-
-By the end, I simply did not have enough strength left to polish everything, so there are still a couple of places with hardcode, and not everything has been brought up to the new standard yet. It will be fixed gradually.
-
-[h2]Credits[/h2]
+[h2]Thanks[/h2]
 
 [list]
 [*]Creator of [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3539579595]QoL - More Distinguishable Textures[/url] - for inspiration and creative direction.
 [*]Creator of [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3153737715]Soundproof Walls 2.0[/url] - for the UI example and technical implementation details.
-[*]Codex 5.5 - for grinding nonstop.
+[*]Codex 5.5 - for slaving away nonstop.
 [/list]
