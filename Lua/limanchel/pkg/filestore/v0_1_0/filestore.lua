@@ -69,6 +69,12 @@ local function get_path(key)
    return root .. separator .. key
 end
 
+local function native_api()
+   local name = "Limanchel.Pkg.Filestore.V0_1_0.FileBackend"
+   assert(LuaUserData and LuaUserData.IsRegistered(name), "Не загружена C#-часть filestore 0.1.0")
+   return assert(LuaUserData.CreateStatic(name), "Недоступен C# API filestore 0.1.0")
+end
+
 ---Добавляет к платформенному сбою стадию, ключ и стабильную причину.
 ---@param cause goerrors.Error
 ---@param stage string
@@ -85,13 +91,15 @@ function filestore.load(key)
    local found = false
    local ok, result = pcall(function()
       local path = get_path(key)
+      stage = "Подключение C#"
+      local api = native_api()
       stage = "Проверка наличия файла"
-      found = File.Exists(path)
+      found = api.Exists(path)
       if not found then
          return nil
       end
       stage = "Чтение файла"
-      return File.Read(path)
+      return api.Read(path)
    end)
    if not ok then
       return nil, operation_error(filestore.errors.read_failed, stage, key, result)
@@ -106,18 +114,20 @@ function filestore.save(key, text)
    validate_key(key)
    assert(type(text) == "string", "Текст должен быть строкой")
    local stage = "Определение каталога"
-   local temporary
+   local temporary, api
    local ok, reason = pcall(function()
       local target = get_path(key)
+      stage = "Подключение C#"
+      api = native_api()
       temporary = target .. temporary_suffix
       stage = "Создание родительских каталогов"
-      if not File.CreateDirectory(target:match("^(.*)/")) then
+      if not api.CreateDirectory(target:match("^(.*)/")) then
          error("Платформа не создала каталог", 0)
       end
       stage = "Запись временного файла"
-      File.Write(temporary, text)
+      api.Write(temporary, text)
       stage = "Замена целевого файла"
-      File.Move(temporary, target)
+      api.Move(temporary, target)
    end)
    if ok then
       return true
@@ -125,7 +135,7 @@ function filestore.save(key, text)
    local err = operation_error(filestore.errors.write_failed, stage, key, reason)
    if temporary then
       local cleaned, cleanup_reason = pcall(function()
-         File.Delete(temporary)
+         api.Delete(temporary)
       end)
       if not cleaned then
          err = goerrors.wrap(

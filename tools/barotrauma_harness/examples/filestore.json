@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "profile": "medical-icons-profile.json",
+  "timeout": 180,
+  "steps": [
+    {"command": "console", "value": "quickstart Azimuth"},
+    {"command": "wait", "field": "screen", "equals": "GameScreen"},
+    {"command": "wait", "field": "luaCsState", "equals": "Running"},
+    {"command": "lua-file", "file": "filestore-check.lua"}
+  ]
+}

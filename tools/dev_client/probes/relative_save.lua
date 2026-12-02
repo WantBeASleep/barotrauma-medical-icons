@@ -2,10 +2,10 @@
 local app = assert(MEDICAL_ICONS_DEV_APP, "Нужен --capture-app")
 assert(app.started and not app.startup_warning, "Startup относительного SavePath не завершён")
 assert(
-   LuaUserData.IsRegistered("MedicalIcons.V21.Files.TextFiles"),
-   "C# bridge не экспортировал TextFiles"
+   LuaUserData.IsRegistered("Limanchel.Pkg.Filestore.V0_1_0.FileBackend"),
+   "Не экспортирован C# backend filestore"
 )
-local files = LuaUserData.CreateStatic("MedicalIcons.V21.Files.TextFiles")
+local files = LuaUserData.CreateStatic("Limanchel.Pkg.Filestore.V0_1_0.FileBackend")
 local root = assert(MEDICAL_ICONS_DEV_RUNTIME, "Нужен request probe")
 local folder = files.GetFullPath(Game.SaveFolder)
 local function normalized(path)

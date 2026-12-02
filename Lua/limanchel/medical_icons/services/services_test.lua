@@ -44,17 +44,32 @@ busted.describe("Холодный клиентский конвейер", functi
          ["/mod/assets/texturepacks/default/item_atlas.json"] = { metadata },
       }
       local composed, written, normalizations = {}, {}, {}
+      local function absolute(path)
+         return path:gsub("^RelativeSave", "D:/Game/RelativeSave")
+      end
       local text_files = {
          GetFullPath = function(path)
             normalizations[#normalizations + 1] = path
             return path == "RelativeSave" and "D:/Game/RelativeSave" or path
          end,
-         Read = function()
-            return nil
+         Exists = function(path)
+            return written[absolute(path)] ~= nil
          end,
-         WriteAtomic = function(path, content)
-            written[path] = content
+         Read = function(path)
+            return written[absolute(path)]
+         end,
+         CreateDirectory = function()
             return true
+         end,
+         Write = function(path, content)
+            written[absolute(path)] = content
+         end,
+         Move = function(path, target)
+            path, target = absolute(path), absolute(target)
+            written[target], written[path] = written[path], nil
+         end,
+         Delete = function(path)
+            written[absolute(path)] = nil
          end,
       }
       local backend = {
@@ -79,7 +94,7 @@ busted.describe("Холодный клиентский конвейер", functi
          end,
       }
       local types = {
-         ["MedicalIcons.V21.Files.TextFiles"] = text_files,
+         ["Limanchel.Pkg.Filestore.V0_1_0.FileBackend"] = text_files,
          ["MedicalIcons.V21.Images.ImageBackend"] = backend,
          ["MedicalIcons.V21.Platform.ClientPlatform"] = { DefaultSaveFolder = "C:/Profile" },
          ["Barotrauma.ItemPrefab"] = { Prefabs = function() end },

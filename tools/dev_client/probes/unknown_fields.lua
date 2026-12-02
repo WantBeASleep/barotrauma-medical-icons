@@ -1,13 +1,13 @@
 -- Действительный startup модуля с неподдерживаемым полем; файл должен сохраниться побайтно.
 local app = assert(MEDICAL_ICONS_DEV_APP, "Нужен --capture-app")
-local files = LuaUserData.CreateStatic("MedicalIcons.V21.Files.TextFiles")
+local files = LuaUserData.CreateStatic("Limanchel.Pkg.Filestore.V0_1_0.FileBackend")
 local path = files.GetFullPath(Game.SaveFolder .. "/ModFiles/medical-icons/settings.json")
 local original = assert(files.Read(path), "Сначала сохраните настройки")
 local value = json.parse(original)
 value.future_unknown_field = { preserve = "данные следующей версии" }
 local unsupported = json.serialize(value)
 app:stop()
-assert(files.WriteAtomic(path, unsupported), "Не создана временная конфигурация")
+files.Write(path, unsupported)
 local warning
 local ok, failure = pcall(function()
    app:start()
@@ -17,7 +17,7 @@ local ok, failure = pcall(function()
    assert(files.Read(path) == unsupported, "Startup перезаписал неизвестное поле")
 end)
 app:stop()
-assert(files.WriteAtomic(path, original), "Не восстановлена исходная конфигурация")
+files.Write(path, original)
 app:start()
 assert(ok, tostring(failure))
 local result =

@@ -2,8 +2,16 @@
 local root = assert(MEDICAL_ICONS_DEV_RUNTIME, "Нужен request probe из dev_client CLI")
 assert(root:lower():match("/temp/medical%-icons%-dev21$"), "Неверный корень стенда")
 local persistence = require("limanchel.medical_icons.persistence.persistence")
-local options = { save_path = root .. "/CustomSave", default_save_path = Game.SaveFolder }
-local store = persistence.new(options)
+local files = LuaUserData.CreateStatic("Limanchel.Pkg.Filestore.V0_1_0.FileBackend")
+local options = {
+   save_path = files.GetFullPath(Game.SaveFolder),
+   default_save_path = LuaUserData.CreateStatic("MedicalIcons.V21.Platform.ClientPlatform").DefaultSaveFolder,
+}
+assert(
+   options.save_path:gsub("\\", "/"):lower() == (root .. "/CustomSave"):lower(),
+   "Нужен холодный запуск с SavePath=CustomSave"
+)
+local store = persistence.new()
 local key = "medical-icons/settings.json"
 local first = "{\"text\":\"Проверка UTF-8: ёж, иконка ⚕\"}"
 local second = "{\"text\":\"Замена UTF-8: новая строка\"}"
@@ -12,14 +20,14 @@ assert(store.load(key) == first, "Первое чтение UTF-8 отличае
 assert(store.save(key, second))
 assert(store.load(key) == second, "Замена UTF-8 отличается")
 assert(
-   LuaUserData.IsRegistered("MedicalIcons.V21.Files.TextFiles"),
-   "C# bridge не экспортировал TextFiles"
+   LuaUserData.IsRegistered("Limanchel.Pkg.Filestore.V0_1_0.FileBackend"),
+   "Не экспортирован C# backend filestore"
 )
-local files = LuaUserData.CreateStatic("MedicalIcons.V21.Files.TextFiles")
 local legacy_path = options.save_path .. "/ModConfigs/medical-icons/settings.json"
 local legacy =
    "{\"version\":3,\"texturepack\":\"default\",\"overlaypacks\":[{\"name\":\"status_icons\",\"x\":-12,\"y\":90,\"scale\":1}]}"
-assert(files.WriteAtomic(legacy_path, legacy))
+files.CreateDirectory(legacy_path:match("^(.*)/"))
+files.Write(legacy_path, legacy)
 local reader = persistence.legacy_reader(options)
 assert(reader() == legacy, "Legacy reader изменил данные")
 assert(store.save(key, second))
