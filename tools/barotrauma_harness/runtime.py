@@ -71,7 +71,11 @@ def configure(path, profile, approval_root=None):
     ET.SubElement(root, 'graphicssettings', {'displaymode': 'Windowed', 'width': str(profile['width']),
         'height': str(profile['height']), 'vsync': 'false', 'framelimit': str(profile['fps']),
         'hudscale': str(profile['ui_scale']), 'inventoryscale': str(profile['ui_scale']), 'textscale': str(profile['ui_scale'])})
-    ET.SubElement(root, 'audio', {'muteonfocuslost': 'true'})
+    audio_enabled = profile.get('audio', False)
+    audio = {'muteonfocuslost': xml_value(not audio_enabled)}
+    if not audio_enabled:
+        audio.update({key: '0' for key in ('musicvolume', 'soundvolume', 'uivolume', 'voicechatvolume')})
+    ET.SubElement(root, 'audio', audio)
     packages = ET.SubElement(root, 'contentpackages')
     core = 'LocalMods/harness-core/' + Path(profile['core']).name if profile['core'] else 'Content/ContentPackages/Vanilla.xml'
     ET.SubElement(packages, 'corepackage', path=core)

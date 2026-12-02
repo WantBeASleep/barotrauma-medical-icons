@@ -4,12 +4,13 @@ import os
 import subprocess
 from pathlib import Path
 import tempfile
+import xml.etree.ElementTree as ET
 import unittest
 from unittest import mock
 
 from model import UserError, load_profile
 from storage import Store, atomic_json
-from runtime import Runtime, copy_tree, native
+from runtime import Runtime, copy_tree, native, configure
 
 
 class RuntimeTests(unittest.TestCase):
@@ -29,6 +30,24 @@ class RuntimeTests(unittest.TestCase):
                 'ready': True, 'profile': self.profile, 'session': 'session'}
         atomic_json(self.runtime.path / 'instance.json', meta)
         return meta
+
+    def test_normal_and_legacy_profiles_mute_all_playback_channels(self):
+        self.runtime.path.mkdir(parents=True)
+        for legacy in (False, True):
+            profile = dict(self.profile)
+            if legacy:
+                profile.pop('audio', None)
+            configure(self.runtime.path, profile)
+            audio = ET.parse(self.runtime.path/'config_player.xml').find('audio')
+            for key in ('musicvolume', 'soundvolume', 'uivolume', 'voicechatvolume'):
+                self.assertEqual(audio.get(key), '0', key)
+
+    def test_audio_test_profile_keeps_game_defaults_audible_without_focus(self):
+        self.runtime.path.mkdir(parents=True)
+        profile = load_profile({'schema': 1, 'game': str(self.game), 'audio': True})
+        configure(self.runtime.path, profile)
+        audio = ET.parse(self.runtime.path/'config_player.xml').find('audio')
+        self.assertEqual(audio.attrib, {'muteonfocuslost': 'false'})
 
     def test_create_dry_run_never_creates_store(self):
         self.runtime.create(self.profile, dry_run=True)

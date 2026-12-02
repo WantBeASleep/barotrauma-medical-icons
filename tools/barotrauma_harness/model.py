@@ -68,7 +68,7 @@ def boolean(value, name):
 def load_profile(path: Path | dict, game_override=None, *, base=None) -> dict:
     data = copy.deepcopy(path) if isinstance(path, dict) else read_json(Path(path))
     base = Path(base or (Path.cwd() if isinstance(path, dict) else Path(path).resolve().parent))
-    fields(data, {'schema', 'game', 'kind', 'language', 'width', 'height', 'ui_scale', 'fps',
+    fields(data, {'schema', 'game', 'kind', 'language', 'width', 'height', 'ui_scale', 'fps', 'audio',
                   'mods', 'modlist', 'core', 'settings', 'luacs', 'server'}, 'Профиль')
     if type(data.get('schema')) is not int or data.get('schema') != 1:
         raise UserError('Поддерживается schema=1.')
@@ -171,6 +171,7 @@ def load_profile(path: Path | dict, game_override=None, *, base=None) -> dict:
             'height': number(data.get('height', 720), 200, 16384, 'height', True),
             'ui_scale': number(data.get('ui_scale', 1.0), .5, 2.0, 'ui_scale'),
             'fps': number(data.get('fps', 30), 1, 240, 'fps', True),
+            'audio': boolean(data.get('audio', False), 'audio'),
             'mods': normalized, 'core': core, 'settings': settings, 'luacs': luacs, 'server': server}
 
 
