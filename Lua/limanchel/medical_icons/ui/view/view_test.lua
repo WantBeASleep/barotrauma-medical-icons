@@ -3,12 +3,12 @@ local assert = require("luassert")
 local state = require("limanchel.medical_icons.ui.state.state")
 local view = require("limanchel.medical_icons.ui.view.view")
 
-local function fixture(duplicates)
+local function fixture(duplicates, item_entries, prefabs)
    local registry = {
       texturepack_names = { "default", "other" },
       overlaypack_names = { "a", "b", "c" },
-      texturepacks = { default = { item_atlas = {} }, other = { item_atlas = {} } },
-      overlaypacks = { a = {}, b = {}, c = {} },
+      texturepacks = { default = { item_atlas = item_entries or {} }, other = { item_atlas = {} } },
+      overlaypacks = { a = { item_overlays = {} }, b = { item_overlays = {} }, c = { item_overlays = {} } },
    }
    local session = state.new(registry, {
       version = 3,
@@ -27,14 +27,17 @@ local function fixture(duplicates)
          BarScroll = 0.7,
          clears = 0,
          names = {},
+         labels = {},
       }
       function object.ClearChildren()
          assert.is_not.equal(active, object, "очистка dropdown внутри его OnSelected")
          object.clears = object.clears + 1
          object.names = {}
+         object.labels = {}
       end
-      function object.AddItem(_, name)
+      function object.AddItem(label, name)
          object.names[#object.names + 1] = name
+         object.labels[name] = label
       end
       function object.SelectItem(name)
          object.SelectedData = name
@@ -84,6 +87,11 @@ local function fixture(duplicates)
       end,
       environment = {
          gui = { Style = {}, Scale = 1 },
+         item_prefabs = {
+            GetItemPrefab = function(name)
+               return (prefabs or {})[name]
+            end,
+         },
          defer = function(action)
             deferred[#deferred + 1] = action
          end,
@@ -97,14 +105,18 @@ local function fixture(duplicates)
       registry = registry,
       session = session,
       painter = { clear_cache = function() end },
-      preview = { samples = {} },
+      preview = {
+         item = item_entries and item_entries[1].item,
+         samples = item_entries and { item_entries[1].item } or {},
+      },
       text = {
          get = function(_, key)
             return key
          end,
       },
       callbacks = {
-         select_item = function()
+         select_item = function(name)
+            window.preview.item = name
             window:refresh_preview()
          end,
          texturepack_changed = function() end,
@@ -123,6 +135,28 @@ local function fixture(duplicates)
 end
 
 busted.describe("Выбор в нативных dropdown", function()
+   for _, names in ipairs({ { "Морфин", "Фентанил" }, { "Morphine", "Fentanyl" } }) do
+      busted.it("показывает игровые названия: " .. names[1], function()
+         local window, trees = fixture(false, { { item = "antidama1" }, { item = "antidama2" } }, {
+            antidama1 = { Name = { Value = names[1] } },
+            antidama2 = { Name = { Value = names[2] } },
+         })
+         local dropdown = trees[1]:get("preview_item")
+         assert.are.equal(names[1], dropdown.labels.antidama1)
+         assert.are.equal(names[2], dropdown.labels.antidama2)
+         assert.are.equal(names[1], trees[1]:get("sample_1").ToolTip)
+         dropdown.choose("antidama2")
+         assert.are.equal("antidama2", window.preview.item)
+         assert.are.equal("antidama2", dropdown.SelectedData)
+         window:close()
+      end)
+   end
+   busted.it("оставляет ID для предмета без загруженного prefab", function()
+      local window, trees = fixture(false, { { item = "missing_item" } })
+      assert.are.equal("missing_item", trees[1]:get("preview_item").labels.missing_item)
+      assert.are.equal("missing_item", trees[1]:get("sample_1").ToolTip)
+      window:close()
+   end)
    busted.it("legacy duplicate→free не оставляет доступным занятый набор", function()
       local window, trees, session, flush = fixture(true)
       local dropdown = trees[2]:get("overlay")

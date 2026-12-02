@@ -78,6 +78,14 @@ local function fill_dropdown(self, component, names, selected, labels)
 end
 
 ---@param self medical_icons.ui.Window
+---@param identifier string
+---@return string
+local function item_label(self, identifier)
+   local prefab = self.environment.item_prefabs.GetItemPrefab(identifier)
+   return prefab and prefab.Name.Value or identifier
+end
+
+---@param self medical_icons.ui.Window
 ---@param index integer
 ---@param manual boolean?
 local function update_layer(self, index, manual)
@@ -222,6 +230,7 @@ function view.new(options)
       builder = builder,
       environment = options.environment or {
          gui = GUI,
+         item_prefabs = ItemPrefab,
          point = Point,
          vector = Vector2,
          defer = function(action)
@@ -376,13 +385,16 @@ function Window:refresh_preview()
       names[#names + 1] = item.item
    end
    self.syncing = true
-   fill_dropdown(self, self.tree:get("preview_item"), names, self.preview.item)
+   fill_dropdown(self, self.tree:get("preview_item"), names, self.preview.item, function(name)
+      return item_label(self, name)
+   end)
    self.syncing = false
    for index = 1, 5 do
       local button = self.tree:get("sample_" .. index)
       button.Enabled = self.preview.samples[index] ~= nil
       button.Selected = self.preview.samples[index] ~= nil and self.preview.samples[index] == self.preview.item
-      button.ToolTip = self.preview.samples[index] or ""
+      local item = self.preview.samples[index]
+      button.ToolTip = item and item_label(self, item) or ""
    end
    self:refresh_draw_data()
 end
