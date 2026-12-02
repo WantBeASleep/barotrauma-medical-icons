@@ -1,10 +1,10 @@
 -- Проверка C# I/O без изменений основного профиля игры; все пути внутри runtime harness.
 local probe = assert(BT_HARNESS, "Нужен изолированный harness")
-local filestore = require("limanchel.pkg.filestore.v0_1_0.filestore")
+local filestore = require("limanchel.pkg.filestore.v0_2_0.filestore")
 local errors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 local services = require("limanchel.medical_icons.services.services")
 local persistence = require("limanchel.medical_icons.persistence.persistence")
-local name = "Limanchel.Pkg.Filestore.V0_1_0.FileBackend"
+local name = "Limanchel.Pkg.Filestore.V0_2_0.FileBackend"
 assert(LuaUserData.IsRegistered(name), "C#-часть filestore не загружена")
 local files = LuaUserData.CreateStatic(name)
 local settings = LuaUserData.CreateStatic("Barotrauma.GameSettings")
@@ -71,8 +71,36 @@ for _, path in ipairs({ original_path, files.GetFullPath("CustomSave"), "Relativ
    assert(core.controller:stop())
    core.painter:dispose()
    core = nil
-   results[#results + 1] =
-      { root = root, utf8 = true, replaced = true, write_failure = true, medical_icons = true, legacy_unchanged = true }
+   local removal_key = "filestore-remove-check"
+   assert(filestore.save(removal_key .. "/nested/file.txt", "удалить"))
+   assert(filestore.save(removal_key .. "/sibling.txt", "сохранить"))
+   assert(filestore.remove(removal_key .. "/nested/file.txt"))
+   assert(not files.Exists(root .. "/" .. removal_key .. "/nested/file.txt"))
+   assert(filestore.load(removal_key .. "/sibling.txt") == "сохранить")
+   assert(filestore.remove(removal_key .. "/missing/deep/file.txt"))
+   assert(filestore.remove(removal_key .. "/nested"))
+   -- Повторное создание доказывает удаление пустого каталога.
+   assert(filestore.save(removal_key .. "/nested", "теперь файл"))
+   assert(filestore.save(removal_key .. "/deep/child/file.txt", "вложенное"))
+   files.Write(root .. "/" .. removal_key .. "/deep/orphan.filestore-tmp", "временное")
+   assert(filestore.remove(removal_key))
+   -- Создание файла с тем же ключом доказывает удаление всего дерева.
+   assert(filestore.save(removal_key, "теперь файл вместо дерева"))
+   assert(filestore.load(removal_key) == "теперь файл вместо дерева")
+   assert(filestore.remove(removal_key))
+   assert(filestore.remove(removal_key))
+   assert(not files.Exists(root .. "/" .. removal_key))
+   results[#results + 1] = {
+      root = root,
+      utf8 = true,
+      replaced = true,
+      write_failure = true,
+      medical_icons = true,
+      legacy_unchanged = true,
+      removed_file = true,
+      removed_tree = true,
+      removed_missing = true,
+   }
 end
 restore_path()
 assert(files.GetFullPath(Game.SaveFolder) == initial_root, "Профиль не восстановлен")

@@ -3,5 +3,6 @@
   <Lua File="%ModDir%/Lua/Autorun/medical_icons_ui.lua" IsAutorun="true" />
   <Assembly File="%ModDir%/CSharp/Client/Images/ImageBackend.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
   <Assembly File="%ModDir%/CSharp/Lib/Filestore/V0_1_0/FileBackend.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
+  <Assembly File="%ModDir%/CSharp/Lib/Filestore/V0_2_0/FileBackend.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
   <Assembly File="%ModDir%/CSharp/Client/Platform/BridgePlugin.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
 </ModConfig>
