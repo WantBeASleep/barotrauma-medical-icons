@@ -2,9 +2,17 @@
 
 Общий пакет локального хранения текстовых файлов по относительным ключам. Пакет не добавляет `ModFiles/`: подкаталоги задаёт потребитель.
 
-По прямому поручению пользователя версия `0.1.0` сохранена: в текущую редакцию добавлены `remove(key)` и причина `remove_failed`; контракты `load` и `save` сохранены.
+Редакция 0.1.0 от 2 декабря 2026 года переносит файловые операции в C# и добавляет `remove(key)` и причину `remove_failed`. При переходе со сборки, которая сама добавляла `ModFiles/`, передавайте этот префикс в ключе, чтобы сохранить доступ к существующим файлам.
 
-Требуются Lua 5.2/MoonSharp, `Game` и `LuaUserData` LuaCsForBarotrauma, включённый C# и точная зависимость `limanchel.pkg.goerrors.v0_1_0.goerrors`. Источник этой редакции — текущий репозиторий: Lua в `Lua/limanchel/pkg/filestore/v0_1_0/`, обязательная C#-часть в `CSharp/Lib/Filestore/V0_1_0/`. При переносе копируются оба каталога; при явном `ModConfig.xml` в нём также подключается `FileBackend.cs` как C# script на нужной стороне (в Medical Icons — Client). Пакет работает на клиенте и сервере при загрузке C#-части на соответствующей стороне, без сети. Сам Medical Icons включает её только на клиенте.
+Требуются Lua 5.2/MoonSharp, `Game` и `LuaUserData` LuaCsForBarotrauma, включённый C# и точная зависимость `limanchel.pkg.goerrors.v0_1_0.goerrors`. Исходники: [Lua](filestore.lua) и обязательная [C#-часть](../../../../../CSharp/Lib/Filestore/V0_1_0/FileBackend.cs). При переносе копируются оба каталога; при явном `ModConfig.xml` в нём также подключается `FileBackend.cs` как C# script на нужной стороне. Пакет работает на клиенте и сервере при загрузке C#-части на соответствующей стороне, без сети.
+
+При подключении из игрового кода добавь в `ModConfig.xml`:
+
+```xml
+<Assembly File="%ModDir%/CSharp/Lib/Filestore/V0_1_0/FileBackend.cs" Target="Client" IsScript="true" UseInternalAccessName="false" />
+```
+
+Для работы только на сервере укажи `Target="Server"`. Чтобы загрузить C#-часть на обеих сторонах, опусти атрибут `Target`.
 
 `FilestorePlugin` регистрирует `Limanchel.Pkg.Filestore.V0_1_0.FileBackend` до Autorun. Проверка ключа, путь и порядок временной записи остаются в Lua; все дисковые операции выполняет этот C#-тип. При недоступном C# операции возвращают `read_failed`/`write_failed`/`remove_failed`; перехода к Lua `File` нет. Lua sandbox отключать не требуется.
 
@@ -55,12 +63,12 @@
 ```lua
 local filestore = require("limanchel.pkg.filestore.v0_1_0.filestore")
 
-local ok, err = filestore.save("ass/storagecfgs/cfg1.json", '{"key":"значение"}')
+local ok, err = filestore.save("example/settings.json", '{"key":"значение"}')
 if not ok then
    print(err:error())
    return
 end
-local text, load_err = filestore.load("ass/storagecfgs/cfg1.json")
+local text, load_err = filestore.load("example/settings.json")
 if not text then
    print(load_err:error())
    return
@@ -74,7 +82,7 @@ print(text)
 local filestore = require("limanchel.pkg.filestore.v0_1_0.filestore")
 local goerrors = require("limanchel.pkg.goerrors.v0_1_0.goerrors")
 
-local text, err = filestore.load("ass/storagecfgs/cfg1.json")
+local text, err = filestore.load("example/settings.json")
 if not text then
    if goerrors.is(err, filestore.errors.not_found) then
       print("Файл пока не сохранён")
@@ -86,10 +94,14 @@ end
 
 ## Проверка в игре
 
-Включить мод с обеими частями пакета и C# в LuaCs. Проверка в изолированном клиенте: `python -B tools/barotrauma_harness/harness.py run --scenario tools/barotrauma_harness/examples/filestore.json --owner my-chat --id filestore-check`. Сценарий проверяет стандартный, абсолютный и относительный SavePath, UTF-8, замену, ошибки записи, удаление файлов/каталогов и настоящий конвейер Medical Icons.
+Включить мод с обеими частями пакета и C# в LuaCs.
 
 Для ручной проверки в Lua-консоли клиента (`cl_lua`) и отдельно сервера (`lua`) выполнить сохранение через публичный `require` в ключи `filestore-check/client/text.txt` и `filestore-check/server/text.txt`: сначала `"Привет\r\nмир\n"`, затем другой текст для проверки замены. Отдельный ключ сохранить пустой строкой. Каждый вызов должен вернуть `true`.
 
 Через проводник проверить файлы в `<Game.SaveFolder>/filestore-check/`: UTF-8 без добавленного BOM, верные переводы строк, отсутствие `.filestore-tmp` после успеха. Перезапустить соответствующий процесс и прочитать те же ключи: содержимое должно совпасть, включая пустую строку. Внешняя правка файла должна быть видна следующему `load` без перезапуска. Проверочные файлы можно удалить через `filestore.remove("filestore-check")`.
 
-Автотесты с подменённым API не подтверждают доступность методов в игре. Проверяется стандартной командой из `docs/development/tooling.md`; если установленная обёртка Busted уже запускает Lua 5.2, повторный параметр `--lua=lua5.2` нужно опустить, сохранив остальные аргументы.
+Автотесты с подменённым API запускаются из корня мода под Lua 5.2 и Busted:
+
+```powershell
+wsl --exec env 'LUA_PATH=./Lua/?.lua;./Lua/?/init.lua;;' lua5.2 /usr/bin/busted --pattern='_test%.lua$' Lua/limanchel/pkg/filestore/v0_1_0
+```

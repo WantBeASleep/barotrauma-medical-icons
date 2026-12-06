@@ -21,3 +21,9 @@
 | Подготовка иконок и спрайтов по референсу | [item-art](../../.codex/skills/item-art/SKILL.md) |
 | Вспомогательные Python-утилиты | [scripts](../../.codex/skills/scripts/SKILL.md) |
 | Фоновые игровые стенды и параллельные испытания модов | [barotrauma-testing](../../.codex/skills/barotrauma-testing/SKILL.md) |
+
+## Проверки мода
+
+[Сборка ассетов и проверка меню](assets.md).
+
+[Игровые сценарии мода](../../tools/game_tests/README.md).

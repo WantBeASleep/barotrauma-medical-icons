@@ -174,13 +174,13 @@ busted.describe("filestore", function()
       end)
 
       busted.it("читает вложенный файл по относительному ключу", function()
-         files["saves/ass/storagecfgs/cfg1.json"] = "{\"key\":\"значение\"}"
-         local text, err = filestore.load("ass/storagecfgs/cfg1.json")
+         files["saves/example/config/cfg1.json"] = "{\"key\":\"значение\"}"
+         local text, err = filestore.load("example/config/cfg1.json")
          assert.are.equal("{\"key\":\"значение\"}", text)
          assert.is_nil(err)
          assert.are.same({
-            { "Exists", "saves/ass/storagecfgs/cfg1.json" },
-            { "Read", "saves/ass/storagecfgs/cfg1.json" },
+            { "Exists", "saves/example/config/cfg1.json" },
+            { "Read", "saves/example/config/cfg1.json" },
          }, calls)
       end)
 
@@ -312,31 +312,31 @@ busted.describe("filestore", function()
       end)
 
       busted.it("сохраняет текст с созданием вложенных каталогов", function()
-         local ok, err = filestore.save("ass/storagecfgs/cfg1.json", "Привет\r\nмир\n")
+         local ok, err = filestore.save("example/config/cfg1.json", "Привет\r\nмир\n")
          assert.is_true(ok)
          assert.is_nil(err)
-         assert.are.equal("Привет\r\nмир\n", files["saves/ass/storagecfgs/cfg1.json"])
-         assert.is_true(directories["saves/ass/storagecfgs"])
-         assert.is_nil(files["saves/ass/storagecfgs/cfg1.json.filestore-tmp"])
+         assert.are.equal("Привет\r\nмир\n", files["saves/example/config/cfg1.json"])
+         assert.is_true(directories["saves/example/config"])
+         assert.is_nil(files["saves/example/config/cfg1.json.filestore-tmp"])
          assert.are.same({
-            { "CreateDirectory", "saves/ass/storagecfgs" },
-            { "Write", "saves/ass/storagecfgs/cfg1.json.filestore-tmp", "Привет\r\nмир\n" },
+            { "CreateDirectory", "saves/example/config" },
+            { "Write", "saves/example/config/cfg1.json.filestore-tmp", "Привет\r\nмир\n" },
             {
                "Move",
-               "saves/ass/storagecfgs/cfg1.json.filestore-tmp",
-               "saves/ass/storagecfgs/cfg1.json",
+               "saves/example/config/cfg1.json.filestore-tmp",
+               "saves/example/config/cfg1.json",
             },
          }, calls)
-         assert.are.equal("Привет\r\nмир\n", filestore.load("ass/storagecfgs/cfg1.json"))
+         assert.are.equal("Привет\r\nмир\n", filestore.load("example/config/cfg1.json"))
       end)
 
       busted.it(
          "сохраняет выбранную потребителем папку без добавления префикса",
          function()
-            assert.is_true(filestore.save("ModFiles/medical-icons/settings.json", "настройки"))
-            assert.are.equal("настройки", files["saves/ModFiles/medical-icons/settings.json"])
-            assert.is_nil(files["saves/ModFiles/ModFiles/medical-icons/settings.json"])
-            assert.are.equal("настройки", filestore.load("ModFiles/medical-icons/settings.json"))
+            assert.is_true(filestore.save("ModFiles/example/settings.json", "настройки"))
+            assert.are.equal("настройки", files["saves/ModFiles/example/settings.json"])
+            assert.is_nil(files["saves/ModFiles/ModFiles/example/settings.json"])
+            assert.are.equal("настройки", filestore.load("ModFiles/example/settings.json"))
          end
       )
 
@@ -478,7 +478,7 @@ busted.describe("filestore", function()
          filestore = require(module_name)
       end)
 
-      busted.it("удаляет ключ относительно текущего каталога сохранений", function()
+      busted.it("удаляет ключ в текущем каталоге сохранений", function()
          _G.Game.SaveFolder = "other"
          local ok, err = filestore.remove("Мод/cache")
          assert.is_true(ok)

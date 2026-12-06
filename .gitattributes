@@ -1,5 +1,3 @@
-# Поставляемые версии пакетов сохраняют исходные байты, включая окончания строк.
-Lua/limanchel/pkg/ui_schema/v0_1_0/** -text
-Lua/limanchel/pkg/goerrors/v0_1_0/** -text
-Lua/limanchel/pkg/filestore/v0_1_0/** -text
-Lua/limanchel/pkg/logger/v0_1_0/** -text
+# Сохраняем точные байты версионированных пакетов при переносе между модами.
+Lua/*/pkg/** -text
+CSharp/Lib/** -text

@@ -4,7 +4,7 @@ Windows Barotrauma 1.15.33.2, LuaCs Workshop 1.0.121. [Машинный резу
 
 ## Четыре клиента
 
-Матрица `examples/medical-icons.json` выполнена с параллелизмом 4. У всех вариантов одновременно подтверждены GameScreen/Running, отдельные PID/профили, LuaCs + Medical Icons, C# и включённый sandbox. Настоящая кнопка Medical Icons в Esc найдена в единственном экземпляре и вызвана; Lua-проверка создала независимые marker-файлы.
+Матрица [medical-icons.json](../medical-icons.json) выполнена с параллелизмом 4. У всех вариантов одновременно подтверждены GameScreen/Running, отдельные PID/профили, LuaCs + Medical Icons, C# и включённый sandbox. Настоящая кнопка Medical Icons в Esc найдена в единственном экземпляре и вызвана; Lua-проверка создала независимые marker-файлы.
 
 | Язык | GPU-размер | Кадр |
 | --- | --- | --- |
