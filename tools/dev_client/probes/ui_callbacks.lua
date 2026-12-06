@@ -100,9 +100,18 @@ local layout = {
    sample_height = window.tree:get("sample_1").Rect.Height,
    dropdown_height = window.tree:get("texturepack").Rect.Height,
 }
-assert(layout.footer_height >= 30, "Footer остался слишком низким")
-assert(layout.sample_height >= 46, "Образцы остались слишком низкими")
-assert(layout.dropdown_height >= 26, "Dropdown остался слишком низким")
+local function fits_between(id, parent, next_id)
+   local rect = window.tree:get(id).Rect
+   local bounds = window.tree:get(parent).Rect
+   assert(
+      rect.Height > 0 and rect.Y >= bounds.Y and rect.Bottom <= bounds.Bottom,
+      "Выход за границы: " .. id
+   )
+   assert(rect.Bottom <= window.tree:get(next_id).Rect.Y, "Перекрытие: " .. id .. " и " .. next_id)
+end
+fits_between("apply", "actions", "feedback")
+fits_between("sample_1", "sample_strip", "sample_hint")
+fits_between("texturepack", "texture_content", "support_hint")
 local result = {
    calls = calls,
    layers = #window.rows,

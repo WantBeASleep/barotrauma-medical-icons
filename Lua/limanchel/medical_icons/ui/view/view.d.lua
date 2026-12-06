@@ -20,7 +20,7 @@
 ---@field callbacks medical_icons.ui.Callbacks
 ---@field builder ui_schema.Builder? Граница построения для проверок обработчиков.
 ---@field read_text? fun(path: string): string Чтение разметки; по умолчанию File.Read.
----@field environment? table GUI, ItemPrefab (item_prefabs), Point, Vector2 и defer; по умолчанию нативные значения клиента.
+---@field environment? table GUI, hud_scale, ItemPrefab (item_prefabs), Point, Vector2 и defer; по умолчанию нативные значения клиента.
 ---@class medical_icons.ui.Window
 ---@field open fun(self: medical_icons.ui.Window, parent: any) Построить меню в заданном RectTransform.
 ---@field refresh fun(self: medical_icons.ui.Window) Обновить настройки и строки, сохранив прокрутку.

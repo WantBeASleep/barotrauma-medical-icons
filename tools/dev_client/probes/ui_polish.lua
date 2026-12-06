@@ -34,6 +34,14 @@ local function record(label)
       end
    end
    assert(button, "Потеряна кнопка Esc")
+   local sibling
+   for child in button.RectTransform.Parent.GUIComponent.Children do
+      if child ~= button and LuaUserData.IsTargetType(child, "Barotrauma.GUIButton") then
+         sibling = child
+         break
+      end
+   end
+   assert(sibling, "В группе кнопки Esc нет штатной кнопки")
    local result = {
       samples = samples,
       strip = rect(window.tree:get("sample_strip")),
@@ -59,12 +67,16 @@ local function record(label)
       draw_state = fixture.draw_state,
       esc_color = color(button.Color),
       esc_rect = rect(button),
+      esc_sibling_rect = rect(sibling),
       esc_text_color = color(button.TextColor),
       app_is_open = app.is_open,
       gui_scale = GUI.Scale,
    }
    assert(result.rect_gap > 0 and result.text_gap > 0, "Подсказка налезает на образцы")
-   assert(result.esc_rect.height >= 34, "Кнопка Esc слишком тонкая")
+   assert(
+      result.esc_rect.height == result.esc_sibling_rect.height,
+      "Высота кнопки Esc отличается от штатной"
+   )
    assert(
       result.esc_color[1] == 113 and result.esc_color[2] == 145 and result.esc_color[3] == 65,
       "Кнопка Esc потеряла модовый цвет"

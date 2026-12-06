@@ -6,11 +6,7 @@
       "id": "window",
       "rect": {
         "size": {
-          "$type": "Vector2",
-          "value": [
-            0.9,
-            0.9
-          ]
+          "$resource": "window_size"
         },
         "anchor": {
           "$enum": "Anchor",
@@ -21,19 +17,8 @@
           "value": "Center"
         },
         "props": {
-          "MinSize": {
-            "$type": "Point",
-            "value": [
-              640,
-              480
-            ]
-          },
           "MaxSize": {
-            "$type": "Point",
-            "value": [
-              1240,
-              790
-            ]
+            "$resource": "window_max"
           }
         }
       },
@@ -432,7 +417,7 @@
                             "text": {
                               "$resource": "workshop"
                             },
-                            "style": "GUIButton",
+                            "style": "GUIButtonFreeScale",
                             "color": {
                               "$type": "Color",
                               "value": [
@@ -461,9 +446,6 @@
                             },
                             "TextBlock.AutoScaleHorizontal": true,
                             "TextBlock.AutoScaleVertical": true,
-                            "RectTransform.MinSize": {
-                              "$resource": "button_min"
-                            },
                             "RectTransform.MaxSize": {
                               "$resource": "button_max"
                             }
@@ -731,12 +713,6 @@
                                     211,
                                     133
                                   ]
-                                },
-                                "RectTransform.MinSize": {
-                                  "$resource": "dropdown_min"
-                                },
-                                "RectTransform.MaxSize": {
-                                  "$resource": "dropdown_max"
                                 }
                               }
                             },
@@ -855,7 +831,7 @@
                                 "text": {
                                   "$resource": "discussion"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -884,9 +860,6 @@
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
                                 "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "button_min"
-                                },
                                 "RectTransform.MaxSize": {
                                   "$resource": "button_max"
                                 }
@@ -1118,7 +1091,7 @@
                                 "text": {
                                   "$resource": "add"
                                 },
-                                "style": "GUIButton",
+                                "style": "GUIButtonFreeScale",
                                 "color": {
                                   "$type": "Color",
                                   "value": [
@@ -1147,9 +1120,6 @@
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
                                 "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "button_min"
-                                },
                                 "RectTransform.MaxSize": {
                                   "$resource": "button_max"
                                 }
@@ -1381,12 +1351,6 @@
                                 211,
                                 133
                               ]
-                            },
-                            "RectTransform.MinSize": {
-                              "$resource": "dropdown_min"
-                            },
-                            "RectTransform.MaxSize": {
-                              "$resource": "dropdown_max"
                             }
                           }
                         },
@@ -1398,7 +1362,7 @@
                               "$type": "Vector2",
                               "value": [
                                 1,
-                                0.53
+                                0.5
                               ]
                             },
                             "props": {
@@ -1501,21 +1465,17 @@
                               "$type": "Vector2",
                               "value": [
                                 1,
-                                0
+                                0.16
                               ]
                             },
                             "props": {
-                              "AbsoluteOffset": {
-                                "$resource": "sample_strip_offset"
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.78
+                                ]
                               }
-                            },
-                            "anchor": {
-                              "$enum": "Anchor",
-                              "value": "BottomLeft"
-                            },
-                            "pivot": {
-                              "$enum": "Pivot",
-                              "value": "BottomLeft"
                             }
                           },
                           "constructor": {
@@ -1523,13 +1483,7 @@
                           },
                           "props": {
                             "Stretch": false,
-                            "RelativeSpacing": 0.025,
-                            "RectTransform.MinSize": {
-                              "$resource": "sample_min"
-                            },
-                            "RectTransform.MaxSize": {
-                              "$resource": "sample_max"
-                            }
+                            "RelativeSpacing": 0.025
                           },
                           "children": [
                             {
@@ -1585,13 +1539,7 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "sample_min"
-                                },
-                                "RectTransform.MaxSize": {
-                                  "$resource": "sample_max"
-                                }
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1678,13 +1626,7 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "sample_min"
-                                },
-                                "RectTransform.MaxSize": {
-                                  "$resource": "sample_max"
-                                }
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1771,13 +1713,7 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "sample_min"
-                                },
-                                "RectTransform.MaxSize": {
-                                  "$resource": "sample_max"
-                                }
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1864,13 +1800,7 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "sample_min"
-                                },
-                                "RectTransform.MaxSize": {
-                                  "$resource": "sample_max"
-                                }
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -1957,13 +1887,7 @@
                                   ]
                                 },
                                 "TextBlock.AutoScaleHorizontal": true,
-                                "TextBlock.AutoScaleVertical": true,
-                                "RectTransform.MinSize": {
-                                  "$resource": "sample_min"
-                                },
-                                "RectTransform.MaxSize": {
-                                  "$resource": "sample_max"
-                                }
+                                "TextBlock.AutoScaleVertical": true
                               },
                               "children": [
                                 {
@@ -2007,21 +1931,17 @@
                               "$type": "Vector2",
                               "value": [
                                 1,
-                                0
+                                0.055
                               ]
                             },
                             "props": {
-                              "AbsoluteOffset": {
-                                "$resource": "sample_hint_offset"
+                              "RelativeOffset": {
+                                "$type": "Vector2",
+                                "value": [
+                                  0,
+                                  0.945
+                                ]
                               }
-                            },
-                            "anchor": {
-                              "$enum": "Anchor",
-                              "value": "BottomLeft"
-                            },
-                            "pivot": {
-                              "$enum": "Pivot",
-                              "value": "BottomLeft"
                             }
                           },
                           "constructor": {
@@ -2045,13 +1965,7 @@
                             },
                             "AutoScaleHorizontal": true,
                             "AutoScaleVertical": true,
-                            "TextScale": 0.75,
-                            "RectTransform.MinSize": {
-                              "$resource": "hint_min"
-                            },
-                            "RectTransform.MaxSize": {
-                              "$resource": "hint_max"
-                            }
+                            "TextScale": 0.75
                           }
                         }
                       ]
@@ -2121,7 +2035,7 @@
                     "text": {
                       "$resource": "cancel"
                     },
-                    "style": "GUIButton",
+                    "style": "GUIButtonFreeScale",
                     "color": {
                       "$type": "Color",
                       "value": [
@@ -2150,9 +2064,6 @@
                     },
                     "TextBlock.AutoScaleHorizontal": true,
                     "TextBlock.AutoScaleVertical": true,
-                    "RectTransform.MinSize": {
-                      "$resource": "button_min"
-                    },
                     "RectTransform.MaxSize": {
                       "$resource": "button_max"
                     }
@@ -2183,7 +2094,7 @@
                     "text": {
                       "$resource": "reset"
                     },
-                    "style": "GUIButton",
+                    "style": "GUIButtonFreeScale",
                     "color": {
                       "$type": "Color",
                       "value": [
@@ -2212,9 +2123,6 @@
                     },
                     "TextBlock.AutoScaleHorizontal": true,
                     "TextBlock.AutoScaleVertical": true,
-                    "RectTransform.MinSize": {
-                      "$resource": "button_min"
-                    },
                     "RectTransform.MaxSize": {
                       "$resource": "button_max"
                     }
@@ -2245,7 +2153,7 @@
                     "text": {
                       "$resource": "apply"
                     },
-                    "style": "GUIButton",
+                    "style": "GUIButtonFreeScale",
                     "color": {
                       "$type": "Color",
                       "value": [
@@ -2274,9 +2182,6 @@
                     },
                     "TextBlock.AutoScaleHorizontal": true,
                     "TextBlock.AutoScaleVertical": true,
-                    "RectTransform.MinSize": {
-                      "$resource": "button_min"
-                    },
                     "RectTransform.MaxSize": {
                       "$resource": "button_max"
                     }
@@ -2537,7 +2442,7 @@
                   "$type": "Vector2",
                   "value": [
                     0.44,
-                    0.29
+                    0.34
                   ]
                 },
                 "props": {
@@ -2561,12 +2466,6 @@
                     211,
                     133
                   ]
-                },
-                "RectTransform.MinSize": {
-                  "$resource": "dropdown_min"
-                },
-                "RectTransform.MaxSize": {
-                  "$resource": "dropdown_max"
                 }
               }
             },
@@ -2578,7 +2477,7 @@
                   "$type": "Vector2",
                   "value": [
                     0.42,
-                    0.29
+                    0.34
                   ]
                 },
                 "props": {
@@ -2602,12 +2501,6 @@
                     211,
                     133
                   ]
-                },
-                "RectTransform.MinSize": {
-                  "$resource": "dropdown_min"
-                },
-                "RectTransform.MaxSize": {
-                  "$resource": "dropdown_max"
                 }
               }
             },
@@ -2619,7 +2512,7 @@
                   "$type": "Vector2",
                   "value": [
                     0.08,
-                    0.29
+                    0.34
                   ]
                 },
                 "props": {
@@ -2636,7 +2529,7 @@
                 "text": {
                   "$resource": "remove"
                 },
-                "style": "GUIButton",
+                "style": "GUIButtonFreeScale",
                 "color": {
                   "$type": "Color",
                   "value": [
@@ -2665,9 +2558,6 @@
                 },
                 "TextBlock.AutoScaleHorizontal": true,
                 "TextBlock.AutoScaleVertical": true,
-                "RectTransform.MinSize": {
-                  "$resource": "button_min"
-                },
                 "RectTransform.MaxSize": {
                   "$resource": "button_max"
                 }
@@ -2689,7 +2579,7 @@
                     "$type": "Vector2",
                     "value": [
                       0,
-                      0.58
+                      0.55
                     ]
                   }
                 }
@@ -2726,7 +2616,7 @@
                   "$type": "Vector2",
                   "value": [
                     0.32,
-                    0.21
+                    0.26
                   ]
                 },
                 "props": {
@@ -2734,7 +2624,7 @@
                     "$type": "Vector2",
                     "value": [
                       0,
-                      0.78
+                      0.73
                     ]
                   }
                 }
@@ -2771,7 +2661,7 @@
                     "$type": "Vector2",
                     "value": [
                       0.35,
-                      0.58
+                      0.55
                     ]
                   }
                 }
@@ -2808,7 +2698,7 @@
                   "$type": "Vector2",
                   "value": [
                     0.3,
-                    0.21
+                    0.26
                   ]
                 },
                 "props": {
@@ -2816,7 +2706,7 @@
                     "$type": "Vector2",
                     "value": [
                       0.35,
-                      0.78
+                      0.73
                     ]
                   }
                 }
@@ -2853,7 +2743,7 @@
                     "$type": "Vector2",
                     "value": [
                       0.7,
-                      0.58
+                      0.55
                     ]
                   }
                 }
@@ -2890,7 +2780,7 @@
                   "$type": "Vector2",
                   "value": [
                     0.3,
-                    0.21
+                    0.26
                   ]
                 },
                 "props": {
@@ -2898,7 +2788,7 @@
                     "$type": "Vector2",
                     "value": [
                       0.7,
-                      0.78
+                      0.73
                     ]
                   }
                 }

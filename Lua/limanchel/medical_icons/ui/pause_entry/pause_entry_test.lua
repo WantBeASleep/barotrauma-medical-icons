@@ -55,21 +55,41 @@ local function fixture(named, uppercase)
       named and "PauseMenuList"
    )
    local foreign = component("GUILayoutGroup", { component("GUIButton", {}, nil, "Чужая кнопка") })
+   local panel = component("GUIFrame", { list })
+   panel.Rect = { Height = 300 }
+   panel.RectTransform.Rect = panel.Rect
+   panel.RectTransform.MinSize = { X = 250, Y = 300 }
+   panel.RectTransform.MaxSize = { X = 10000, Y = 10000 }
+   panel.RectTransform.Parent = { Rect = { Height = 400 } }
+   list.Rect = { Height = 240 }
+   list.RectTransform.Parent = panel.RectTransform
+   list.RectTransform.RelativeSize = { X = 0.7, Y = 0.8 }
+   list.AbsoluteSpacing = 22
+   list.RelativeSpacing = 0
+   local resume = list.children[1]
+   resume.Rect = { Height = 24 }
+   resume.TextBlock = { Font = "vanilla" }
+   resume.RectTransform.RelativeSize = { X = 0.95, Y = 0.1 }
+   resume.RectTransform.MinSize = { X = 0, Y = 24 }
+   resume.RectTransform.MaxSize = { X = 10000, Y = 24 }
+   resume.Visible = true
    local gui = {
-      Scale = 1,
+      Scale = 1.5,
       Style = { SubHeadingFont = "heading" },
-      PauseMenu = component("GUIFrame", { foreign, component("GUIFrame", { list }) }),
+      PauseMenu = component("GUIFrame", { foreign, panel }),
       Alignment = { Center = 0 },
    }
    local created = 0
-   function gui.RectTransform(_, parent)
-      return { Parent = parent }
+   function gui.RectTransform(size, parent)
+      return { Parent = parent, RelativeSize = size, MinSize = { X = 0, Y = 0 } }
    end
    function gui.Button(rect)
       created = created + 1
       local button = component("GUIButton")
       button.TextBlock = {}
       button.RectTransform = rect
+      button.Rect = { Height = math.floor(rect.Parent.owner.Rect.Height * rect.RelativeSize.Y) }
+      button.Visible = true
       function button.RemoveFromGUIUpdateList() end
       table.insert(rect.Parent.owner.children, button)
       return button
@@ -77,7 +97,7 @@ local function fixture(named, uppercase)
    local entry = module.new({
       gui = gui,
       vector = function(x, y)
-         return { x, y }
+         return { X = x, Y = y }
       end,
       point = function(x, y)
          return { X = x, Y = y }
@@ -101,6 +121,41 @@ local function fixture(named, uppercase)
 end
 
 busted.describe("Кнопка штатного меню паузы", function()
+   busted.it(
+      "использует размеры штатной кнопки и освобождает место в переполненной панели",
+      function()
+         local entry, list = fixture(true)
+         local resume = list.children[1]
+         for _ = 2, 6 do
+            table.insert(list.children, resume)
+         end
+         local panel = list.RectTransform.Parent
+         entry:sync(function() end)
+         local button = list.children[7]
+         assert.are.same(resume.RectTransform.RelativeSize, button.RectTransform.RelativeSize)
+         assert.are.same(resume.RectTransform.MinSize, button.RectTransform.MinSize)
+         assert.are.same(resume.RectTransform.MaxSize, button.RectTransform.MaxSize)
+         assert.are.equal(375, panel.MinSize.Y)
+         entry:remove()
+         assert.are.same({ X = 250, Y = 300 }, panel.MinSize)
+      end
+   )
+
+   busted.it(
+      "ограничивает расширение панели высотой области паузы",
+      function()
+         local entry, list = fixture(true)
+         local resume = list.children[1]
+         for _ = 2, 6 do
+            table.insert(list.children, resume)
+         end
+         local panel = list.RectTransform.Parent
+         panel.Parent.Rect.Height = 350
+         entry:sync(function() end)
+         assert.are.equal(350, panel.MinSize.Y)
+      end
+   )
+
    busted.it(
       "находит Resume после изменения регистра игровым стилем",
       function()

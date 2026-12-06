@@ -10,6 +10,7 @@
 ---@class medical_icons.ui.PauseEntry
 ---@field api medical_icons.ui.PauseEntryAPI
 ---@field button any?
+---@field panel_fit { panel: any, original: any, fitted: any }?
 ---@field sync fun(self: medical_icons.ui.PauseEntry, callback: fun()) Создать или переиспользовать свою кнопку.
 ---@field remove fun(self: medical_icons.ui.PauseEntry) Снять только свою кнопку.
 ---@class medical_icons.ui.PauseEntryModule

@@ -48,6 +48,45 @@ local function build(self, name, parent, resources)
    return tree
 end
 
+---@param text_block any
+local function fit_dropdown_text(text_block)
+   text_block.AutoScaleHorizontal = true
+   text_block.AutoScaleVertical = true
+end
+
+---@param self medical_icons.ui.Window
+---@param component any
+local function configure_dropdown(self, component)
+   local gui = self.environment.gui
+   local button = component.Button
+   local minimum = self.environment.point(0, 0)
+   local maximum = self.environment.point(100000, math.max(26, math.floor(32 * gui.Scale)))
+   -- Нативный стиль задаёт фиксированную высоту списку, кнопке и её фону.
+   for _, element in ipairs({ component, button, button.Frame }) do
+      element.RectTransform.MinSize = minimum
+      element.RectTransform.MaxSize = maximum
+   end
+   fit_dropdown_text(button.TextBlock)
+   component.OnDropped = function()
+      local canvas = gui.Canvas.Instance.Rect
+      local rect = component.Rect
+      local above = rect.Y - canvas.Y
+      local below = canvas.Y + canvas.Height - rect.Y - rect.Height
+      local list = component.ListBox
+      local rows = math.min(8, #self.dropdown_names[component])
+      local desired = rect.Height * rows
+         + list.Spacing * math.max(0, rows - 1)
+         + math.ceil(list.Padding.Y + list.Padding.W)
+      local drop_above = desired > below and above > below
+      local available = drop_above and above or below
+      local transform = list.RectTransform
+      transform.Anchor = drop_above and gui.Anchor.TopCenter or gui.Anchor.BottomCenter
+      transform.Pivot = drop_above and gui.Pivot.BottomCenter or gui.Pivot.TopCenter
+      transform.NonScaledSize = self.environment.point(rect.Width, math.max(1, math.min(desired, available)))
+      return true
+   end
+end
+
 ---@param self medical_icons.ui.Window
 ---@param component any
 ---@param names string[]
@@ -55,6 +94,9 @@ end
 ---@param labels function?
 local function fill_dropdown(self, component, names, selected, labels)
    local previous = self.dropdown_names[component]
+   if not previous then
+      configure_dropdown(self, component)
+   end
    local changed = not previous or #previous ~= #names
    for index, name in ipairs(names) do
       changed = changed or previous[index] ~= name
@@ -64,7 +106,12 @@ local function fill_dropdown(self, component, names, selected, labels)
       local copied = {}
       for index, name in ipairs(names) do
          copied[index] = name
-         component.AddItem(labels and labels(name) or name, name)
+         local item = component.AddItem(labels and labels(name) or name, name)
+         -- Высота строки сохраняется при изменении высоты раскрытого списка.
+         local transform = item.RectTransform
+         transform.MinSize = self.environment.point(transform.MinSize.X, component.Rect.Height)
+         transform.MaxSize = self.environment.point(transform.MaxSize.X, component.Rect.Height)
+         fit_dropdown_text(item)
       end
       self.dropdown_names[component] = copied
    end
@@ -230,6 +277,9 @@ function view.new(options)
       builder = builder,
       environment = options.environment or {
          gui = GUI,
+         hud_scale = function()
+            return GameSettings.CurrentConfig.Graphics.HUDScale
+         end,
          item_prefabs = ItemPrefab,
          point = Point,
          vector = Vector2,
@@ -255,37 +305,33 @@ end
 ---@private
 function Window:resources()
    local gui = self.environment.gui
+   local scale = gui.Scale
+   local hud_scale = self.environment.hud_scale()
    local resources = { empty = "", body_font = gui.Style.Font, heading_font = gui.Style.SubHeadingFont }
+   -- На малых экранах оставляем место для чтения, на больших учитываем и разрешение.
+   local window_scale = math.max(hud_scale, scale)
+   local fraction = math.min(0.96, 0.9 * hud_scale)
+   resources.window_size = self.environment.vector(fraction, fraction)
+   resources.window_max = self.environment.point(math.floor(1240 * window_scale), math.floor(790 * window_scale))
    for _, key in ipairs(static_keys) do
       resources[key] = self.text:get(key)
    end
    resources.draw_large = function(batch, component)
-      self.painter:draw(batch, component, self.draw_data.large, 3)
+      self.painter:draw(batch, component, self.draw_data.large, 3 * scale)
    end
    for index = 1, 5 do
       local slot = index
       resources["draw_sample_" .. index] = function(batch, component)
-         self.painter:draw(batch, component, self.draw_data[slot], 1)
+         self.painter:draw(batch, component, self.draw_data[slot], scale)
       end
    end
-   local height = math.max(92, math.floor(112 * gui.Scale))
+   -- Нижняя четверть карточки должна вмещать дорожку с высотой из активного стиля игры.
+   local slider_style = gui.Style.GetComponentStyle("GUISlider")
+   local slider_height = slider_style and slider_style.Height or 0
+   local height = math.max(92, math.floor(112 * scale), 4 * slider_height)
    resources.row_min = self.environment.point(0, height)
    resources.row_max = self.environment.point(100000, height)
-   local button_height = math.max(30, math.floor(38 * gui.Scale))
-   local sample_height = math.max(46, math.floor(64 * gui.Scale))
-   resources.button_min = self.environment.point(0, button_height)
-   resources.button_max = self.environment.point(100000, button_height)
-   local hint_height = math.max(18, math.floor(22 * gui.Scale))
-   local hint_gap = math.max(10, math.floor(12 * gui.Scale))
-   local hint_drop = math.max(6, math.floor(8 * gui.Scale))
-   resources.hint_min = self.environment.point(0, hint_height)
-   resources.hint_max = self.environment.point(100000, hint_height)
-   resources.sample_strip_offset = self.environment.point(0, hint_height + hint_gap - hint_drop)
-   resources.sample_hint_offset = self.environment.point(0, -hint_drop)
-   resources.sample_min = self.environment.point(0, sample_height)
-   resources.sample_max = self.environment.point(100000, sample_height)
-   resources.dropdown_min = self.environment.point(0, math.max(26, math.floor(32 * gui.Scale)))
-   resources.dropdown_max = self.environment.point(100000, math.max(26, math.floor(32 * gui.Scale)))
+   resources.button_max = self.environment.point(100000, math.max(30, math.floor(38 * scale)))
    return resources
 end
 
@@ -293,11 +339,6 @@ function Window:open(parent)
    self:close()
    self.tree = build(self, "menu", parent, self:resources())
    local tree = self.tree
-   -- После ограничений размеров образцов оставляем зазор до большого предпросмотра.
-   local well = tree:get("preview_well")
-   local strip = tree:get("sample_strip")
-   local gap = math.max(10, math.floor(12 * self.environment.gui.Scale))
-   well.RectTransform.MaxSize = self.environment.point(100000, math.max(1, strip.Rect.Y - gap - well.Rect.Y))
    for _, action in ipairs({ "apply", "cancel", "reset", "workshop", "discussion" }) do
       local action_name = action
       local identifier = (action == "workshop" or action == "discussion") and action .. "_button" or action

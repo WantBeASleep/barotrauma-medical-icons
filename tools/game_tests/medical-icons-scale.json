@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "profile": "medical-icons-profile.json",
+  "matrix": {
+    "resolution": [[1280, 720], [1920, 1080], [2560, 1080], [2560, 1440], [3840, 2160]],
+    "ui_scale": [0.75, 1.25]
+  },
+  "parallelism": 2,
+  "timeout": 180,
+  "steps": [
+    {"command": "console", "value": "quickstart Azimuth"},
+    {"command": "wait", "field": "screen", "equals": "GameScreen"},
+    {"command": "wait", "field": "luaCsState", "equals": "Running"},
+    {"command": "lua-file", "file": "medical-icons-check.lua"},
+    {"command": "screenshot", "label": "Окно Medical Icons"},
+    {"command": "lua-file", "file": "medical-icons-scale-check.lua"},
+    {"command": "screenshot", "label": "Раскрытый список на последней строке"}
+  ]
+}
